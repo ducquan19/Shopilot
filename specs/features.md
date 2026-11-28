@@ -1,0 +1,111 @@
+# Features
+
+Detailed business rules are in `domains.md`; roles and permissions are in `user-roles.md`. A feature is done only when it meets **all** of its acceptance criteria (AC).
+
+> The UI is in Vietnamese. Vietnamese text in quotes is literal UI text or test input, so keep it as written. English glosses are in parentheses.
+
+**Priority:** **P0**: required before feature freeze (evening of 02/12/2026). **P1**: done after all P0 work; cutting it must not break the demo flow.
+
+**Main demo flow** (must always work): Home → "Dùng thử ngay" (Try it now) → Overview → ask the chatbot 3 questions → Show calculation → Recommendations.
+
+## List
+
+| ID | Feature | Priority |
+|---|---|---|
+| F01 | Sign up, sign in | P0 |
+| F02 | Try with sample data | P0 |
+| F03 | Upload data | P0 |
+| F04 | Confirm columns | P0 |
+| F05 | Merge products | P0 |
+| F06 | Manage data | P0 |
+| F07 | Q&A chatbot | P0 |
+| F08 | Show calculation | P0 |
+| F09 | Business overview | P0 |
+| F10 | Strategy recommendations | P0 |
+| F11 | Conversation history | P1 |
+| F12 | Recommendation feedback | P1 |
+| F13 | Evaluation set (internal) | P0 |
+
+---
+
+### F01 - Sign up, sign in
+- Sign up with email + password (≥ 8 characters). A duplicate email shows an error.
+- After sign-up, the user is signed in automatically, an empty workspace is created, and the user goes to the upload screen.
+- A failed sign-in shows "Email hoặc mật khẩu không đúng" (incorrect email or password).
+- Sign out is available on every page.
+
+### F02 - Try with sample data
+- A "Dùng thử ngay" (Try it now) button on the home page: no sign-up needed; it creates a temporary workspace from the sample dataset and goes straight to the Overview in **< 10 seconds**.
+- Signing in with the fixed demo account also gets a new temporary workspace.
+- Sample dataset: ≥ 12 months, ≥ 3 sources with different column structures (including at least 1 Excel and 1 CSV file), with product names that differ across sources. The data must trigger at least 5 signal types from `domains.md` section 9.
+- The banner "Bạn đang dùng dữ liệu mẫu" (you are using sample data) is always visible.
+- The chatbot shows 4 suggested questions that can be answered from the sample data.
+
+### F03 - Upload data
+- Drag and drop or pick files, following the formats and limits in `domains.md` section 4. A file with a wrong format or over the limits shows a per-file error; the other files are still imported.
+- The user names the source of each file (defaults to the file name).
+- Shows progress. When done, it reports per table: rows added, overwritten, skipped (with reasons), and the time range covered.
+- A 20 MB file finishes processing in < 60 seconds.
+
+### F04 - Confirm columns
+- After reading a file, each table shows: original column names, a few sample values, the detected role, and the confidence.
+- The user can change each column's role (pick from the role list or "không có vai trò" (no role)).
+- **Confirmation is required** when a column is below the confidence threshold or several columns are candidates for the same role. Otherwise there is a "Xác nhận tất cả" (confirm all) button.
+- A file with the same column set as before reuses the confirmed result and skips this step.
+- A transaction table missing `event_time` or a money column shows a warning listing the metrics that cannot be computed, but can still be imported.
+
+### F05 - Merge products
+- After import, if there are merge suggestions, show "Có N nhóm sản phẩm có thể trùng" (N product groups may be duplicates).
+- Each group shows the original names, each name's source, and the confidence. Actions: Accept, Remove a name from the group, Reject.
+- After confirmation, the overview, chatbot, and recommendations aggregate immediately on next use.
+- Merged groups can be viewed and undone in Manage data.
+
+### F06 - Manage data
+- Table list: name, source, row count, time range, assigned roles. Clicking a table shows its first 50 rows.
+- Import batch list: time, files. Deleting a batch removes all its rows and recomputes recommendations.
+- Delete workspace: the user must type the workspace name to confirm; deletes all data, source files, and chat history.
+
+### F07 - Q&A chatbot
+- A question box for Vietnamese, with or without diacritics. Answers follow `domains.md` sections 6–8.
+- Each answer has: a short paragraph with the numbers, a table or chart when the result has ≥ 2 rows, the anchor date used, and 2–3 suggested follow-up questions.
+- Charts: line chart for time series; bar chart for comparing groups (≤ 12 groups); otherwise a table.
+- Shows "đang phân tích…" (analyzing…) while processing. On a system error, show "Có lỗi, vui lòng thử lại" (an error occurred, please try again), never a technical error.
+- p90 answer time < 10 seconds.
+- Must answer at least these correctly: "Tổng doanh thu tháng vừa rồi là bao nhiêu?" (total revenue last month?), "Doanh thu tháng 2 là bao nhiêu?" (revenue in February?), "Tháng vừa rồi doanh thu cao hơn tháng 2 bao nhiêu?" (how much higher was last month's revenue than February's?), "Top 5 sản phẩm bán chạy quý này?" (top 5 best-selling products this quarter?), then "Thế còn quý trước?" (what about last quarter?).
+
+### F08 - Show calculation
+- A "Xem cách tính" (show calculation) button under every answer with numbers opens: the resolved period (start, end dates), the anchor date, the metric definition, the tables and columns used, the SQL query, and the number of rows involved.
+- A button shows up to 50 of the source rows used in the calculation.
+
+### F09 - Business overview
+- KPI cards for "tháng vừa rồi" (last month): revenue, order count, AOV, units sold, each with % change vs. the month before. A card with a missing role shows "Chưa có dữ liệu" (no data yet).
+- Charts: monthly revenue (full data range), top 10 products by revenue, revenue share by channel.
+- Period picker: last month, this quarter, this year, all time.
+- Numbers on the overview must match the chatbot's answer for the same metric and period.
+- The 3 highest-impact recommendations appear at the bottom, linking to F10.
+
+### F10 - Strategy recommendations
+- Three tabs: Hôm nay (Today), Tháng này (This month), Năm nay (This year). The Year tab is hidden with an explanation when there are fewer than 12 months of data.
+- Each recommendation card shows every component in `domains.md` section 9; evidence has a "Hỏi chatbot" (ask the chatbot) link that opens the chatbot with a related question prefilled.
+- With no recommendations, show "Chưa phát hiện điểm cần chú ý" (nothing needs attention yet) with the reason (e.g. too little data).
+
+### F11 - Conversation history (P1)
+- Conversations listed per workspace, named after the first question. Users can start, reopen, and delete conversations.
+
+### F12 - Recommendation feedback (P1)
+- Each card has "Hữu ích" (useful) and "Không phù hợp" (not relevant) buttons. "Không phù hợp" hides the card per the rule in `domains.md` section 9.
+
+### F13 - Evaluation set (internal)
+- The question set is stored in the repo, per `domains.md` section 10.
+- One command runs the whole set and prints: overall accuracy, accuracy per category, the list of wrong answers, and average time.
+- The last run's result is saved for use in the slides.
+
+---
+
+## General requirements
+- Vietnamese UI, optimized for desktop; the chatbot and overview work on screens 375px wide and up.
+- Runs online over HTTPS, independent of the team's machines. The main demo flow has no blocking errors.
+- Never log the content of user data; log only questions, processing time, and errors.
+
+## Out of MVP scope
+Direct API connections to marketplaces or sales software · multiple members per workspace · password reset, email verification · competitor data, market prices · automatically executing actions (changing prices, creating promotions) · currencies other than VND · mobile apps, push notifications · configurable signal thresholds.

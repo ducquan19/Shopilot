@@ -1,0 +1,1270 @@
+openapi: 3.1.0
+info:
+  title: Shopilot API
+  version: 1.0.0
+  description: |
+    Source of truth for HTTP interfaces. Business rules referenced here live in `specs/`.
+
+    ## Two APIs in one file
+    1. **Public API** (`/api/v1/...`, served by `backend/`, called by `frontend/`).
+       Authenticated with the httpOnly cookie `shopilot_session` (expires after 7 days).
+       The workspace is always the session user's workspace; it is never taken from the request.
+    2. **Internal API** (`/internal/v1/workspaces/{workspaceId}/...`, served by `ai-services/`, called only by `backend/`).
+       Authenticated with header `X-Internal-Token` (shared secret from env). Not exposed to the internet.
+
+    ## Mirroring rule
+    Every public endpoint tagged `data` is proxied 1:1 by `backend/` to the internal path
+    `/internal/v1/workspaces/{workspaceId}` + (public path without `/api/v1`),
+    with the **same method, query, request body, response body and status codes**.
+    Example: `GET /api/v1/overview?period=last_month` → `GET /internal/v1/workspaces/{workspaceId}/overview?period=last_month`.
+    Endpoints tagged `internal` exist only in ai-services and are listed explicitly below.
+
+    ## Conventions
+    - JSON fields are `camelCase`. Dates are `YYYY-MM-DD`; timestamps are ISO 8601 with offset (`Asia/Ho_Chi_Minh`).
+    - Money is integer VND. Percentages are numbers where `12.3` means 12.3%.
+    - IDs are opaque strings (UUID v4).
+    - Every error response uses `Error`; `message` is Vietnamese, safe to show to users.
+servers:
+  - url: /
+tags:
+  - name: auth
+  - name: workspace
+  - name: data
+    description: Proxied to ai-services per the mirroring rule.
+  - name: chat
+  - name: internal
+    description: ai-services only, called by backend.
+
+paths:
+  # ───────────────────────── auth ─────────────────────────
+  /api/v1/auth/signup:
+    post:
+      tags: [auth]
+      summary: Sign up (F01). Creates user + empty workspace, starts a session.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Credentials' }
+      responses:
+        '201':
+          description: Signed up and signed in. Sets `shopilot_session`.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Me' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '409':
+          description: '`EMAIL_TAKEN`'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /api/v1/auth/login:
+    post:
+      tags: [auth]
+      summary: Sign in (F01). The fixed demo account gets a new temporary workspace (F02).
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Credentials' }
+      responses:
+        '200':
+          description: Signed in. Sets `shopilot_session`.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Me' }
+        '401':
+          description: '`INVALID_CREDENTIALS` — "Email hoặc mật khẩu không đúng"'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /api/v1/auth/demo:
+    post:
+      tags: [auth]
+      summary: '"Dùng thử ngay" (F02). Creates a demo user + temporary workspace cloned from sample data.'
+      description: Must complete in < 10 s. Calls internal `clone-sample`.
+      security: []
+      responses:
+        '201':
+          description: Signed in as a new demo user. Sets `shopilot_session`.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Me' }
+
+  /api/v1/auth/logout:
+    post:
+      tags: [auth]
+      summary: Sign out. Invalidates the session immediately.
+      responses:
+        '204': { description: 'Signed out. Clears the cookie.' }
+
+  /api/v1/me:
+    get:
+      tags: [auth]
+      summary: Current user and workspace.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Me' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  # ───────────────────────── workspace ─────────────────────────
+  /api/v1/workspace:
+    delete:
+      tags: [workspace]
+      summary: Delete the workspace and all its data, files and chat history (F06).
+      description: Owner workspace is recreated empty; demo users are signed out.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [confirmName]
+              properties:
+                confirmName:
+                  type: string
+                  description: Must equal `Workspace.name`.
+      responses:
+        '204': { description: 'Deleted.' }
+        '400':
+          description: '`CONFIRM_NAME_MISMATCH`'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/v1/workspace/sample-data:
+    post:
+      tags: [workspace]
+      summary: '"Dùng dữ liệu mẫu" for an empty owner workspace. Copies sample data into it.'
+      responses:
+        '201':
+          description: Sample data loaded.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Workspace' }
+        '409':
+          description: '`WORKSPACE_NOT_EMPTY`'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  # ───────────────────────── imports (data) ─────────────────────────
+  /api/v1/imports:
+    post:
+      tags: [data]
+      summary: Upload files (F03). Starts an import batch asynchronously.
+      description: |
+        Limits per `specs/domains.md` §4: ≤ 10 files, ≤ 20 MB each, `.xlsx .xls .csv .sql`.
+        Invalid files are rejected individually (`ImportFile.status = rejected`); the others continue.
+        If every file is rejected, the batch is returned with status `failed`.
+        Poll `GET /api/v1/imports/{batchId}` every 2 s until status is not `processing`/`committing`.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [files]
+              properties:
+                files:
+                  type: array
+                  minItems: 1
+                  maxItems: 10
+                  items: { type: string, format: binary }
+                sourceNames:
+                  type: array
+                  description: Same order as `files`. Empty or missing → file name without extension.
+                  items: { type: string, maxLength: 100 }
+      responses:
+        '202':
+          description: Batch created.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ImportBatch' }
+        '400':
+          description: '`TOO_MANY_FILES` | `NO_FILES`'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '413':
+          description: '`WORKSPACE_ROW_LIMIT` — workspace would exceed 500,000 rows'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+    get:
+      tags: [data]
+      summary: List import batches, newest first (F06).
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/ImportBatchSummary' }
+
+  /api/v1/imports/{batchId}:
+    parameters:
+      - $ref: '#/components/parameters/BatchId'
+    get:
+      tags: [data]
+      summary: Batch status, column mappings awaiting confirmation (F04), and report (F03).
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ImportBatch' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [data]
+      summary: Delete a batch and all rows it imported; recomputes recommendations (F06).
+      responses:
+        '204': { description: 'Deleted. Emits `ImportDeleted`.' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/v1/imports/{batchId}/confirm:
+    parameters:
+      - $ref: '#/components/parameters/BatchId'
+    post:
+      tags: [data]
+      summary: Confirm column roles for every pending table and commit the batch (F04).
+      description: |
+        Only allowed when `ImportBatch.status = needs_confirmation`.
+        Must include every table in `ImportBatch.tables` whose `requiresConfirmation = true`;
+        tables omitted are committed with their detected roles.
+        Each role may appear at most once per table.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ConfirmImportRequest' }
+      responses:
+        '202':
+          description: Committing. Poll the batch.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ImportBatch' }
+        '400':
+          description: '`DUPLICATE_ROLE` | `MISSING_CONFIRMATION`'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: '`INVALID_BATCH_STATUS`'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  # ───────────────────────── tables (data) ─────────────────────────
+  /api/v1/tables:
+    get:
+      tags: [data]
+      summary: All committed tables with their catalog entry (F06).
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/DataTable' }
+
+  /api/v1/tables/{tableId}/rows:
+    parameters:
+      - name: tableId
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      tags: [data]
+      summary: First rows of a table (F06).
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 50 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RowSet' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  # ───────────────────────── product groups (data) ─────────────────────────
+  /api/v1/product-groups:
+    get:
+      tags: [data]
+      summary: Product merge groups (F05).
+      parameters:
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/ProductGroupStatus' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/ProductGroup' }
+
+  /api/v1/product-groups/{groupId}/accept:
+    parameters:
+      - $ref: '#/components/parameters/GroupId'
+    post:
+      tags: [data]
+      summary: Accept a suggested group, optionally removing some names (F05).
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                excludeMemberIds:
+                  type: array
+                  items: { type: string }
+      responses:
+        '200':
+          description: Group confirmed. Emits `ProductGroupsChanged`. Fewer than 2 members left → status `rejected`.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProductGroup' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: '`INVALID_GROUP_STATUS` — only `suggested` groups can be accepted'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /api/v1/product-groups/{groupId}/reject:
+    parameters:
+      - $ref: '#/components/parameters/GroupId'
+    post:
+      tags: [data]
+      summary: Reject a suggested group (F05). It is not suggested again.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProductGroup' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/v1/product-groups/{groupId}:
+    parameters:
+      - $ref: '#/components/parameters/GroupId'
+    delete:
+      tags: [data]
+      summary: Undo a confirmed group (F05); members become separate products again.
+      responses:
+        '204': { description: 'Undone. Emits `ProductGroupsChanged`.' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  # ───────────────────────── overview & recommendations (data) ─────────────────────────
+  /api/v1/overview:
+    get:
+      tags: [data]
+      summary: Business overview (F09).
+      parameters:
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [last_month, this_quarter, this_year, all]
+            default: last_month
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Overview' }
+
+  /api/v1/recommendations:
+    get:
+      tags: [data]
+      summary: Recommendations for one horizon (F10). Sorted per `specs/domains.md` §9, max 10.
+      parameters:
+        - name: horizon
+          in: query
+          required: true
+          schema: { $ref: '#/components/schemas/Horizon' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RecommendationList' }
+
+  /api/v1/recommendations/{recommendationId}/feedback:
+    parameters:
+      - name: recommendationId
+        in: path
+        required: true
+        schema: { type: string }
+    put:
+      tags: [data]
+      summary: Feedback on a recommendation (F12, P1).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [value]
+              properties:
+                value: { type: string, enum: [useful, not_relevant] }
+      responses:
+        '204': { description: 'Saved.' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  # ───────────────────────── chat ─────────────────────────
+  /api/v1/chat/suggestions:
+    get:
+      tags: [data]
+      summary: Suggested starter questions for the chatbot (F02, F07). 4 items.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                minItems: 4
+                maxItems: 4
+                items: { type: string }
+
+  /api/v1/conversations:
+    post:
+      tags: [chat]
+      summary: Start a conversation (F07).
+      responses:
+        '201':
+          description: Created. `title` is null until the first question.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ConversationSummary' }
+    get:
+      tags: [chat]
+      summary: List conversations, newest first (F11, P1).
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/ConversationSummary' }
+
+  /api/v1/conversations/{conversationId}:
+    parameters:
+      - $ref: '#/components/parameters/ConversationId'
+    get:
+      tags: [chat]
+      summary: Conversation with all messages (F11, P1).
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Conversation' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [chat]
+      summary: Delete a conversation (F11, P1).
+      responses:
+        '204': { description: 'Deleted.' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/v1/conversations/{conversationId}/messages:
+    parameters:
+      - $ref: '#/components/parameters/ConversationId'
+    post:
+      tags: [chat]
+      summary: Ask a question and get the answer synchronously (F07).
+      description: |
+        Backend stores the question, sends it with the last 5 Q&A turns of this conversation to
+        internal `POST .../answers`, stores and returns the `Message`. p90 < 10 s; backend timeout 30 s
+        → `kind = error`. The first question becomes the conversation title (max 80 chars).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [question]
+              properties:
+                question: { type: string, minLength: 1, maxLength: 500 }
+      responses:
+        '200':
+          description: Answered (including `not_found`, `no_data`, `out_of_scope`, `error` kinds).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Message' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/v1/messages/{messageId}/source-rows:
+    parameters:
+      - name: messageId
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      tags: [chat]
+      summary: Up to 50 source rows used in an answer's calculation (F08).
+      description: Backend maps `messageId` → `Answer.answerId` and calls internal `GET .../answers/{answerId}/source-rows`.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RowSet' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  # ───────────────────────── internal-only (ai-services) ─────────────────────────
+  /internal/v1/workspaces/{workspaceId}:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+    put:
+      tags: [internal]
+      summary: Create the empty data store for a workspace. Idempotent.
+      security: [{ internalToken: [] }]
+      responses:
+        '204': { description: 'Ready.' }
+    delete:
+      tags: [internal]
+      summary: Delete all data, staged files, catalog, groups and recommendations of a workspace.
+      security: [{ internalToken: [] }]
+      responses:
+        '204': { description: 'Deleted.' }
+
+  /internal/v1/workspaces/{workspaceId}/clone-sample:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+    post:
+      tags: [internal]
+      summary: Fill the workspace with a copy of the pre-built sample workspace (F02). Must take < 5 s.
+      security: [{ internalToken: [] }]
+      responses:
+        '201': { description: 'Cloned, recommendations already computed.' }
+        '409':
+          description: '`WORKSPACE_NOT_EMPTY`'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /internal/v1/workspaces/{workspaceId}/answers:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+    post:
+      tags: [internal]
+      summary: Answer one question (F07, F08). Implements `specs/domains.md` §6–8.
+      security: [{ internalToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AnswerRequest' }
+      responses:
+        '200':
+          description: OK. Never 5xx for model/SQL failures; use `kind = error` instead.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Answer' }
+
+  /internal/v1/workspaces/{workspaceId}/answers/{answerId}/source-rows:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - name: answerId
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      tags: [internal]
+      summary: Source rows for an answer (F08). Max 50.
+      security: [{ internalToken: [] }]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RowSet' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+security:
+  - session: []
+
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: shopilot_session
+    internalToken:
+      type: apiKey
+      in: header
+      name: X-Internal-Token
+
+  parameters:
+    BatchId:
+      name: batchId
+      in: path
+      required: true
+      schema: { type: string }
+    GroupId:
+      name: groupId
+      in: path
+      required: true
+      schema: { type: string }
+    ConversationId:
+      name: conversationId
+      in: path
+      required: true
+      schema: { type: string }
+    WorkspaceId:
+      name: workspaceId
+      in: path
+      required: true
+      schema: { type: string }
+
+  responses:
+    Unauthorized:
+      description: '`UNAUTHORIZED` — no or expired session'
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: '`NOT_FOUND` — does not exist in this workspace'
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    ValidationError:
+      description: '`VALIDATION_ERROR` — `details` lists invalid fields'
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+
+  schemas:
+    # ── common ──
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          enum:
+            - VALIDATION_ERROR
+            - UNAUTHORIZED
+            - NOT_FOUND
+            - EMAIL_TAKEN
+            - INVALID_CREDENTIALS
+            - CONFIRM_NAME_MISMATCH
+            - WORKSPACE_NOT_EMPTY
+            - NO_FILES
+            - TOO_MANY_FILES
+            - WORKSPACE_ROW_LIMIT
+            - DUPLICATE_ROLE
+            - MISSING_CONFIRMATION
+            - INVALID_BATCH_STATUS
+            - INVALID_GROUP_STATUS
+            - INTERNAL_ERROR
+        message:
+          type: string
+          description: Vietnamese, user-facing.
+        details:
+          type: array
+          items:
+            type: object
+            required: [field, message]
+            properties:
+              field: { type: string }
+              message: { type: string }
+
+    DateRange:
+      type: object
+      required: [start, end]
+      properties:
+        start: { type: string, format: date }
+        end: { type: string, format: date }
+
+    RowSet:
+      type: object
+      required: [columns, rows]
+      properties:
+        columns:
+          type: array
+          items: { $ref: '#/components/schemas/ColumnSpec' }
+        rows:
+          type: array
+          description: Each row is an object keyed by `ColumnSpec.key`.
+          items:
+            type: object
+            additionalProperties:
+              type: [string, number, boolean, 'null']
+
+    ColumnSpec:
+      type: object
+      required: [key, label, format]
+      properties:
+        key: { type: string }
+        label: { type: string, description: 'Display label (original column name or Vietnamese metric name).' }
+        format: { type: string, enum: [money, number, percent, date, datetime, text] }
+
+    # ── auth & workspace ──
+    Credentials:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email, maxLength: 254 }
+        password: { type: string, minLength: 8, maxLength: 128 }
+
+    Me:
+      type: object
+      required: [user, workspace]
+      properties:
+        user:
+          type: object
+          required: [id, role]
+          properties:
+            id: { type: string }
+            email: { type: ['string', 'null'], description: 'null for "Dùng thử ngay" demo users.' }
+            role: { type: string, enum: [demo, owner] }
+        workspace: { $ref: '#/components/schemas/Workspace' }
+
+    Workspace:
+      type: object
+      required: [id, name, isTemporary, isEmpty]
+      properties:
+        id: { type: string }
+        name: { type: string, description: 'Owner: email local part. Demo: "Shop mẫu".' }
+        isTemporary: { type: boolean, description: 'true for demo workspaces.' }
+        expiresAt:
+          type: ['string', 'null']
+          format: date-time
+          description: Demo only; 7 days after last activity.
+        isEmpty: { type: boolean, description: 'No committed tables.' }
+
+    # ── imports ──
+    ImportStatus:
+      type: string
+      description: |
+        processing → needs_confirmation → committing → completed.
+        processing → committing (when nothing needs confirmation and all mappings are reused/confident).
+        Any step → failed (no rows written).
+      enum: [processing, needs_confirmation, committing, completed, failed]
+
+    ImportBatchSummary:
+      type: object
+      required: [id, status, createdAt, fileNames]
+      properties:
+        id: { type: string }
+        status: { $ref: '#/components/schemas/ImportStatus' }
+        createdAt: { type: string, format: date-time }
+        fileNames:
+          type: array
+          items: { type: string }
+
+    ImportBatch:
+      allOf:
+        - $ref: '#/components/schemas/ImportBatchSummary'
+        - type: object
+          required: [files, tables]
+          properties:
+            files:
+              type: array
+              items: { $ref: '#/components/schemas/ImportFile' }
+            tables:
+              type: array
+              description: Detected tables. Empty while `processing`.
+              items: { $ref: '#/components/schemas/StagedTable' }
+            report:
+              oneOf:
+                - $ref: '#/components/schemas/ImportReport'
+                - type: 'null'
+              description: Present when `completed`.
+            error:
+              type: ['string', 'null']
+              description: Vietnamese message when `failed`.
+
+    ImportFile:
+      type: object
+      required: [fileName, sourceName, status]
+      properties:
+        fileName: { type: string }
+        sourceName: { type: string }
+        sizeBytes: { type: integer }
+        status: { type: string, enum: [accepted, rejected] }
+        error:
+          type: ['string', 'null']
+          description: Vietnamese reason when rejected (wrong format, > 20 MB, forbidden SQL statement, unreadable).
+
+    StagedTable:
+      type: object
+      required: [stagedTableId, fileName, name, kind, requiresConfirmation, columns, warnings]
+      properties:
+        stagedTableId: { type: string }
+        fileName: { type: string }
+        sheetName: { type: ['string', 'null'] }
+        name: { type: string, description: 'Proposed table name, e.g. "<sourceName> - <sheet>".' }
+        kind: { $ref: '#/components/schemas/TableKind' }
+        appendToTableId:
+          type: ['string', 'null']
+          description: Set when the column set matches an existing table; rows will be appended there.
+        mappingReused:
+          type: boolean
+          description: true when roles came from a previously confirmed file with the same column set.
+        requiresConfirmation:
+          type: boolean
+          description: true if any column is below the confidence threshold or several columns are candidates for one role.
+        columns:
+          type: array
+          items: { $ref: '#/components/schemas/StagedColumn' }
+        warnings:
+          type: array
+          description: Vietnamese, e.g. metrics that cannot be computed because a role is missing.
+          items: { type: string }
+
+    StagedColumn:
+      type: object
+      required: [name, dataType, samples, detectedRole, confidence, candidateFor]
+      properties:
+        name: { type: string, description: 'Original column name.' }
+        dataType: { $ref: '#/components/schemas/DataType' }
+        samples:
+          type: array
+          maxItems: 5
+          items: { type: ['string', 'number', 'boolean', 'null'] }
+        detectedRole:
+          oneOf:
+            - $ref: '#/components/schemas/SemanticRole'
+            - type: 'null'
+        confidence: { type: number, minimum: 0, maximum: 1 }
+        candidateFor:
+          type: array
+          description: Other roles this column could also fill (drives the conflict UI).
+          items: { $ref: '#/components/schemas/SemanticRole' }
+
+    ConfirmImportRequest:
+      type: object
+      required: [tables]
+      properties:
+        tables:
+          type: array
+          items:
+            type: object
+            required: [stagedTableId, columns]
+            properties:
+              stagedTableId: { type: string }
+              columns:
+                type: array
+                items:
+                  type: object
+                  required: [name, role]
+                  properties:
+                    name: { type: string }
+                    role:
+                      oneOf:
+                        - $ref: '#/components/schemas/SemanticRole'
+                        - type: 'null'
+                      description: null = "không có vai trò".
+
+    ImportReport:
+      type: object
+      required: [tables]
+      properties:
+        tables:
+          type: array
+          items:
+            type: object
+            required: [tableId, tableName, rowsAdded, rowsOverwritten, rowsSkipped, skipReasons, unmappedStatusValues]
+            properties:
+              tableId: { type: string }
+              tableName: { type: string }
+              rowsAdded: { type: integer }
+              rowsOverwritten: { type: integer }
+              rowsSkipped: { type: integer }
+              skipReasons:
+                type: array
+                items:
+                  type: object
+                  required: [reason, count]
+                  properties:
+                    reason: { type: string, description: 'Vietnamese.' }
+                    count: { type: integer }
+              dateRange:
+                oneOf:
+                  - $ref: '#/components/schemas/DateRange'
+                  - type: 'null'
+              unmappedStatusValues:
+                type: array
+                description: Status values treated as `completed` (domains §4).
+                items: { type: string }
+        productGroupSuggestions:
+          type: integer
+          description: Number of new `suggested` product groups (drives the F05 notice).
+
+    # ── catalog ──
+    SemanticRole:
+      type: string
+      enum: [record_id, event_time, amount, quantity, unit_price, product, category, customer, channel, status, cost]
+
+    DataType:
+      type: string
+      enum: [text, integer, decimal, money, date, datetime, boolean]
+
+    TableKind:
+      type: string
+      enum: [transaction, reference]
+
+    DataTable:
+      type: object
+      required: [id, name, sourceName, kind, rowCount, columns]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        sourceName: { type: string }
+        kind: { $ref: '#/components/schemas/TableKind' }
+        rowCount: { type: integer }
+        dateRange:
+          oneOf:
+            - $ref: '#/components/schemas/DateRange'
+            - type: 'null'
+        columns:
+          type: array
+          items:
+            type: object
+            required: [name, dataType]
+            properties:
+              name: { type: string }
+              dataType: { $ref: '#/components/schemas/DataType' }
+              role:
+                oneOf:
+                  - $ref: '#/components/schemas/SemanticRole'
+                  - type: 'null'
+              description: { type: ['string', 'null'], description: 'Vietnamese, generated.' }
+        relationships:
+          type: array
+          description: Auto-detected joins (domains §4).
+          items:
+            type: object
+            required: [column, toTableId, toColumn]
+            properties:
+              column: { type: string }
+              toTableId: { type: string }
+              toColumn: { type: string }
+
+    # ── product groups ──
+    ProductGroupStatus:
+      type: string
+      enum: [suggested, confirmed, rejected]
+
+    ProductGroup:
+      type: object
+      required: [id, status, displayName, confidence, members]
+      properties:
+        id: { type: string }
+        status: { $ref: '#/components/schemas/ProductGroupStatus' }
+        displayName: { type: string, description: 'Shortest member name.' }
+        confidence: { type: number, minimum: 0, maximum: 1 }
+        members:
+          type: array
+          minItems: 2
+          items:
+            type: object
+            required: [id, name, sourceName, tableId]
+            properties:
+              id: { type: string }
+              name: { type: string }
+              sourceName: { type: string }
+              tableId: { type: string }
+
+    # ── metrics, periods ──
+    MetricCode:
+      type: string
+      enum: [revenue, order_count, units_sold, aov, cancel_rate, return_rate, customer_count, repeat_rate, gross_profit]
+
+    Period:
+      type: object
+      required: [label, start, end, partial]
+      properties:
+        label: { type: string, description: 'Vietnamese as understood, e.g. "tháng vừa rồi".' }
+        start: { type: string, format: date }
+        end: { type: string, format: date }
+        partial: { type: boolean, description: 'true when the period is not complete (e.g. "chưa trọn tháng").' }
+
+    Anchor:
+      type: object
+      required: [date, rule]
+      properties:
+        date: { type: string, format: date }
+        rule:
+          type: string
+          enum: [today, explicit, latest_data]
+          description: domains §7 rules 1, 2, 3.
+        dataEndsAt:
+          type: ['string', 'null']
+          format: date
+          description: Latest data date when it is earlier than `date` under rule `today`.
+
+    # ── overview ──
+    Overview:
+      type: object
+      required: [period, anchor, kpis, monthlyRevenue, topProducts, channelShare, topRecommendations]
+      properties:
+        period: { $ref: '#/components/schemas/Period' }
+        anchor: { $ref: '#/components/schemas/Anchor' }
+        kpis:
+          type: array
+          description: Exactly revenue, order_count, aov, units_sold in this order.
+          items: { $ref: '#/components/schemas/Kpi' }
+        monthlyRevenue:
+          type: array
+          description: Full data range, one item per month, empty if revenue unavailable.
+          items:
+            type: object
+            required: [month, revenue]
+            properties:
+              month: { type: string, pattern: '^\d{4}-\d{2}$' }
+              revenue: { type: integer }
+        topProducts:
+          type: array
+          maxItems: 10
+          items:
+            type: object
+            required: [name, revenue]
+            properties:
+              name: { type: string }
+              revenue: { type: integer }
+        channelShare:
+          type: array
+          items:
+            type: object
+            required: [channel, revenue, sharePct]
+            properties:
+              channel: { type: string }
+              revenue: { type: integer }
+              sharePct: { type: number }
+        topRecommendations:
+          type: array
+          maxItems: 3
+          items: { $ref: '#/components/schemas/Recommendation' }
+
+    Kpi:
+      type: object
+      required: [metric, label, value, previousValue, changePct]
+      properties:
+        metric: { $ref: '#/components/schemas/MetricCode' }
+        label: { type: string, description: 'Vietnamese, e.g. "Doanh thu".' }
+        value: { type: ['number', 'null'], description: 'null = "Chưa có dữ liệu".' }
+        previousValue: { type: ['number', 'null'], description: 'Same-length preceding period.' }
+        changePct: { type: ['number', 'null'], description: 'null when previous is 0 or null.' }
+        unavailableReason: { type: ['string', 'null'], description: 'Vietnamese, when value is null.' }
+
+    # ── recommendations ──
+    Horizon:
+      type: string
+      enum: [day, month, year]
+
+    RecommendationList:
+      type: object
+      required: [horizon, available, items]
+      properties:
+        horizon: { $ref: '#/components/schemas/Horizon' }
+        available:
+          type: boolean
+          description: false for `year` with < 12 months of data.
+        unavailableReason: { type: ['string', 'null'] }
+        emptyReason:
+          type: ['string', 'null']
+          description: Vietnamese reason when `items` is empty, shown with "Chưa phát hiện điểm cần chú ý".
+        items:
+          type: array
+          maxItems: 10
+          items: { $ref: '#/components/schemas/Recommendation' }
+
+    Recommendation:
+      type: object
+      required: [id, horizon, area, signal, title, finding, evidence, action, impactVnd, assumptions, confidence, feedback]
+      properties:
+        id: { type: string }
+        horizon: { $ref: '#/components/schemas/Horizon' }
+        area: { type: string, enum: [product, restock, promotion, channel, customer] }
+        signal:
+          type: string
+          enum:
+            - product_declining
+            - product_rising
+            - slow_mover
+            - concentration
+            - seasonal_peak
+            - small_orders
+            - strong_weekday
+            - channel_shift
+            - high_returns
+            - returning_customers
+        title: { type: string }
+        finding: { type: string }
+        evidence:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [label, value, format, question]
+            properties:
+              label: { type: string }
+              value: { type: number }
+              format: { type: string, enum: [money, number, percent] }
+              question:
+                type: string
+                description: Prefilled chatbot question for the "Hỏi chatbot" link.
+        action: { type: string }
+        impactVnd: { type: ['integer', 'null'] }
+        assumptions:
+          type: array
+          items: { type: string }
+        confidence: { type: string, enum: [low, medium, high] }
+        feedback:
+          type: ['string', 'null']
+          enum: [useful, not_relevant, null]
+
+    # ── chat ──
+    ConversationSummary:
+      type: object
+      required: [id, title, createdAt]
+      properties:
+        id: { type: string }
+        title: { type: ['string', 'null'] }
+        createdAt: { type: string, format: date-time }
+
+    Conversation:
+      allOf:
+        - $ref: '#/components/schemas/ConversationSummary'
+        - type: object
+          required: [messages]
+          properties:
+            messages:
+              type: array
+              items: { $ref: '#/components/schemas/Message' }
+
+    Message:
+      type: object
+      required: [id, question, answer, createdAt]
+      properties:
+        id: { type: string }
+        question: { type: string }
+        answer: { $ref: '#/components/schemas/Answer' }
+        createdAt: { type: string, format: date-time }
+
+    AnswerRequest:
+      type: object
+      required: [question, history]
+      properties:
+        question: { type: string, maxLength: 500 }
+        now:
+          type: string
+          format: date-time
+          description: Current time (Asia/Ho_Chi_Minh) for anchor rule `today`. Set by backend.
+        history:
+          type: array
+          maxItems: 5
+          description: Previous turns, oldest first.
+          items:
+            type: object
+            required: [question, answerId]
+            properties:
+              question: { type: string }
+              answerId: { type: string, description: 'ai-services reloads the turn''s resolved plan (metric, period, filters) from this.' }
+
+    Answer:
+      type: object
+      required: [answerId, kind, text, followups]
+      properties:
+        answerId: { type: string }
+        kind:
+          type: string
+          enum: [answer, not_found, no_data, out_of_scope, error]
+          description: |
+            answer: numbers from a query. not_found: "Không tìm thấy thông tin này trong dữ liệu".
+            no_data: required role missing or period outside data range. out_of_scope: not about the business data.
+            error: system failure, text = "Có lỗi, vui lòng thử lại".
+        text: { type: string, description: 'Vietnamese. Every number must come from the query result.' }
+        isEstimate: { type: boolean, default: false, description: 'true for forecasts.' }
+        visual:
+          oneOf:
+            - $ref: '#/components/schemas/Visual'
+            - type: 'null'
+        anchor:
+          oneOf:
+            - $ref: '#/components/schemas/Anchor'
+            - type: 'null'
+        trace:
+          oneOf:
+            - $ref: '#/components/schemas/Trace'
+            - type: 'null'
+          description: Required when kind = answer ("Xem cách tính", F08).
+        availableData:
+          type: array
+          description: For not_found / no_data — Vietnamese list of what the workspace contains.
+          items: { type: string }
+        followups:
+          type: array
+          maxItems: 3
+          items: { type: string }
+
+    Visual:
+      type: object
+      required: [type, data]
+      description: |
+        line for time series; bar for ≤ 12 groups; table otherwise (F07).
+        Present when the result has ≥ 2 rows.
+      properties:
+        type: { type: string, enum: [line, bar, table] }
+        xKey: { type: ['string', 'null'], description: 'Column key for the x-axis (line/bar).' }
+        yKeys:
+          type: array
+          description: Column keys plotted as series (line/bar).
+          items: { type: string }
+        data: { $ref: '#/components/schemas/RowSet' }
+        truncated: { type: boolean, description: 'true when more than 1,000 rows existed.' }
+
+    Trace:
+      type: object
+      required: [periods, metrics, tables, sql, rowCount]
+      properties:
+        periods:
+          type: array
+          items: { $ref: '#/components/schemas/Period' }
+        metrics:
+          type: array
+          items:
+            type: object
+            required: [label, definition]
+            properties:
+              code:
+                oneOf:
+                  - $ref: '#/components/schemas/MetricCode'
+                  - type: 'null'
+                description: null when the answer uses a column outside the metric catalog.
+              label: { type: string }
+              definition: { type: string, description: 'Vietnamese definition from domains §6.' }
+        tables:
+          type: array
+          items:
+            type: object
+            required: [id, name, columns]
+            properties:
+              id: { type: string }
+              name: { type: string }
+              columns:
+                type: array
+                items: { type: string }
+        sql: { type: string }
+        rowCount: { type: integer, description: 'Number of source rows involved.' }
