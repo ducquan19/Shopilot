@@ -1,0 +1,7 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/*
+ * DESIGN.md tokens are mapped into the Tailwind theme here in SHP-024.
+ * Until then only the shadcn/ui defaults below exist.
+ */

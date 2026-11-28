@@ -1,0 +1,22 @@
+{
+  "name": "@shopilot/api-types",
+  "version": "0.0.0",
+  "private": true,
+  "description": "TypeScript types GENERATED from contracts/openapi.yaml. Never edit src/ by hand; run `pnpm gen:api` at the repo root.",
+  "type": "module",
+  "types": "./src/schema.ts",
+  "exports": {
+    ".": {
+      "types": "./src/schema.ts",
+      "default": "./src/schema.ts"
+    }
+  },
+  "scripts": {
+    "gen": "openapi-typescript ../../contracts/openapi.yaml --output src/schema.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.13.0",
+    "typescript": "~5.9.3"
+  }
+}

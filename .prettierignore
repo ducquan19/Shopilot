@@ -1,0 +1,24 @@
+# Docs and specs are hand-written Markdown/HTML; formatting is not enforced there.
+*.md
+docs/
+specs/
+adr/
+tasks/
+contracts/
+data/
+
+# Generated or vendored
+pnpm-lock.yaml
+packages/api-types/src/
+frontend/public/mockServiceWorker.js
+
+# Build output
+node_modules/
+.next/
+dist/
+coverage/
+playwright-report/
+test-results/
+
+# Local tool settings
+.claude/

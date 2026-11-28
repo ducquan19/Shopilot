@@ -1,14 +1,14 @@
-# SHP-001: Monorepo scaffold, lint, test, CI
+# SHP-001: Backend, ai-services and infra scaffold
 
 | Field | Value |
 |---|---|
 | Status | todo |
 | Priority | P0 |
 | Feature | — (foundation) |
-| Area | all |
+| Area | backend, ai-services, infra |
 | Owner | A |
-| Depends on | — |
-| Branch | chore/SHP-001-monorepo-scaffold |
+| Depends on | SHP-032 (root configs and frontend, owner B) |
+| Branch | chore/SHP-001-backend-ai-infra-scaffold |
 
 ## Goal
 A clean checkout installs, lints, typechecks, tests and starts all three services with the tools in ADR-0002 and the folders in ADR-0003, and CI runs the same checks on every PR.
@@ -24,7 +24,7 @@ A clean checkout installs, lints, typechecks, tests and starts all three service
 - `.github/workflows/ci.yml`: lint, typecheck, unit and integration tests with a Postgres service; no `OPENAI_API_KEY`.
 - `docs/local-development.md`: install, env, run, test, `pnpm gen:api`.
 
-**Out:** deployment (SHP-002), design tokens and UI (SHP-024), any feature code, database tables (SHP-004).
+**Out:** root configs and `frontend/` (already done in SHP-032; extend shared configs only via a PR reviewed by B), deployment (SHP-002), design tokens and UI (SHP-024), any feature code, database tables (SHP-004).
 
 ## References
 - ADR-0001, ADR-0002, ADR-0003, ADR-0004 · `AGENTS.md` → Commands · `contracts/openapi.yaml`

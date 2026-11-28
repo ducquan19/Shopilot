@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Backend and ai-services jobs are added in SHP-001.
+  frontend:
+    name: Frontend (lint, typecheck, unit tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Generated API types are up to date
+        run: |
+          pnpm gen:api
+          git diff --exit-code -- packages/api-types
+
+      - name: Format
+        run: pnpm format:check
+
+      - name: Lint
+        run: pnpm --filter frontend --filter @shopilot/api-types lint
+
+      - name: Typecheck
+        run: pnpm --filter frontend --filter @shopilot/api-types typecheck
+
+      - name: Unit tests
+        run: pnpm --filter frontend test

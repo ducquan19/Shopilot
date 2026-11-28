@@ -86,10 +86,11 @@ Plan: 29/11 foundation · 30/11 data in · 01/12 answers and recommendations · 
 
 | ID | Title | Feature | Area | Owner | Priority | Depends on | Day | Status |
 |---|---|---|---|---|---|---|---|---|
-| SHP-001 | Monorepo scaffold, lint, test, CI | — | all | A | P0 | — | 29/11 AM | todo |
+| SHP-032 | Frontend scaffold and shared repo configs | — | frontend, root | B | P0 | — | 29/11 AM | done |
+| SHP-001 | Backend, ai-services and infra scaffold | — | backend, ai-services, infra | A | P0 | 032 | 29/11 AM | todo |
 | SHP-003 | Sample dataset and generator | F02 | ai-services, data | B | P0 | — | 29/11 AM | todo |
 | SHP-027 | Backend data proxy (mirroring rule) | F03–F10 | backend | A | P0 | 001 | 29/11 | todo |
-| SHP-024 | Design tokens, app shell, shared components | — | frontend | B | P0 | 001 | 29/11 | todo |
+| SHP-024 | Design tokens, app shell, shared components | — | frontend | B | P0 | 032 | 29/11 | todo |
 | SHP-004 | Auth and sessions (API) | F01 | backend | A | P0 | 001 | 29/11 | todo |
 | SHP-025 | Sign-in and sign-up pages | F01 | frontend | B | P0 | 024 (MSW until 004) | 29/11 | todo |
 | SHP-002 | Deploy skeleton over HTTPS | — | infra | A | P0 | 001 | 29/11 PM | todo |
@@ -122,14 +123,14 @@ Plan: 29/11 foundation · 30/11 data in · 01/12 answers and recommendations · 
 
 | Day | A — Backend & Deploy | B — AI & Frontend |
 |---|---|---|
-| **29/11** | 001 (push the skeleton by ~11:00 so B can start) → 027 → 004 → 002 | 003 (no repo needed) → 024 → 025 |
+| **29/11** | 001 (on top of B's 032) → 027 → 004 → 002 | 032 → 024 → 025 → 003 |
 | **30/11** | 005 → 006 → 007 → 009 | 010 (first: everything numeric depends on it) → 012 start → 008 → 026 |
 | **01/12** | 029 → 011 → 015 → 016 → 017 | 012 finish → 013 → 014 → 030 → 019 start |
 | **02/12** | 020 → 021 (E2E, deploy check) → fix bugs from B's tests | 018 → 028 → 031 → run eval, tune prompts; **freeze in the evening** |
 | **03/12** | README (pre-existing assets, libraries, AI tools), user-guide PDF, final deploy and demo-account check | Evaluation report, demo video (3 min), slides (10 pages) |
 
 ### Sync points
-- **29/11 ~11:00:** A merges SHP-001; B rebases and starts SHP-024.
+- **29/11 morning:** B merges SHP-032 (root configs + frontend); A builds SHP-001 on top, only adding backend, ai-services, infra and CI jobs.
 - **30/11 noon:** B merges SHP-010 (`semantic/`, `qa/time.py`); A uses it in SHP-016/017 next day.
 - **30/11 evening:** first real import of the sample files end to end (A) feeding B's Q&A work.
 - **01/12 evening:** frontend switches from MSW to real endpoints for overview and chat.
@@ -142,6 +143,6 @@ Plan: 29/11 foundation · 30/11 data in · 01/12 answers and recommendations · 
 4. SHP-018/017: hide the "Năm nay" tab.
 5. SHP-028: minimal landing (headline + "Dùng thử ngay").
 
-Task files exist for SHP-001 to SHP-005, SHP-024, SHP-025 and SHP-027. The others are created from the template when their work starts (`todo` → `in_progress`).
+Task files exist for SHP-001 to SHP-005, SHP-024, SHP-025, SHP-027 and SHP-032. The others are created from the template when their work starts (`todo` → `in_progress`).
 
 Frontend tasks may start before their backend endpoints exist by mocking the contract with MSW (`frontend/src/mocks/`), using the sample numbers in `DESIGN.md`.
