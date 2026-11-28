@@ -71,34 +71,77 @@ Copy this into a new file:
 - <YYYY-MM-DD> <who>: <decision, blocker, or note>
 ```
 
+## Team
+
+| Owner | Role | Owns |
+|---|---|---|
+| **A** | Backend & Deploy | `backend/`, `infra/`, CI/CD, and the deterministic data pipeline in `ai-services/` (reading, import, catalog, product merging, overview, signals) |
+| **B** | AI & Frontend | `frontend/`, the Q&A pipeline, metrics and time rules (ADR-0005), sample data and the evaluation set |
+
+Replace A and B with names. Each task has exactly one owner; tasks that touched both sides are split (UI parts are SHP-025 to SHP-031). Shared files (`contracts/`, `specs/`, `DESIGN.md`) change only through a PR reviewed by the other person.
+
 ## Index
 
-Plan: 29/11 foundation · 30/11 data in · 01/12 answers and recommendations · 02/12 hardening, feature freeze in the evening.
+Plan: 29/11 foundation · 30/11 data in · 01/12 answers and recommendations · 02/12 hardening, feature freeze in the evening · 03/12 submission.
 
-| ID | Title | Feature | Area | Priority | Depends on | Day | Status |
-|---|---|---|---|---|---|---|---|
-| SHP-001 | Monorepo scaffold, lint, test, CI | — | all | P0 | — | 29/11 | todo |
-| SHP-002 | Deploy skeleton over HTTPS | — | all | P0 | 001 | 29/11 | todo |
-| SHP-003 | Sample dataset and generator | F02 | ai-services | P0 | — | 29/11 | todo |
-| SHP-004 | Auth and sessions | F01 | backend, frontend | P0 | 001 | 29/11 | todo |
-| SHP-005 | File reading and value normalization | F03 | ai-services | P0 | 001 | 29/11 | todo |
-| SHP-006 | Column role detection and staging | F04 | ai-services | P0 | 005 | 30/11 | todo |
-| SHP-007 | Column confirmation and commit | F04 | ai-services, backend, frontend | P0 | 006 | 30/11 | todo |
-| SHP-008 | Upload UI and import report | F03 | frontend, backend | P0 | 004, 005 | 30/11 | todo |
-| SHP-009 | Data catalog and relationship detection | — | ai-services | P0 | 007 | 30/11 | todo |
-| SHP-010 | Metrics and time resolution module | — | ai-services | P0 | 001 | 30/11 | todo |
-| SHP-011 | Demo workspace (clone sample, "Dùng thử ngay") | F02 | ai-services, backend, frontend | P0 | 003, 004, 007 | 30/11 | todo |
-| SHP-012 | Q&A pipeline (DataMate integration) | F07 | ai-services | P0 | 009, 010 | 01/12 | todo |
-| SHP-013 | Chat UI, charts, suggestions | F07 | frontend, backend | P0 | 004, 012 | 01/12 | todo |
-| SHP-014 | Show calculation | F08 | ai-services, frontend | P0 | 012, 013 | 01/12 | todo |
-| SHP-015 | Product merging | F05 | ai-services, frontend | P0 | 009 | 01/12 | todo |
-| SHP-016 | Business overview | F09 | ai-services, frontend | P0 | 010 | 01/12 | todo |
-| SHP-017 | Signals and recommendations engine | F10 | ai-services | P0 | 010 | 01/12 | todo |
-| SHP-018 | Recommendations UI | F10 | frontend | P0 | 017 | 01/12 | todo |
-| SHP-019 | Evaluation set and runner | F13 | ai-services | P0 | 003, 012 | 01/12 | todo |
-| SHP-020 | Manage data (tables, batches, delete) | F06 | all | P0 | 007, 015 | 02/12 | todo |
-| SHP-021 | Demo-flow end-to-end test and hardening | — | all | P0 | 011, 013, 014, 016, 018 | 02/12 | todo |
-| SHP-022 | Conversation history | F11 | frontend, backend | P1 | 013 | 02/12 | todo |
-| SHP-023 | Recommendation feedback | F12 | ai-services, frontend | P1 | 018 | 02/12 | todo |
+| ID | Title | Feature | Area | Owner | Priority | Depends on | Day | Status |
+|---|---|---|---|---|---|---|---|---|
+| SHP-001 | Monorepo scaffold, lint, test, CI | — | all | A | P0 | — | 29/11 AM | todo |
+| SHP-003 | Sample dataset and generator | F02 | ai-services, data | B | P0 | — | 29/11 AM | todo |
+| SHP-027 | Backend data proxy (mirroring rule) | F03–F10 | backend | A | P0 | 001 | 29/11 | todo |
+| SHP-024 | Design tokens, app shell, shared components | — | frontend | B | P0 | 001 | 29/11 | todo |
+| SHP-004 | Auth and sessions (API) | F01 | backend | A | P0 | 001 | 29/11 | todo |
+| SHP-025 | Sign-in and sign-up pages | F01 | frontend | B | P0 | 024 (MSW until 004) | 29/11 | todo |
+| SHP-002 | Deploy skeleton over HTTPS | — | infra | A | P0 | 001 | 29/11 PM | todo |
+| SHP-005 | File reading and value normalization | F03 | ai-services | A | P0 | 001 | 30/11 | todo |
+| SHP-010 | Semantic views, metrics and time resolution | — | ai-services | B | P0 | 001, 003 | 30/11 | todo |
+| SHP-006 | Column role detection and staging | F04 | ai-services | A | P0 | 005 | 30/11 | todo |
+| SHP-007 | Column confirmation and commit (API, events) | F04 | ai-services | A | P0 | 006 | 30/11 | todo |
+| SHP-008 | Upload page and import report | F03 | frontend | B | P0 | 024 (MSW until 007) | 30/11 | todo |
+| SHP-026 | Column confirmation and product-merge UI | F04, F05 | frontend | B | P0 | 024 (MSW until 007, 015) | 30/11 | todo |
+| SHP-009 | Data catalog and relationship detection | — | ai-services | A | P0 | 007 | 30/11 | todo |
+| SHP-012 | Q&A pipeline (ADR-0005) | F07 | ai-services | B | P0 | 010 (009 for live data) | 30/11–01/12 | todo |
+| SHP-029 | Conversations and messages API | F07, F08, F11 | backend | A | P0 | 004, 027 (mock until 012) | 01/12 | todo |
+| SHP-011 | Demo workspace (clone sample, demo login) | F02 | ai-services, backend | A | P0 | 003, 004, 007 | 01/12 | todo |
+| SHP-015 | Product merging (suggest, confirm, apply) | F05 | ai-services | A | P0 | 009 | 01/12 | todo |
+| SHP-016 | Overview service | F09 | ai-services | A | P0 | 010 | 01/12 | todo |
+| SHP-017 | Signals and recommendations engine | F10 | ai-services | A | P0 | 010 | 01/12 | todo |
+| SHP-013 | Chat page, charts, suggestions | F07 | frontend | B | P0 | 024 (MSW until 029) | 01/12 | todo |
+| SHP-014 | Show calculation (trace + panel) | F08 | ai-services, frontend | B | P0 | 012, 013 | 01/12 | todo |
+| SHP-030 | Overview page | F09 | frontend | B | P0 | 024 (MSW until 016) | 01/12 | todo |
+| SHP-019 | Evaluation set and runner | F13 | ai-services | B | P0 | 003, 012 | 01/12–02/12 | todo |
+| SHP-018 | Recommendations page | F10 | frontend | B | P0 | 024 (MSW until 017) | 02/12 | todo |
+| SHP-028 | Landing page with "Dùng thử ngay" | F02 | frontend | B | P0 | 024, 011 | 02/12 | todo |
+| SHP-020 | Manage data API (tables, batches, delete workspace) | F06 | ai-services, backend | A | P0 | 007, 015 | 02/12 | todo |
+| SHP-031 | Manage data page | F06 | frontend | B | P0 | 024 (MSW until 020) | 02/12 | todo |
+| SHP-021 | Demo-flow E2E test and hardening | — | all | A | P0 | 011, 013, 014, 018, 030 | 02/12 | todo |
+| SHP-022 | Conversation history UI | F11 | frontend | B | P1 | 013, 029 | after P0 | todo |
+| SHP-023 | Recommendation feedback | F12 | ai-services, frontend | B | P1 | 017, 018 | after P0 | todo |
 
-Each task file is created from the template when its work starts (`todo` → `in_progress`).
+### Day by day
+
+| Day | A — Backend & Deploy | B — AI & Frontend |
+|---|---|---|
+| **29/11** | 001 (push the skeleton by ~11:00 so B can start) → 027 → 004 → 002 | 003 (no repo needed) → 024 → 025 |
+| **30/11** | 005 → 006 → 007 → 009 | 010 (first: everything numeric depends on it) → 012 start → 008 → 026 |
+| **01/12** | 029 → 011 → 015 → 016 → 017 | 012 finish → 013 → 014 → 030 → 019 start |
+| **02/12** | 020 → 021 (E2E, deploy check) → fix bugs from B's tests | 018 → 028 → 031 → run eval, tune prompts; **freeze in the evening** |
+| **03/12** | README (pre-existing assets, libraries, AI tools), user-guide PDF, final deploy and demo-account check | Evaluation report, demo video (3 min), slides (10 pages) |
+
+### Sync points
+- **29/11 ~11:00:** A merges SHP-001; B rebases and starts SHP-024.
+- **30/11 noon:** B merges SHP-010 (`semantic/`, `qa/time.py`); A uses it in SHP-016/017 next day.
+- **30/11 evening:** first real import of the sample files end to end (A) feeding B's Q&A work.
+- **01/12 evening:** frontend switches from MSW to real endpoints for overview and chat.
+- **02/12 noon:** E2E run on the deployed site; only bug fixes after that.
+
+### If behind schedule, cut in this order
+1. SHP-031: show tables and batches only; keep "Xóa workspace" for later.
+2. SHP-015: suggest groups by normalized-name matching only (no embeddings).
+3. SHP-012: drop the `custom_sql` path; unsupported questions get `not_found`.
+4. SHP-018/017: hide the "Năm nay" tab.
+5. SHP-028: minimal landing (headline + "Dùng thử ngay").
+
+Task files exist for SHP-001 to SHP-005, SHP-024, SHP-025 and SHP-027. The others are created from the template when their work starts (`todo` → `in_progress`).
+
+Frontend tasks may start before their backend endpoints exist by mocking the contract with MSW (`frontend/src/mocks/`), using the sample numbers in `DESIGN.md`.
