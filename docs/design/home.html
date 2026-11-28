@@ -1,0 +1,267 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shopilot — Nhà phân tích dữ liệu riêng cho cửa hàng của bạn</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0F766E',
+        'primary-hover': '#115E59',
+        'primary-container': '#F0FDFA',
+        'on-primary': '#FFFFFF',
+        'on-primary-container': '#134E4A',
+        'accent': '#F59E0B',
+        'accent-container': '#FFFBEB',
+        'on-accent-container': '#92400E',
+        'success': '#15803D',
+        'success-container': '#F0FDF4',
+        'danger': '#B91C1C',
+        'danger-container': '#FEF2F2',
+        'warning': '#D97706',
+        'background': '#F8FAFC',
+        'surface': '#FFFFFF',
+        'surface-muted': '#F1F5F9',
+        'on-surface': '#0F172A',
+        'on-surface-muted': '#627188',
+        'outline': '#E2E8F0',
+        'outline-strong': '#CBD5E1',
+        'chart-1': '#0F766E',
+        'chart-2': '#0EA5E9',
+        'chart-3': '#8B5CF6',
+        'chart-4': '#F59E0B',
+        'chart-5': '#94A3B8',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'xxl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Be Vietnam Pro"', 'sans-serif'],
+        'headline': ['"Be Vietnam Pro"', 'sans-serif'],
+        'title': ['"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'code': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-number': ['28px', { lineHeight: '36px', letterSpacing: '-0.01em', fontWeight: '700' }],
+        'headline-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', fontWeight: '400' }],
+        'body-lg': ['16px', { lineHeight: '26px', fontWeight: '400' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'code-sm': ['13px', { lineHeight: '20px', fontWeight: '400' }],
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Public Top Nav (64px, no sidebar, no demo banner) -->
+    <header class="sticky top-0 z-20 w-full h-[64px] bg-surface border-b border-outline px-xl flex items-center justify-between gap-lg">
+      <a href="#" class="flex items-center gap-sm shrink-0">
+        <div class="w-8 h-8 rounded-md bg-primary flex items-center justify-center text-on-primary shrink-0">
+          <i data-lucide="bar-chart-3" class="w-5 h-5" aria-hidden="true"></i>
+        </div>
+        <span class="font-headline text-headline-md text-on-surface tracking-tight" data-design-text-token="headline-md">Shopilot</span>
+      </a>
+
+      <div class="flex items-center gap-lg shrink-0">
+        <a href="#" class="font-title text-title-md text-on-surface-muted hover:text-on-surface transition-colors">
+          <span data-design-text-token="title-md">Đăng nhập</span>
+        </a>
+        <!-- COMPONENT: button-secondary -->
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center min-h-[40px] px-md py-sm bg-surface hover:bg-surface-muted text-on-surface border border-outline-strong rounded-md font-title text-title-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+          <span data-design-text-token="title-md">Đăng ký</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Landing Content -->
+    <main class="max-w-[1280px] mx-auto w-full px-lg py-xl flex flex-col gap-xxl flex-1">
+      <!-- Two-Column Hero -->
+      <section aria-label="Giới thiệu Shopilot" class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-center py-md">
+        <!-- Left Column: Copy + Primary CTA -->
+        <div class="lg:col-span-6 flex flex-col gap-lg">
+          <h1 class="font-headline text-headline-lg text-on-surface text-balance" data-design-text-token="headline-lg">
+            Nhà phân tích dữ liệu riêng cho cửa hàng của bạn
+          </h1>
+          <p class="font-body text-body-lg text-on-surface-muted text-pretty max-w-prose" data-design-text-token="body-lg">
+            Tải file bán hàng lên, hỏi bằng tiếng Việt, nhận câu trả lời đúng từng đồng và gợi ý nên làm gì tiếp theo.
+          </p>
+
+          <div class="flex flex-col items-start gap-sm">
+            <!-- COMPONENT: button-primary -->
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-sm min-h-[48px] px-lg py-3 bg-primary hover:bg-primary-hover text-on-primary rounded-md font-title text-title-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+              <span data-design-text-token="title-md">Dùng thử ngay</span>
+              <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
+            </button>
+            <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">
+              Không cần đăng ký · Có sẵn dữ liệu mẫu
+            </span>
+          </div>
+        </div>
+
+        <!-- Right Column: Product Preview Card -->
+        <div class="lg:col-span-6">
+          <div class="bg-surface border border-outline rounded-lg p-lg shadow-[0_8px_24px_rgba(15,23,42,0.12)] flex flex-col gap-md">
+            <!-- User Question -->
+            <div class="flex justify-end">
+              <div class="bg-primary-container text-on-primary-container rounded-lg px-md py-3 max-w-[90%]">
+                <p class="font-body text-body-md text-pretty" data-design-text-token="body-md">
+                  Tháng vừa rồi doanh thu cao hơn tháng 2 bao nhiêu?
+                </p>
+              </div>
+            </div>
+
+            <!-- Answer Card -->
+            <div class="bg-background border border-outline rounded-lg p-md flex flex-col gap-md">
+              <p class="font-body text-body-md text-on-surface text-pretty" data-design-text-token="body-md">
+                Doanh thu tháng 10/2026 là <strong class="font-semibold tabular-nums">182.450.000đ</strong>, cao hơn tháng 2/2026 là <strong class="font-semibold tabular-nums">41.200.000đ</strong> (<strong class="font-semibold tabular-nums">+29,2%</strong>).
+              </p>
+
+              <!-- Two-Bar Chart -->
+              <div class="bg-surface border border-outline rounded-md p-md flex flex-col gap-sm">
+                <div class="flex items-center gap-md">
+                  <span class="w-16 font-label text-label-md text-on-surface-muted tabular-nums shrink-0" data-design-text-token="label-md">02/2026</span>
+                  <div class="flex-1 h-6 bg-surface-muted rounded-sm overflow-hidden">
+                    <div class="h-full bg-chart-5 rounded-sm w-[77%]"></div>
+                  </div>
+                  <span class="font-title text-title-md text-on-surface tabular-nums shrink-0" data-design-text-token="title-md">141.250.000đ</span>
+                </div>
+                <div class="flex items-center gap-md">
+                  <span class="w-16 font-label text-label-md text-on-surface tabular-nums shrink-0" data-design-text-token="label-md">10/2026</span>
+                  <div class="flex-1 h-6 bg-surface-muted rounded-sm overflow-hidden">
+                    <div class="h-full bg-chart-1 rounded-sm w-full"></div>
+                  </div>
+                  <span class="font-title text-title-md text-primary tabular-nums shrink-0" data-design-text-token="title-md">182.450.000đ</span>
+                </div>
+              </div>
+
+              <!-- Meta Line -->
+              <div class="flex flex-wrap items-center justify-between gap-sm pt-xs border-t border-outline">
+                <div class="flex items-center gap-xs text-on-surface-muted font-label text-label-md">
+                  <i data-lucide="calendar" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                  <span data-design-text-token="label-md">Dữ liệu đến 15/11/2026</span>
+                </div>
+                <span class="inline-flex items-center gap-xs font-title text-title-md text-primary" data-design-text-token="title-md">
+                  <i data-lucide="calculator" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                  <span>Xem cách tính</span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Three Benefit Cards -->
+      <section aria-label="Lợi ích chính" class="grid grid-cols-1 md:grid-cols-3 gap-md items-stretch">
+        <article class="h-full bg-surface border border-outline rounded-lg p-lg shadow-[0_1px_2px_rgba(15,23,42,0.06)] flex flex-col gap-sm">
+          <div class="w-10 h-10 rounded-md bg-primary-container text-primary flex items-center justify-center shrink-0">
+            <i data-lucide="message-square" class="w-5 h-5" aria-hidden="true"></i>
+          </div>
+          <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Hỏi như nói chuyện</h2>
+          <p class="font-body text-body-md text-on-surface-muted text-pretty" data-design-text-token="body-md">
+            Đặt câu hỏi bằng tiếng Việt hàng ngày về doanh thu, sản phẩm hay kênh bán mà không cần biết công thức hay SQL.
+          </p>
+        </article>
+
+        <article class="h-full bg-surface border border-outline rounded-lg p-lg shadow-[0_1px_2px_rgba(15,23,42,0.06)] flex flex-col gap-sm">
+          <div class="w-10 h-10 rounded-md bg-primary-container text-primary flex items-center justify-center shrink-0">
+            <i data-lucide="calculator" class="w-5 h-5" aria-hidden="true"></i>
+          </div>
+          <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Số liệu kiểm chứng được</h2>
+          <p class="font-body text-body-md text-on-surface-muted text-pretty" data-design-text-token="body-md">
+            Mỗi câu trả lời đều kèm bảng Xem cách tính, chỉ rõ khoảng thời gian, nguồn file và số dòng dữ liệu đã dùng.
+          </p>
+        </article>
+
+        <article class="h-full bg-surface border border-outline rounded-lg p-lg shadow-[0_1px_2px_rgba(15,23,42,0.06)] flex flex-col gap-sm">
+          <div class="w-10 h-10 rounded-md bg-accent-container text-on-accent-container flex items-center justify-center shrink-0">
+            <i data-lucide="sparkles" class="w-5 h-5" aria-hidden="true"></i>
+          </div>
+          <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Gợi ý chiến lược</h2>
+          <p class="font-body text-body-md text-on-surface-muted text-pretty" data-design-text-token="body-md">
+            Phát hiện sớm sản phẩm giảm doanh thu, nhu cầu nhập hàng theo mùa và cơ hội tăng giá trị đơn hàng.
+          </p>
+        </article>
+      </section>
+
+      <!-- Section: Cách hoạt động -->
+      <section aria-label="Cách hoạt động" class="bg-surface border border-outline rounded-lg p-xl shadow-[0_1px_2px_rgba(15,23,42,0.06)] flex flex-col gap-lg">
+        <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Cách hoạt động</h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-lg items-stretch">
+          <div class="flex flex-col gap-sm">
+            <div class="w-10 h-10 rounded-md bg-surface-muted text-primary flex items-center justify-center shrink-0">
+              <i data-lucide="upload" class="w-5 h-5" aria-hidden="true"></i>
+            </div>
+            <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">
+              1. Tải file Excel, CSV hoặc SQL
+            </h3>
+            <p class="font-body text-body-md text-on-surface-muted text-pretty" data-design-text-token="body-md">
+              Xuất file đơn hàng từ Shopee, TikTok Shop hoặc sổ bán hàng và kéo thả trực tiếp vào Shopilot.
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-sm">
+            <div class="w-10 h-10 rounded-md bg-surface-muted text-primary flex items-center justify-center shrink-0">
+              <i data-lucide="columns-3" class="w-5 h-5" aria-hidden="true"></i>
+            </div>
+            <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">
+              2. Xác nhận các cột quan trọng
+            </h3>
+            <p class="font-body text-body-md text-on-surface-muted text-pretty" data-design-text-token="body-md">
+              Shopilot tự nhận dạng cột ngày đặt, sản phẩm, số lượng, số tiền và gợi ý gộp các sản phẩm trùng tên.
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-sm">
+            <div class="w-10 h-10 rounded-md bg-surface-muted text-primary flex items-center justify-center shrink-0">
+              <i data-lucide="message-square-text" class="w-5 h-5" aria-hidden="true"></i>
+            </div>
+            <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">
+              3. Hỏi và nhận đề xuất
+            </h3>
+            <p class="font-body text-body-md text-on-surface-muted text-pretty" data-design-text-token="body-md">
+              Xem tổng quan doanh thu ngay lập tức, hỏi đáp bằng tiếng Việt và theo dõi các đề xuất hành động cụ thể.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full border-t border-outline bg-surface px-xl py-lg">
+      <div class="max-w-[1280px] mx-auto w-full flex flex-wrap items-center justify-between gap-md">
+        <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">
+          Shopilot
+        </span>
+      </div>
+    </footer>
+  </div>
+
+
+</body></html>

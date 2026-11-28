@@ -1,0 +1,464 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Xác nhận cột — Shopilot</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0F766E',
+        'primary-hover': '#115E59',
+        'primary-container': '#F0FDFA',
+        'on-primary': '#FFFFFF',
+        'on-primary-container': '#134E4A',
+        'accent': '#F59E0B',
+        'accent-container': '#FFFBEB',
+        'on-accent-container': '#92400E',
+        'success': '#15803D',
+        'success-container': '#F0FDF4',
+        'danger': '#B91C1C',
+        'danger-container': '#FEF2F2',
+        'warning': '#D97706',
+        'background': '#F8FAFC',
+        'surface': '#FFFFFF',
+        'surface-muted': '#F1F5F9',
+        'on-surface': '#0F172A',
+        'on-surface-muted': '#627188',
+        'outline': '#E2E8F0',
+        'outline-strong': '#CBD5E1',
+        'chart-1': '#0F766E',
+        'chart-2': '#0EA5E9',
+        'chart-3': '#8B5CF6',
+        'chart-4': '#F59E0B',
+        'chart-5': '#94A3B8',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'xxl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Be Vietnam Pro"', 'sans-serif'],
+        'headline': ['"Be Vietnam Pro"', 'sans-serif'],
+        'title': ['"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'code': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-number': ['28px', { lineHeight: '36px', letterSpacing: '-0.01em', fontWeight: '700' }],
+        'headline-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', fontWeight: '400' }],
+        'body-lg': ['16px', { lineHeight: '26px', fontWeight: '400' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'code-sm': ['13px', { lineHeight: '20px', fontWeight: '400' }],
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Full-Width Sticky Top Navigation Bar (64px) -->
+    <header class="sticky top-0 z-20 w-full h-[64px] bg-surface border-b border-outline px-xl flex items-center justify-between gap-lg">
+      <div class="flex items-center gap-xl h-full">
+        <a href="#" class="flex items-center gap-sm shrink-0">
+          <div class="w-8 h-8 rounded-md bg-primary flex items-center justify-center text-on-primary shrink-0">
+            <i data-lucide="bar-chart-3" class="w-5 h-5" aria-hidden="true"></i>
+          </div>
+          <span class="font-headline text-headline-md text-on-surface tracking-tight" data-design-text-token="headline-md">Shopilot</span>
+        </a>
+
+        <nav aria-label="Điều hướng chính" class="hidden md:flex items-center gap-xl h-full">
+          <a href="#" class="h-full inline-flex items-center px-xs border-b-2 border-transparent text-on-surface-muted hover:text-on-surface font-title text-title-md transition-colors whitespace-nowrap">
+            <span data-design-text-token="title-md">Tổng quan</span>
+          </a>
+          <a href="#" class="h-full inline-flex items-center px-xs border-b-2 border-transparent text-on-surface-muted hover:text-on-surface font-title text-title-md transition-colors whitespace-nowrap">
+            <span data-design-text-token="title-md">Hỏi đáp</span>
+          </a>
+          <a href="#" class="h-full inline-flex items-center px-xs border-b-2 border-transparent text-on-surface-muted hover:text-on-surface font-title text-title-md transition-colors whitespace-nowrap">
+            <span data-design-text-token="title-md">Đề xuất</span>
+          </a>
+          <a href="#" aria-current="page" class="h-full inline-flex items-center px-xs border-b-2 border-primary text-primary font-title text-title-md transition-colors whitespace-nowrap">
+            <span data-design-text-token="title-md">Dữ liệu</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-md shrink-0">
+        <!-- COMPONENT: button-with-icon -->
+        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-sm min-h-[40px] px-md py-sm bg-primary hover:bg-primary-hover text-on-primary rounded-md font-title text-title-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 shrink-0">
+          <i data-lucide="upload" class="w-4 h-4" aria-hidden="true"></i>
+          <span data-design-text-token="title-md">Tải dữ liệu</span>
+        </button>
+
+        <div class="relative">
+          <button id="workspace-menu-btn" type="button" aria-expanded="false" aria-haspopup="menu" class="inline-flex items-center gap-xs min-h-[40px] px-3 py-sm bg-surface hover:bg-surface-muted border border-outline rounded-md font-title text-title-md text-on-surface transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span data-design-text-token="title-md">Shop mẫu</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-on-surface-muted shrink-0" aria-hidden="true"></i>
+          </button>
+          <div id="workspace-menu-dropdown" role="menu" class="hidden absolute right-0 mt-xs w-44 bg-surface border border-outline rounded-lg shadow-[0_8px_24px_rgba(15,23,42,0.12)] p-xs z-30">
+            <button type="button" role="menuitem" class="w-full flex items-center gap-sm px-3 py-sm rounded-md text-on-surface-muted hover:bg-surface-muted hover:text-on-surface font-body text-body-md transition-colors text-left">
+              <i data-lucide="log-out" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+              <span data-design-text-token="body-md">Đăng xuất</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Full-Width Demo Banner directly under Top Nav -->
+    <!-- COMPONENT: banner-with-action -->
+    <div role="region" aria-label="Thông báo dữ liệu mẫu" data-component-id="banner-with-action" data-component-type="banner" data-component-variant="warning" class="w-full bg-accent-container text-on-accent-container border-b border-outline px-lg py-3 flex flex-wrap items-center justify-between gap-sm">
+      <div class="max-w-[1280px] mx-auto w-full flex flex-wrap items-center justify-between gap-sm">
+        <div class="flex items-center gap-sm">
+          <i data-lucide="info" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <p class="font-body text-body-md" data-design-text-token="body-md">Bạn đang dùng dữ liệu mẫu</p>
+        </div>
+        <a href="#" class="font-title text-title-md text-on-accent-container underline hover:opacity-80 shrink-0">
+          <span data-design-text-token="title-md">Đăng ký để lưu dữ liệu của bạn</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Centered Main Content (max-w-1280px) -->
+    <main class="p-lg flex flex-col gap-md max-w-[1280px] mx-auto w-full flex-1">
+      <!-- Page Header + Stepper -->
+      <div class="flex flex-wrap items-center justify-between gap-md pt-xs pb-sm">
+        <div class="flex flex-col gap-xs">
+          <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Xác nhận cột</h1>
+          <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">
+            Shopilot đã nhận dạng các cột. Kiểm tra những cột được đánh dấu trước khi nhập.
+          </p>
+        </div>
+
+        <!-- Stepper (Step 2 active) -->
+        <ol aria-label="Các bước nhập dữ liệu" class="flex flex-wrap items-center gap-sm">
+          <li class="inline-flex items-center gap-xs px-3 py-xs rounded-full bg-success-container text-success font-label text-label-md">
+            <i data-lucide="check" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-md">1. Tải file</span>
+          </li>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-on-surface-muted shrink-0" aria-hidden="true"></i>
+          <li class="inline-flex items-center gap-xs px-3 py-xs rounded-full bg-primary-container text-primary font-title text-title-md">
+            <span data-design-text-token="title-md">2. Xác nhận cột</span>
+          </li>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-on-surface-muted shrink-0" aria-hidden="true"></i>
+          <li class="inline-flex items-center gap-xs px-3 py-xs rounded-full bg-surface-muted text-on-surface-muted font-body text-body-md">
+            <span data-design-text-token="body-md">3. Hoàn tất</span>
+          </li>
+        </ol>
+      </div>
+
+      <!-- Card 1: Shopee - Đơn hàng -->
+      <section aria-label="Shopee - Đơn hàng" class="bg-surface border border-outline rounded-lg shadow-[0_1px_2px_rgba(15,23,42,0.06)] overflow-hidden">
+        <header class="px-lg py-md border-b border-outline flex flex-wrap items-center justify-between gap-md">
+          <div class="flex flex-col gap-xs">
+            <div class="flex items-center gap-sm">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Shopee - Đơn hàng</h2>
+              <span class="px-3 py-xs rounded-full bg-surface-muted text-on-surface font-label text-label-md" data-design-text-token="label-md">Bảng giao dịch</span>
+            </div>
+            <p class="font-label text-label-md text-on-surface-muted tabular-nums" data-design-text-token="label-md">
+              don-hang-shopee-T10.xlsx · Sheet Orders · 1.845 dòng
+            </p>
+          </div>
+        </header>
+
+        <!-- Amber Confirmation Banner for the 2 amount columns -->
+        <div class="bg-accent-container text-on-accent-container border-b border-outline px-lg py-sm flex items-center gap-sm">
+          <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <p class="font-title text-title-md text-on-accent-container" data-design-text-token="title-md">
+            Có 2 cột có thể là Số tiền — hãy chọn một
+          </p>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-surface-muted border-b border-outline">
+                <th class="px-md py-3 font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Cột trong file</th>
+                <th class="px-md py-3 font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Giá trị mẫu</th>
+                <th class="px-md py-3 font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Vai trò</th>
+                <th class="px-md py-3 font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Độ tin cậy</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-outline">
+              <!-- Row 1: Mã đơn hàng -->
+              <tr class="bg-surface hover:bg-surface-muted transition-colors">
+                <td class="px-md py-3 font-body text-body-md text-on-surface" data-design-text-token="body-md">Mã đơn hàng</td>
+                <td class="px-md py-3 font-body text-body-md text-on-surface-muted tabular-nums" data-design-text-token="body-md">SP261015001</td>
+                <td class="px-md py-3">
+                  <select aria-label="Vai trò cho Mã đơn hàng" class="w-56 h-10 px-3 py-sm bg-surface border border-outline-strong rounded-md font-body text-body-md text-on-surface focus:border-primary focus:ring-0">
+                    <option selected>Mã đơn</option>
+                    <option>Thời điểm</option>
+                    <option>Sản phẩm</option>
+                    <option>Số lượng</option>
+                    <option>Số tiền</option>
+                    <option>Trạng thái</option>
+                    <option>Không có vai trò</option>
+                  </select>
+                </td>
+                <td class="px-md py-3">
+                  <div class="flex items-center gap-sm w-36">
+                    <div class="flex-1 h-2 bg-surface-muted rounded-full overflow-hidden">
+                      <div class="h-full bg-success rounded-full w-[98%]"></div>
+                    </div>
+                    <span class="font-label text-label-md text-success tabular-nums w-9 text-right" data-design-text-token="label-md">98%</span>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Row 2: Ngày đặt hàng -->
+              <tr class="bg-surface hover:bg-surface-muted transition-colors">
+                <td class="px-md py-3 font-body text-body-md text-on-surface" data-design-text-token="body-md">Ngày đặt hàng</td>
+                <td class="px-md py-3 font-body text-body-md text-on-surface-muted tabular-nums" data-design-text-token="body-md">15/10/2026 14:22</td>
+                <td class="px-md py-3">
+                  <select aria-label="Vai trò cho Ngày đặt hàng" class="w-56 h-10 px-3 py-sm bg-surface border border-outline-strong rounded-md font-body text-body-md text-on-surface focus:border-primary focus:ring-0">
+                    <option>Mã đơn</option>
+                    <option selected>Thời điểm</option>
+                    <option>Sản phẩm</option>
+                    <option>Số lượng</option>
+                    <option>Số tiền</option>
+                    <option>Trạng thái</option>
+                    <option>Không có vai trò</option>
+                  </select>
+                </td>
+                <td class="px-md py-3">
+                  <div class="flex items-center gap-sm w-36">
+                    <div class="flex-1 h-2 bg-surface-muted rounded-full overflow-hidden">
+                      <div class="h-full bg-success rounded-full w-[97%]"></div>
+                    </div>
+                    <span class="font-label text-label-md text-success tabular-nums w-9 text-right" data-design-text-token="label-md">97%</span>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Row 3: Tên sản phẩm -->
+              <tr class="bg-surface hover:bg-surface-muted transition-colors">
+                <td class="px-md py-3 font-body text-body-md text-on-surface" data-design-text-token="body-md">Tên sản phẩm</td>
+                <td class="px-md py-3 font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Áo khoác dù nam chống nước</td>
+                <td class="px-md py-3">
+                  <select aria-label="Vai trò cho Tên sản phẩm" class="w-56 h-10 px-3 py-sm bg-surface border border-outline-strong rounded-md font-body text-body-md text-on-surface focus:border-primary focus:ring-0">
+                    <option>Mã đơn</option>
+                    <option>Thời điểm</option>
+                    <option selected>Sản phẩm</option>
+                    <option>Số lượng</option>
+                    <option>Số tiền</option>
+                    <option>Trạng thái</option>
+                    <option>Không có vai trò</option>
+                  </select>
+                </td>
+                <td class="px-md py-3">
+                  <div class="flex items-center gap-sm w-36">
+                    <div class="flex-1 h-2 bg-surface-muted rounded-full overflow-hidden">
+                      <div class="h-full bg-success rounded-full w-[95%]"></div>
+                    </div>
+                    <span class="font-label text-label-md text-success tabular-nums w-9 text-right" data-design-text-token="label-md">95%</span>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Row 4: Số lượng -->
+              <tr class="bg-surface hover:bg-surface-muted transition-colors">
+                <td class="px-md py-3 font-body text-body-md text-on-surface" data-design-text-token="body-md">Số lượng</td>
+                <td class="px-md py-3 font-body text-body-md text-on-surface-muted tabular-nums" data-design-text-token="body-md">2</td>
+                <td class="px-md py-3">
+                  <select aria-label="Vai trò cho Số lượng" class="w-56 h-10 px-3 py-sm bg-surface border border-outline-strong rounded-md font-body text-body-md text-on-surface focus:border-primary focus:ring-0">
+                    <option>Mã đơn</option>
+                    <option>Thời điểm</option>
+                    <option>Sản phẩm</option>
+                    <option selected>Số lượng</option>
+                    <option>Số tiền</option>
+                    <option>Trạng thái</option>
+                    <option>Không có vai trò</option>
+                  </select>
+                </td>
+                <td class="px-md py-3">
+                  <div class="flex items-center gap-sm w-36">
+                    <div class="flex-1 h-2 bg-surface-muted rounded-full overflow-hidden">
+                      <div class="h-full bg-success rounded-full w-[96%]"></div>
+                    </div>
+                    <span class="font-label text-label-md text-success tabular-nums w-9 text-right" data-design-text-token="label-md">96%</span>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Row 5 (Highlighted): Tổng giá trị đơn hàng (VND) -->
+              <tr class="bg-accent-container">
+                <td class="px-md py-3 font-title text-title-md text-on-accent-container" data-design-text-token="title-md">
+                  Tổng giá trị đơn hàng (VND)
+                </td>
+                <td class="px-md py-3 font-body text-body-md text-on-accent-container tabular-nums" data-design-text-token="body-md">398.000đ</td>
+                <td class="px-md py-3">
+                  <select aria-label="Vai trò cho Tổng giá trị đơn hàng (VND)" class="w-56 h-10 px-3 py-sm bg-surface border border-accent rounded-md font-body text-body-md text-on-surface focus:border-primary focus:ring-0">
+                    <option>Mã đơn</option>
+                    <option>Thời điểm</option>
+                    <option>Sản phẩm</option>
+                    <option>Số lượng</option>
+                    <option selected>Số tiền</option>
+                    <option>Trạng thái</option>
+                    <option>Không có vai trò</option>
+                  </select>
+                </td>
+                <td class="px-md py-3">
+                  <div class="flex items-center gap-sm w-36">
+                    <div class="flex-1 h-2 bg-surface rounded-full overflow-hidden">
+                      <div class="h-full bg-accent rounded-full w-[62%]"></div>
+                    </div>
+                    <span class="font-label text-label-md text-on-accent-container tabular-nums w-9 text-right" data-design-text-token="label-md">62%</span>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Row 6 (Highlighted): Tổng số tiền người mua thanh toán -->
+              <tr class="bg-accent-container">
+                <td class="px-md py-3 font-title text-title-md text-on-accent-container" data-design-text-token="title-md">
+                  Tổng số tiền người mua thanh toán
+                </td>
+                <td class="px-md py-3 font-body text-body-md text-on-accent-container tabular-nums" data-design-text-token="body-md">378.000đ</td>
+                <td class="px-md py-3">
+                  <select aria-label="Vai trò cho Tổng số tiền người mua thanh toán" class="w-56 h-10 px-3 py-sm bg-surface border border-danger rounded-md font-body text-body-md text-on-surface focus:border-primary focus:ring-0">
+                    <option selected>Chọn vai trò…</option>
+                    <option>Mã đơn</option>
+                    <option>Thời điểm</option>
+                    <option>Sản phẩm</option>
+                    <option>Số lượng</option>
+                    <option>Số tiền</option>
+                    <option>Trạng thái</option>
+                    <option>Không có vai trò</option>
+                  </select>
+                </td>
+                <td class="px-md py-3">
+                  <div class="flex items-center gap-sm w-36">
+                    <div class="flex-1 h-2 bg-surface rounded-full overflow-hidden">
+                      <div class="h-full bg-danger rounded-full w-[58%]"></div>
+                    </div>
+                    <span class="font-label text-label-md text-danger tabular-nums w-9 text-right" data-design-text-token="label-md">58%</span>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Row 7: Trạng thái đơn hàng -->
+              <tr class="bg-surface hover:bg-surface-muted transition-colors">
+                <td class="px-md py-3 font-body text-body-md text-on-surface" data-design-text-token="body-md">Trạng thái đơn hàng</td>
+                <td class="px-md py-3 font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Hoàn thành</td>
+                <td class="px-md py-3">
+                  <select aria-label="Vai trò cho Trạng thái đơn hàng" class="w-56 h-10 px-3 py-sm bg-surface border border-outline-strong rounded-md font-body text-body-md text-on-surface focus:border-primary focus:ring-0">
+                    <option>Mã đơn</option>
+                    <option>Thời điểm</option>
+                    <option>Sản phẩm</option>
+                    <option>Số lượng</option>
+                    <option>Số tiền</option>
+                    <option selected>Trạng thái</option>
+                    <option>Không có vai trò</option>
+                  </select>
+                </td>
+                <td class="px-md py-3">
+                  <div class="flex items-center gap-sm w-36">
+                    <div class="flex-1 h-2 bg-surface-muted rounded-full overflow-hidden">
+                      <div class="h-full bg-success rounded-full w-[93%]"></div>
+                    </div>
+                    <span class="font-label text-label-md text-success tabular-nums w-9 text-right" data-design-text-token="label-md">93%</span>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Row 8: Ghi chú -->
+              <tr class="bg-surface hover:bg-surface-muted transition-colors">
+                <td class="px-md py-3 font-body text-body-md text-on-surface" data-design-text-token="body-md">Ghi chú</td>
+                <td class="px-md py-3 font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Giao giờ hành chính</td>
+                <td class="px-md py-3">
+                  <select aria-label="Vai trò cho Ghi chú" class="w-56 h-10 px-3 py-sm bg-surface border border-outline-strong rounded-md font-body text-body-md text-on-surface-muted focus:border-primary focus:ring-0">
+                    <option>Mã đơn</option>
+                    <option>Thời điểm</option>
+                    <option>Sản phẩm</option>
+                    <option>Số lượng</option>
+                    <option>Số tiền</option>
+                    <option>Trạng thái</option>
+                    <option selected>Không có vai trò</option>
+                  </select>
+                </td>
+                <td class="px-md py-3 font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">
+                  —
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Collapsed Card 2: TikTok Shop -->
+      <section aria-label="TikTok Shop" class="bg-surface border border-outline rounded-lg px-lg py-md shadow-[0_1px_2px_rgba(15,23,42,0.06)] flex flex-wrap items-center justify-between gap-md">
+        <div class="flex flex-wrap items-center gap-sm">
+          <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">TikTok Shop</h2>
+          <span class="px-3 py-xs rounded-full bg-surface-muted text-on-surface font-label text-label-md" data-design-text-token="label-md">Bảng giao dịch</span>
+          <span class="font-label text-label-md text-on-surface-muted tabular-nums" data-design-text-token="label-md">tiktok-orders.csv · 1.117 dòng</span>
+        </div>
+
+        <div class="flex items-center gap-md">
+          <label class="inline-flex items-center gap-sm cursor-pointer">
+            <input type="checkbox" checked class="w-4 h-4 rounded-sm border-outline-strong text-primary focus:ring-primary">
+            <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Dùng lại cách nhận dạng lần trước</span>
+          </label>
+          <button type="button" aria-label="Mở rộng TikTok Shop" class="p-xs rounded-md text-on-surface-muted hover:bg-surface-muted hover:text-on-surface transition-colors">
+            <i data-lucide="chevron-down" class="w-5 h-5" aria-hidden="true"></i>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Action Bar -->
+    <div class="w-full bg-surface border-t border-outline px-xl py-md mt-auto">
+      <div class="max-w-[1280px] mx-auto w-full flex items-center justify-end gap-md">
+        <!-- COMPONENT: button-secondary -->
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-sm min-h-[40px] px-md py-sm bg-surface hover:bg-surface-muted text-on-surface border border-outline-strong rounded-md font-title text-title-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+          <span data-design-text-token="title-md">Quay lại</span>
+        </button>
+
+        <!-- COMPONENT: button-primary -->
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-sm min-h-[40px] px-md py-sm bg-primary hover:bg-primary-hover text-on-primary rounded-md font-title text-title-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+          <span data-design-text-token="title-md">Xác nhận và nhập</span>
+          <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const wsBtn = document.getElementById('workspace-menu-btn');
+    const wsDropdown = document.getElementById('workspace-menu-dropdown');
+    if (wsBtn && wsDropdown) {
+      wsBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = !wsDropdown.classList.contains('hidden');
+        wsDropdown.classList.toggle('hidden', isOpen);
+        wsBtn.setAttribute('aria-expanded', String(!isOpen));
+      });
+      document.addEventListener('click', () => {
+        wsDropdown.classList.add('hidden');
+        wsBtn.setAttribute('aria-expanded', 'false');
+      });
+    }
+  </script>
+
+
+</body></html>

@@ -1,0 +1,580 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tổng quan — Shopilot</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0F766E',
+        'primary-hover': '#115E59',
+        'primary-container': '#F0FDFA',
+        'on-primary': '#FFFFFF',
+        'on-primary-container': '#134E4A',
+        'accent': '#F59E0B',
+        'accent-container': '#FFFBEB',
+        'on-accent-container': '#92400E',
+        'success': '#15803D',
+        'success-container': '#F0FDF4',
+        'danger': '#B91C1C',
+        'danger-container': '#FEF2F2',
+        'warning': '#D97706',
+        'background': '#F8FAFC',
+        'surface': '#FFFFFF',
+        'surface-muted': '#F1F5F9',
+        'on-surface': '#0F172A',
+        'on-surface-muted': '#627188',
+        'outline': '#E2E8F0',
+        'outline-strong': '#CBD5E1',
+        'chart-1': '#0F766E',
+        'chart-2': '#0EA5E9',
+        'chart-3': '#8B5CF6',
+        'chart-4': '#F59E0B',
+        'chart-5': '#94A3B8',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'xxl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Be Vietnam Pro"', 'sans-serif'],
+        'headline': ['"Be Vietnam Pro"', 'sans-serif'],
+        'title': ['"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'code': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-number': ['28px', { lineHeight: '36px', letterSpacing: '-0.01em', fontWeight: '700' }],
+        'headline-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', fontWeight: '400' }],
+        'body-lg': ['16px', { lineHeight: '26px', fontWeight: '400' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'code-sm': ['13px', { lineHeight: '20px', fontWeight: '400' }],
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Full-Width Sticky Top Navigation Bar (64px) -->
+    <header class="sticky top-0 z-20 w-full h-[64px] bg-surface border-b border-outline px-xl flex items-center justify-between gap-lg">
+      <!-- Left: Logo + Horizontal Nav Tabs -->
+      <div class="flex items-center gap-xl h-full">
+        <!-- Brand Logo -->
+        <a href="#" class="flex items-center gap-sm shrink-0">
+          <div class="w-8 h-8 rounded-md bg-primary flex items-center justify-center text-on-primary shrink-0">
+            <i data-lucide="bar-chart-3" class="w-5 h-5" aria-hidden="true"></i>
+          </div>
+          <span class="font-headline text-headline-md text-on-surface tracking-tight" data-design-text-token="headline-md">Shopilot</span>
+        </a>
+
+        <!-- Horizontal Nav Tabs (text only, 32px apart) -->
+        <nav aria-label="Điều hướng chính" class="hidden md:flex items-center gap-xl h-full">
+          <a href="#" aria-current="page" class="h-full inline-flex items-center px-xs border-b-2 border-primary text-primary font-title text-title-md transition-colors whitespace-nowrap">
+            <span data-design-text-token="title-md">Tổng quan</span>
+          </a>
+          <a href="#" class="h-full inline-flex items-center px-xs border-b-2 border-transparent text-on-surface-muted hover:text-on-surface font-title text-title-md transition-colors whitespace-nowrap">
+            <span data-design-text-token="title-md">Hỏi đáp</span>
+          </a>
+          <a href="#" class="h-full inline-flex items-center px-xs border-b-2 border-transparent text-on-surface-muted hover:text-on-surface font-title text-title-md transition-colors whitespace-nowrap">
+            <span data-design-text-token="title-md">Đề xuất</span>
+          </a>
+          <a href="#" class="h-full inline-flex items-center px-xs border-b-2 border-transparent text-on-surface-muted hover:text-on-surface font-title text-title-md transition-colors whitespace-nowrap">
+            <span data-design-text-token="title-md">Dữ liệu</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Right: Primary Button + Workspace Menu -->
+      <div class="flex items-center gap-md shrink-0">
+        <!-- COMPONENT: button-with-icon -->
+        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-sm min-h-[40px] px-md py-sm bg-primary hover:bg-primary-hover text-on-primary rounded-md font-title text-title-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 shrink-0">
+          <i data-lucide="upload" class="w-4 h-4" aria-hidden="true"></i>
+          <span data-design-text-token="title-md">Tải dữ liệu</span>
+        </button>
+
+        <!-- Workspace Menu -->
+        <div class="relative">
+          <button id="workspace-menu-btn" type="button" aria-expanded="false" aria-haspopup="menu" class="inline-flex items-center gap-xs min-h-[40px] px-3 py-sm bg-surface hover:bg-surface-muted border border-outline rounded-md font-title text-title-md text-on-surface transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span data-design-text-token="title-md">Shop mẫu</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-on-surface-muted shrink-0" aria-hidden="true"></i>
+          </button>
+          <div id="workspace-menu-dropdown" role="menu" class="hidden absolute right-0 mt-xs w-44 bg-surface border border-outline rounded-lg shadow-[0_8px_24px_rgba(15,23,42,0.12)] p-xs z-30">
+            <button type="button" role="menuitem" class="w-full flex items-center gap-sm px-3 py-sm rounded-md text-on-surface-muted hover:bg-surface-muted hover:text-on-surface font-body text-body-md transition-colors text-left">
+              <i data-lucide="log-out" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+              <span data-design-text-token="body-md">Đăng xuất</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Full-Width Demo Banner directly under Top Nav -->
+    <!-- COMPONENT: banner-with-action -->
+    <div role="region" aria-label="Thông báo dữ liệu mẫu" data-component-id="banner-with-action" data-component-type="banner" data-component-variant="warning" class="w-full bg-accent-container text-on-accent-container border-b border-outline px-lg py-3 flex flex-wrap items-center justify-between gap-sm">
+      <div class="max-w-[1280px] mx-auto w-full flex flex-wrap items-center justify-between gap-sm">
+        <div class="flex items-center gap-sm">
+          <i data-lucide="info" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <p class="font-body text-body-md" data-design-text-token="body-md">Bạn đang dùng dữ liệu mẫu</p>
+        </div>
+        <a href="#" class="font-title text-title-md text-on-accent-container underline hover:opacity-80 shrink-0">
+          <span data-design-text-token="title-md">Đăng ký để lưu dữ liệu của bạn</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Centered Main Content (max-w-1280px) -->
+    <main class="p-lg flex flex-col gap-md max-w-[1280px] mx-auto w-full">
+      <!-- Page Header: Title + Date Caption on left, Segmented Picker on right -->
+      <div class="flex flex-wrap items-center justify-between gap-md pt-xs pb-sm">
+        <div class="flex flex-wrap items-baseline gap-md">
+          <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Tổng quan</h1>
+          <div class="flex items-center gap-xs text-on-surface-muted font-label text-label-md">
+            <i data-lucide="calendar" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-md">Dữ liệu đến 15/11/2026</span>
+          </div>
+        </div>
+
+        <!-- Segmented Picker -->
+        <div role="tablist" aria-label="Khoảng thời gian" class="inline-flex items-center bg-surface-muted p-xs rounded-md border border-outline gap-xs">
+          <button type="button" role="tab" aria-selected="true" data-period-tab="month" class="px-3 py-sm rounded-sm bg-surface text-on-surface shadow-[0_1px_2px_rgba(15,23,42,0.06)] font-title text-title-md transition-colors">
+            <span data-design-text-token="title-md">Tháng vừa rồi</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-period-tab="quarter" class="px-3 py-sm rounded-sm text-on-surface-muted hover:text-on-surface font-body text-body-md transition-colors">
+            <span data-design-text-token="body-md">Quý này</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-period-tab="year" class="px-3 py-sm rounded-sm text-on-surface-muted hover:text-on-surface font-body text-body-md transition-colors">
+            <span data-design-text-token="body-md">Năm nay</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-period-tab="all" class="px-3 py-sm rounded-sm text-on-surface-muted hover:text-on-surface font-body text-body-md transition-colors">
+            <span data-design-text-token="body-md">Toàn bộ</span>
+          </button>
+        </div>
+      </div>
+
+        <!-- KPI Row (4 cards) -->
+        <section aria-label="Chỉ số chính" class="flex flex-col gap-sm">
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-md items-stretch">
+            <!-- KPI 1: Doanh thu -->
+            <!-- COMPONENT: card-elevated -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface border border-outline rounded-lg p-5 shadow-[0_1px_2px_rgba(15,23,42,0.06)] flex flex-col justify-between gap-sm">
+              <header>
+                <h2 class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Doanh thu</h2>
+              </header>
+              <div class="font-display text-display-number text-on-surface tabular-nums" data-design-text-token="display-number">
+                182.450.000đ
+              </div>
+              <div class="flex items-center gap-xs font-label text-label-md text-success tabular-nums">
+                <i data-lucide="trending-up" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                <span data-design-text-token="label-md">+12,3% so với tháng trước</span>
+              </div>
+            </article>
+
+            <!-- KPI 2: Số đơn -->
+            <!-- COMPONENT: card-elevated -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface border border-outline rounded-lg p-5 shadow-[0_1px_2px_rgba(15,23,42,0.06)] flex flex-col justify-between gap-sm">
+              <header>
+                <h2 class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Số đơn</h2>
+              </header>
+              <div class="font-display text-display-number text-on-surface tabular-nums" data-design-text-token="display-number">
+                1.186
+              </div>
+              <div class="flex items-center gap-xs font-label text-label-md text-success tabular-nums">
+                <i data-lucide="trending-up" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                <span data-design-text-token="label-md">+8,1% so với tháng trước</span>
+              </div>
+            </article>
+
+            <!-- KPI 3: Giá trị đơn trung bình -->
+            <!-- COMPONENT: card-elevated -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface border border-outline rounded-lg p-5 shadow-[0_1px_2px_rgba(15,23,42,0.06)] flex flex-col justify-between gap-sm">
+              <header>
+                <h2 class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Giá trị đơn trung bình</h2>
+              </header>
+              <div class="font-display text-display-number text-on-surface tabular-nums" data-design-text-token="display-number">
+                153.800đ
+              </div>
+              <div class="flex items-center gap-xs font-label text-label-md text-success tabular-nums">
+                <i data-lucide="trending-up" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                <span data-design-text-token="label-md">+3,9% so với tháng trước</span>
+              </div>
+            </article>
+
+            <!-- KPI 4: Số lượng bán -->
+            <!-- COMPONENT: card-elevated -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface border border-outline rounded-lg p-5 shadow-[0_1px_2px_rgba(15,23,42,0.06)] flex flex-col justify-between gap-sm">
+              <header>
+                <h2 class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Số lượng bán</h2>
+              </header>
+              <div class="font-display text-display-number text-on-surface tabular-nums" data-design-text-token="display-number">
+                2.457
+              </div>
+              <div class="flex items-center gap-xs font-label text-label-md text-danger tabular-nums">
+                <i data-lucide="trending-down" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                <span data-design-text-token="label-md">−2,4% so với tháng trước</span>
+              </div>
+            </article>
+          </div>
+
+          <p class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">
+            Tháng 10/2026, chỉ tính đơn đã hoàn thành
+          </p>
+        </section>
+
+        <!-- Row 2: Line Chart (8 cols) + Donut Chart (4 cols) -->
+        <section aria-label="Biểu đồ doanh thu" class="grid grid-cols-1 lg:grid-cols-12 gap-md items-stretch">
+          <!-- Line Chart Card -->
+          <article class="lg:col-span-8 bg-surface border border-outline rounded-lg p-lg shadow-[0_1px_2px_rgba(15,23,42,0.06)] flex flex-col justify-between gap-md">
+            <header class="flex flex-wrap items-baseline justify-between gap-sm">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Doanh thu theo tháng</h2>
+              <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">11/2025 – 10/2026 (triệu đồng)</span>
+            </header>
+
+            <div class="relative w-full">
+              <svg viewBox="0 0 720 260" class="w-full h-auto overflow-visible" role="img" aria-label="Biểu đồ đường doanh thu theo tháng từ 11/2025 đến 10/2026">
+                <!-- Horizontal Gridlines & Y-Axis Labels -->
+                <g stroke="#E2E8F0" stroke-width="1" stroke-dasharray="4 4">
+                  <line x1="48" y1="20" x2="700" y2="20"></line>
+                  <line x1="48" y1="70" x2="700" y2="70"></line>
+                  <line x1="48" y1="120" x2="700" y2="120"></line>
+                  <line x1="48" y1="170" x2="700" y2="170"></line>
+                </g>
+                <line x1="48" y1="220" x2="700" y2="220" stroke="#CBD5E1" stroke-width="1"></line>
+
+                <g fill="#627188" font-family="Be Vietnam Pro, sans-serif" font-size="11" text-anchor="end">
+                  <text x="40" y="24">200</text>
+                  <text x="40" y="74">150</text>
+                  <text x="40" y="124">100</text>
+                  <text x="40" y="174">50</text>
+                  <text x="40" y="224">0</text>
+                </g>
+
+                <!-- Line Series (chart-1: #0F766E) -->
+                <polyline fill="none" stroke="#0F766E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="70,100 125,102 180,45 235,79 290,90 345,85 400,92 455,80 510,68 565,60 620,58 675,38"></polyline>
+
+                <!-- Data Points -->
+                <g id="revenue-points" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5">
+                  <circle cx="70" cy="100" r="4" data-month="11/2025" data-val="120.000.000đ" class="cursor-pointer"></circle>
+                  <circle cx="125" cy="102" r="4" data-month="12/2025" data-val="118.000.000đ" class="cursor-pointer"></circle>
+                  <circle cx="180" cy="45" r="4" data-month="01/2026" data-val="175.000.000đ" class="cursor-pointer"></circle>
+                  <circle cx="235" cy="79" r="4" data-month="02/2026" data-val="141.250.000đ" class="cursor-pointer"></circle>
+                  <circle cx="290" cy="90" r="4" data-month="03/2026" data-val="130.000.000đ" class="cursor-pointer"></circle>
+                  <circle cx="345" cy="85" r="4" data-month="04/2026" data-val="135.000.000đ" class="cursor-pointer"></circle>
+                  <circle cx="400" cy="92" r="4" data-month="05/2026" data-val="128.000.000đ" class="cursor-pointer"></circle>
+                  <circle cx="455" cy="80" r="4" data-month="06/2026" data-val="140.000.000đ" class="cursor-pointer"></circle>
+                  <circle cx="510" cy="68" r="4" data-month="07/2026" data-val="152.000.000đ" class="cursor-pointer"></circle>
+                  <circle cx="565" cy="60" r="4" data-month="08/2026" data-val="160.000.000đ" class="cursor-pointer"></circle>
+                  <circle cx="620" cy="58" r="4" data-month="09/2026" data-val="162.400.000đ" class="cursor-pointer"></circle>
+                  <circle cx="675" cy="38" r="5" fill="#0F766E" data-month="10/2026" data-val="182.450.000đ" class="cursor-pointer"></circle>
+                </g>
+
+                <!-- X-Axis Labels -->
+                <g fill="#627188" font-family="Be Vietnam Pro, sans-serif" font-size="11" text-anchor="middle">
+                  <text x="70" y="242">11/25</text>
+                  <text x="125" y="242">12/25</text>
+                  <text x="180" y="242">01/26</text>
+                  <text x="235" y="242">02/26</text>
+                  <text x="290" y="242">03/26</text>
+                  <text x="345" y="242">04/26</text>
+                  <text x="400" y="242">05/26</text>
+                  <text x="455" y="242">06/26</text>
+                  <text x="510" y="242">07/26</text>
+                  <text x="565" y="242">08/26</text>
+                  <text x="620" y="242">09/26</text>
+                  <text x="675" y="242" fill="#0F172A" font-weight="600">10/26</text>
+                </g>
+              </svg>
+
+              <!-- Tooltip Callout -->
+              <div id="chart-tooltip" class="mt-sm inline-flex items-center gap-sm px-3 py-xs rounded-md bg-surface-muted border border-outline font-label text-label-md text-on-surface tabular-nums">
+                <span class="w-2 h-2 rounded-full bg-chart-1 inline-block"></span>
+                <span data-design-text-token="label-md" id="tooltip-text">Tháng 10/2026: 182.450.000đ</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Donut Chart Card: Doanh thu theo kênh -->
+          <article class="lg:col-span-4 bg-surface border border-outline rounded-lg p-lg shadow-[0_1px_2px_rgba(15,23,42,0.06)] flex flex-col justify-between gap-md">
+            <header class="flex items-baseline justify-between gap-sm">
+              <h2 class="font-title text-title-md text-on-surface whitespace-nowrap" data-design-text-token="title-md">Doanh thu theo kênh</h2>
+              <span class="font-label text-label-md text-on-surface-muted whitespace-nowrap" data-design-text-token="label-md">Tháng 10/2026</span>
+            </header>
+
+            <!-- Donut SVG (Circumference = 2 * pi * 60 = 376.99) -->
+            <div class="flex items-center justify-center py-sm">
+              <div class="relative w-[160px] h-[160px] flex items-center justify-center">
+                <svg viewBox="0 0 160 160" class="w-full h-full -rotate-90" role="img" aria-label="Biểu đồ tròn doanh thu theo kênh">
+                  <circle cx="80" cy="80" r="60" fill="none" stroke="#0F766E" stroke-width="20" stroke-dasharray="196.03 376.99" stroke-dashoffset="0"></circle>
+                  <circle cx="80" cy="80" r="60" fill="none" stroke="#0EA5E9" stroke-width="20" stroke-dasharray="116.87 376.99" stroke-dashoffset="-196.03"></circle>
+                  <circle cx="80" cy="80" r="60" fill="none" stroke="#8B5CF6" stroke-width="20" stroke-dasharray="64.09 376.99" stroke-dashoffset="-312.90"></circle>
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                  <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Tổng</span>
+                  <span class="font-title text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">182,5 triệu</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Channel Legend -->
+            <div class="flex flex-col gap-sm">
+              <div class="flex items-center justify-between gap-sm">
+                <div class="flex items-center gap-sm">
+                  <span class="w-2 h-2 rounded-full bg-chart-1 shrink-0"></span>
+                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Shopee</span>
+                </div>
+                <div class="flex items-center gap-sm tabular-nums">
+                  <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">94.874.000đ</span>
+                  <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">52%</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-sm">
+                <div class="flex items-center gap-sm">
+                  <span class="w-2 h-2 rounded-full bg-chart-2 shrink-0"></span>
+                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">TikTok Shop</span>
+                </div>
+                <div class="flex items-center gap-sm tabular-nums">
+                  <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">56.559.500đ</span>
+                  <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">31%</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-sm">
+                <div class="flex items-center gap-sm">
+                  <span class="w-2 h-2 rounded-full bg-chart-3 shrink-0"></span>
+                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Facebook</span>
+                </div>
+                <div class="flex items-center gap-sm tabular-nums">
+                  <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">31.016.500đ</span>
+                  <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">17%</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- Row 3: Top 10 sản phẩm (8 cols) + Đề xuất nổi bật (4 cols) -->
+        <section aria-label="Sản phẩm và đề xuất" class="grid grid-cols-1 lg:grid-cols-12 gap-md items-stretch">
+          <!-- Top 10 sản phẩm -->
+          <article class="lg:col-span-8 bg-surface border border-outline rounded-lg p-lg shadow-[0_1px_2px_rgba(15,23,42,0.06)] flex flex-col gap-md">
+            <header class="flex items-baseline justify-between gap-sm">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Top 10 sản phẩm</h2>
+              <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Tháng 10/2026 · Theo doanh thu</span>
+            </header>
+
+            <div class="flex flex-col gap-sm">
+              <!-- Item 1 -->
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center justify-between gap-md">
+                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">1. Áo khoác dù nam chống nước</span>
+                  <span class="font-title text-title-md text-on-surface tabular-nums shrink-0" data-design-text-token="title-md">24.600.000đ</span>
+                </div>
+                <div class="w-full h-2 bg-surface-muted rounded-full overflow-hidden">
+                  <div class="h-full bg-chart-1 rounded-full w-full"></div>
+                </div>
+              </div>
+
+              <!-- Item 2 -->
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center justify-between gap-md">
+                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">2. Áo thun basic cotton</span>
+                  <span class="font-title text-title-md text-on-surface tabular-nums shrink-0" data-design-text-token="title-md">19.850.000đ</span>
+                </div>
+                <div class="w-full h-2 bg-surface-muted rounded-full overflow-hidden">
+                  <div class="h-full bg-chart-1 rounded-full w-[81%]"></div>
+                </div>
+              </div>
+
+              <!-- Item 3 -->
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center justify-between gap-md">
+                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">3. Quần jean ống suông</span>
+                  <span class="font-title text-title-md text-on-surface tabular-nums shrink-0" data-design-text-token="title-md">15.200.000đ</span>
+                </div>
+                <div class="w-full h-2 bg-surface-muted rounded-full overflow-hidden">
+                  <div class="h-full bg-chart-1 rounded-full w-[62%]"></div>
+                </div>
+              </div>
+
+              <!-- Item 4 -->
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center justify-between gap-md">
+                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">4. Váy hoa nhí</span>
+                  <span class="font-title text-title-md text-on-surface tabular-nums shrink-0" data-design-text-token="title-md">12.900.000đ</span>
+                </div>
+                <div class="w-full h-2 bg-surface-muted rounded-full overflow-hidden">
+                  <div class="h-full bg-chart-1 rounded-full w-[52%]"></div>
+                </div>
+              </div>
+
+              <!-- Item 5 -->
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center justify-between gap-md">
+                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">5. Áo sơ mi linen</span>
+                  <span class="font-title text-title-md text-on-surface tabular-nums shrink-0" data-design-text-token="title-md">11.400.000đ</span>
+                </div>
+                <div class="w-full h-2 bg-surface-muted rounded-full overflow-hidden">
+                  <div class="h-full bg-chart-1 rounded-full w-[46%]"></div>
+                </div>
+              </div>
+
+              <!-- Item 6 -->
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center justify-between gap-md">
+                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">6. Chân váy chữ A xếp ly</span>
+                  <span class="font-title text-title-md text-on-surface tabular-nums shrink-0" data-design-text-token="title-md">9.850.000đ</span>
+                </div>
+                <div class="w-full h-2 bg-surface-muted rounded-full overflow-hidden">
+                  <div class="h-full bg-chart-1 rounded-full w-[40%]"></div>
+                </div>
+              </div>
+
+              <!-- Item 7 -->
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center justify-between gap-md">
+                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">7. Áo polo nam dệt kim</span>
+                  <span class="font-title text-title-md text-on-surface tabular-nums shrink-0" data-design-text-token="title-md">8.600.000đ</span>
+                </div>
+                <div class="w-full h-2 bg-surface-muted rounded-full overflow-hidden">
+                  <div class="h-full bg-chart-1 rounded-full w-[35%]"></div>
+                </div>
+              </div>
+
+              <!-- Item 8 -->
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center justify-between gap-md">
+                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">8. Quần tây công sở lưng cao</span>
+                  <span class="font-title text-title-md text-on-surface tabular-nums shrink-0" data-design-text-token="title-md">7.450.000đ</span>
+                </div>
+                <div class="w-full h-2 bg-surface-muted rounded-full overflow-hidden">
+                  <div class="h-full bg-chart-1 rounded-full w-[30%]"></div>
+                </div>
+              </div>
+
+              <!-- Item 9 -->
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center justify-between gap-md">
+                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">9. Áo len cardigan mỏng</span>
+                  <span class="font-title text-title-md text-on-surface tabular-nums shrink-0" data-design-text-token="title-md">6.300.000đ</span>
+                </div>
+                <div class="w-full h-2 bg-surface-muted rounded-full overflow-hidden">
+                  <div class="h-full bg-chart-1 rounded-full w-[26%]"></div>
+                </div>
+              </div>
+
+              <!-- Item 10 -->
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center justify-between gap-md">
+                  <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">10. Set bộ mặc nhà lụa</span>
+                  <span class="font-title text-title-md text-on-surface tabular-nums shrink-0" data-design-text-token="title-md">5.200.000đ</span>
+                </div>
+                <div class="w-full h-2 bg-surface-muted rounded-full overflow-hidden">
+                  <div class="h-full bg-chart-1 rounded-full w-[21%]"></div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Đề xuất nổi bật (Amber Accent Card) -->
+          <!-- COMPONENT: card-action -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="lg:col-span-4 h-full bg-surface border border-outline border-l-4 border-l-accent rounded-lg p-lg shadow-[0_1px_2px_rgba(15,23,42,0.06)] flex flex-col justify-between gap-md">
+            <div class="flex flex-col gap-md">
+              <header class="flex items-center gap-sm">
+                <i data-lucide="sparkles" class="w-4 h-4 text-accent shrink-0" aria-hidden="true"></i>
+                <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Đề xuất nổi bật</h2>
+              </header>
+
+              <div class="flex flex-col gap-md">
+                <!-- Recommendation 1 -->
+                <div class="p-3 rounded-md bg-accent-container flex flex-col gap-xs">
+                  <p class="font-body text-body-md font-semibold text-on-accent-container" data-design-text-token="body-md">Nhập thêm áo khoác trước 10/12</p>
+                  <p class="font-body text-body-md text-on-accent-container tabular-nums" data-design-text-token="body-md">+35 triệu doanh thu dự kiến</p>
+                </div>
+
+                <!-- Recommendation 2 -->
+                <div class="p-3 rounded-md bg-surface-muted flex flex-col gap-xs">
+                  <p class="font-body text-body-md font-semibold text-on-surface" data-design-text-token="body-md">Xem lại giá Quần jean ống suông</p>
+                  <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">giảm 2 tháng liên tiếp</p>
+                </div>
+
+                <!-- Recommendation 3 -->
+                <div class="p-3 rounded-md bg-surface-muted flex flex-col gap-xs">
+                  <p class="font-body text-body-md font-semibold text-on-surface" data-design-text-token="body-md">Thử combo cho đơn dưới 77.000đ</p>
+                  <p class="font-body text-body-md text-on-surface-muted tabular-nums" data-design-text-token="body-md">38% số đơn</p>
+                </div>
+              </div>
+            </div>
+
+            <footer class="pt-sm border-t border-outline">
+              <a href="#" class="inline-flex items-center gap-xs font-title text-title-md text-primary hover:text-primary-hover transition-colors">
+                <span data-design-text-token="title-md">Xem tất cả đề xuất →</span>
+              </a>
+            </footer>
+          </article>
+        </section>
+      </main>
+  </div>
+
+  <script>
+    // Workspace dropdown toggle
+    const wsBtn = document.getElementById('workspace-menu-btn');
+    const wsDropdown = document.getElementById('workspace-menu-dropdown');
+    if (wsBtn && wsDropdown) {
+      wsBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = !wsDropdown.classList.contains('hidden');
+        wsDropdown.classList.toggle('hidden', isOpen);
+        wsBtn.setAttribute('aria-expanded', String(!isOpen));
+      });
+      document.addEventListener('click', () => {
+        wsDropdown.classList.add('hidden');
+        wsBtn.setAttribute('aria-expanded', 'false');
+      });
+    }
+
+    // Segmented period picker interactivity
+    document.querySelectorAll('[data-period-tab]').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('[data-period-tab]').forEach((t) => {
+          t.setAttribute('aria-selected', 'false');
+          t.className = 'px-3 py-sm rounded-sm text-on-surface-muted hover:text-on-surface font-body text-body-md transition-colors';
+        });
+        tab.setAttribute('aria-selected', 'true');
+        tab.className = 'px-3 py-sm rounded-sm bg-surface text-on-surface shadow-[0_1px_2px_rgba(15,23,42,0.06)] font-title text-title-md transition-colors';
+      });
+    });
+
+    // Line chart point hover/click tooltip
+    const tooltipText = document.getElementById('tooltip-text');
+    document.querySelectorAll('#revenue-points circle').forEach((pt) => {
+      pt.addEventListener('mouseenter', () => {
+        if (tooltipText) {
+          tooltipText.textContent = 'Tháng ' + pt.dataset.month + ': ' + pt.dataset.val;
+        }
+      });
+    });
+  </script>
+
+
+</body></html>

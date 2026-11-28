@@ -1,0 +1,129 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng ký — Shopilot</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0F766E',
+        'primary-hover': '#115E59',
+        'primary-container': '#F0FDFA',
+        'on-primary': '#FFFFFF',
+        'on-primary-container': '#134E4A',
+        'accent': '#F59E0B',
+        'accent-container': '#FFFBEB',
+        'on-accent-container': '#92400E',
+        'success': '#15803D',
+        'success-container': '#F0FDF4',
+        'danger': '#B91C1C',
+        'danger-container': '#FEF2F2',
+        'warning': '#D97706',
+        'background': '#F8FAFC',
+        'surface': '#FFFFFF',
+        'surface-muted': '#F1F5F9',
+        'on-surface': '#0F172A',
+        'on-surface-muted': '#627188',
+        'outline': '#E2E8F0',
+        'outline-strong': '#CBD5E1',
+        'chart-1': '#0F766E',
+        'chart-2': '#0EA5E9',
+        'chart-3': '#8B5CF6',
+        'chart-4': '#F59E0B',
+        'chart-5': '#94A3B8',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'xxl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Be Vietnam Pro"', 'sans-serif'],
+        'headline': ['"Be Vietnam Pro"', 'sans-serif'],
+        'title': ['"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'code': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-number': ['28px', { lineHeight: '36px', letterSpacing: '-0.01em', fontWeight: '700' }],
+        'headline-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', fontWeight: '400' }],
+        'body-lg': ['16px', { lineHeight: '26px', fontWeight: '400' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'code-sm': ['13px', { lineHeight: '20px', fontWeight: '400' }],
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <main class="min-h-[1024px] flex flex-col items-center justify-center p-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="w-full max-w-[420px] bg-surface border border-outline rounded-lg p-xl shadow-[0_8px_24px_rgba(15,23,42,0.12)] flex flex-col gap-lg">
+      <!-- Brand Logo -->
+      <div class="flex flex-col items-center gap-sm text-center">
+        <a href="#" class="inline-flex items-center gap-sm">
+          <div class="w-9 h-9 rounded-md bg-primary flex items-center justify-center text-on-primary shrink-0">
+            <i data-lucide="bar-chart-3" class="w-5 h-5" aria-hidden="true"></i>
+          </div>
+          <span class="font-headline text-headline-md text-on-surface tracking-tight" data-design-text-token="headline-md">Shopilot</span>
+        </a>
+        <h1 class="font-headline text-headline-md text-on-surface pt-xs" data-design-text-token="headline-md">Đăng ký</h1>
+      </div>
+
+      <!-- Sign-up Form -->
+      <form class="flex flex-col gap-md" novalidate>
+        <div class="flex flex-col gap-xs">
+          <label for="email" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Email</label>
+          <input id="email" type="email" placeholder="ten@cuahang.vn" class="w-full h-11 px-3 py-sm bg-surface border border-outline-strong rounded-md font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-0">
+        </div>
+
+        <div class="flex flex-col gap-xs">
+          <label for="password" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Mật khẩu</label>
+          <input id="password" type="password" placeholder="Tối thiểu 8 ký tự" class="w-full h-11 px-3 py-sm bg-surface border border-outline-strong rounded-md font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-0">
+        </div>
+
+        <!-- Primary Button: Đăng ký -->
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-sm min-h-[44px] px-md py-sm bg-primary hover:bg-primary-hover text-on-primary rounded-md font-title text-title-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+          <span data-design-text-token="title-md">Đăng ký</span>
+        </button>
+      </form>
+
+      <!-- Divider + Secondary Demo Button -->
+      <div class="pt-md border-t border-outline flex flex-col gap-md">
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="w-full inline-flex items-center justify-center gap-sm min-h-[44px] px-md py-sm bg-surface hover:bg-surface-muted text-on-surface border border-outline-strong rounded-md font-title text-title-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+          <span data-design-text-token="title-md">Dùng thử ngay</span>
+        </button>
+
+        <p class="text-center font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">
+          Đã có tài khoản?
+          <a href="#" class="font-title text-title-md text-primary hover:text-primary-hover hover:underline ml-xs">
+            <span data-design-text-token="title-md">Đăng nhập</span>
+          </a>
+        </p>
+      </div>
+    </div>
+  </main>
+
+
+</body></html>

@@ -1,0 +1,236 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ghép sản phẩm trùng tên — Shopilot</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0F766E',
+        'primary-hover': '#115E59',
+        'primary-container': '#F0FDFA',
+        'on-primary': '#FFFFFF',
+        'on-primary-container': '#134E4A',
+        'accent': '#F59E0B',
+        'accent-container': '#FFFBEB',
+        'on-accent-container': '#92400E',
+        'success': '#15803D',
+        'success-container': '#F0FDF4',
+        'danger': '#B91C1C',
+        'danger-container': '#FEF2F2',
+        'warning': '#D97706',
+        'background': '#F8FAFC',
+        'surface': '#FFFFFF',
+        'surface-muted': '#F1F5F9',
+        'on-surface': '#0F172A',
+        'on-surface-muted': '#627188',
+        'outline': '#E2E8F0',
+        'outline-strong': '#CBD5E1',
+        'chart-1': '#0F766E',
+        'chart-2': '#0EA5E9',
+        'chart-3': '#8B5CF6',
+        'chart-4': '#F59E0B',
+        'chart-5': '#94A3B8',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'xxl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Be Vietnam Pro"', 'sans-serif'],
+        'headline': ['"Be Vietnam Pro"', 'sans-serif'],
+        'title': ['"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'code': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-number': ['28px', { lineHeight: '36px', letterSpacing: '-0.01em', fontWeight: '700' }],
+        'headline-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', fontWeight: '400' }],
+        'body-lg': ['16px', { lineHeight: '26px', fontWeight: '400' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'code-sm': ['13px', { lineHeight: '20px', fontWeight: '400' }],
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="relative min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Background Screen: Xác nhận cột -->
+    <header class="w-full h-[64px] bg-surface border-b border-outline px-xl flex items-center justify-between gap-lg">
+      <div class="flex items-center gap-xl h-full">
+        <div class="flex items-center gap-sm shrink-0">
+          <div class="w-8 h-8 rounded-md bg-primary flex items-center justify-center text-on-primary shrink-0">
+            <i data-lucide="bar-chart-3" class="w-5 h-5" aria-hidden="true"></i>
+          </div>
+          <span class="font-headline text-headline-md text-on-surface tracking-tight" data-design-text-token="headline-md">Shopilot</span>
+        </div>
+
+        <nav aria-label="Điều hướng chính" class="hidden md:flex items-center gap-xl h-full">
+          <span class="h-full inline-flex items-center px-xs border-b-2 border-transparent text-on-surface-muted font-title text-title-md" data-design-text-token="title-md">Tổng quan</span>
+          <span class="h-full inline-flex items-center px-xs border-b-2 border-transparent text-on-surface-muted font-title text-title-md" data-design-text-token="title-md">Hỏi đáp</span>
+          <span class="h-full inline-flex items-center px-xs border-b-2 border-transparent text-on-surface-muted font-title text-title-md" data-design-text-token="title-md">Đề xuất</span>
+          <span class="h-full inline-flex items-center px-xs border-b-2 border-primary text-primary font-title text-title-md" data-design-text-token="title-md">Dữ liệu</span>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-md shrink-0">
+        <div class="inline-flex items-center justify-center gap-sm min-h-[40px] px-md py-sm bg-primary text-on-primary rounded-md font-title text-title-md">
+          <i data-lucide="upload" class="w-4 h-4" aria-hidden="true"></i>
+          <span data-design-text-token="title-md">Tải dữ liệu</span>
+        </div>
+        <div class="inline-flex items-center gap-xs min-h-[40px] px-3 py-sm bg-surface border border-outline rounded-md font-title text-title-md text-on-surface">
+          <span data-design-text-token="title-md">Shop mẫu</span>
+          <i data-lucide="chevron-down" class="w-4 h-4 text-on-surface-muted" aria-hidden="true"></i>
+        </div>
+      </div>
+    </header>
+
+    <div class="w-full bg-accent-container text-on-accent-container border-b border-outline px-lg py-3">
+      <div class="max-w-[1280px] mx-auto w-full flex items-center justify-between gap-sm">
+        <span class="font-body text-body-md" data-design-text-token="body-md">Bạn đang dùng dữ liệu mẫu</span>
+        <span class="font-title text-title-md underline" data-design-text-token="title-md">Đăng ký để lưu dữ liệu của bạn</span>
+      </div>
+    </div>
+
+    <main class="p-lg flex flex-col gap-md max-w-[1280px] mx-auto w-full flex-1" aria-hidden="true">
+      <div class="flex items-center justify-between gap-md pt-xs pb-sm">
+        <div class="flex flex-col gap-xs">
+          <span class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Xác nhận cột</span>
+          <span class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Shopilot đã nhận dạng các cột. Kiểm tra những cột được đánh dấu trước khi nhập.</span>
+        </div>
+      </div>
+      <div class="bg-surface border border-outline rounded-lg p-lg h-96"></div>
+    </main>
+
+    <!-- 40% Slate Overlay + Centered Modal Dialog -->
+    <div role="dialog" aria-modal="true" aria-labelledby="merge-modal-title" class="fixed inset-0 z-30 bg-on-surface/40 flex items-center justify-center p-lg">
+      <div class="w-full max-w-2xl bg-surface border border-outline rounded-lg shadow-[0_8px_24px_rgba(15,23,42,0.12)] p-lg flex flex-col gap-lg">
+        <!-- Modal Header -->
+        <header class="flex items-start justify-between gap-md pb-sm border-b border-outline">
+          <div class="flex flex-col gap-xs">
+            <h1 id="merge-modal-title" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">
+              Ghép sản phẩm trùng tên
+            </h1>
+            <p class="font-body text-body-md text-on-surface-muted text-pretty" data-design-text-token="body-md">
+              Các tên dưới đây có vẻ là cùng một sản phẩm. Xác nhận một lần, Shopilot sẽ tính gộp ở mọi nơi.
+            </p>
+          </div>
+          <!-- COMPONENT: button-icon -->
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Đóng hộp thoại" class="inline-flex items-center justify-center w-10 h-10 bg-surface hover:bg-surface-muted text-on-surface-muted hover:text-on-surface border border-outline rounded-md transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
+          </button>
+        </header>
+
+        <!-- Group 1: Áo khoác dù đen XL (94%) -->
+        <section aria-label="Nhóm sản phẩm 1" class="bg-background border border-outline rounded-lg p-md flex flex-col gap-md">
+          <div class="flex flex-wrap items-center justify-between gap-sm">
+            <div class="flex items-center gap-sm">
+              <i data-lucide="layers" class="w-4 h-4 text-primary shrink-0" aria-hidden="true"></i>
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Áo khoác dù đen XL</h2>
+            </div>
+            <span class="px-3 py-xs rounded-full bg-success-container text-success font-label text-label-md tabular-nums" data-design-text-token="label-md">
+              Độ tin cậy: 94%
+            </span>
+          </div>
+
+          <ul class="flex flex-col gap-sm">
+            <li class="bg-surface border border-outline rounded-md px-3 py-sm flex flex-wrap items-center justify-between gap-sm">
+              <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Áo khoác dù nam chống nước - Đen - XL</span>
+              <span class="px-3 py-xs rounded-full bg-surface-muted text-on-surface font-label text-label-md" data-design-text-token="label-md">Shopee</span>
+            </li>
+            <li class="bg-surface border border-outline rounded-md px-3 py-sm flex flex-wrap items-center justify-between gap-sm">
+              <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">AO KHOAC DU NAM DEN size XL</span>
+              <span class="px-3 py-xs rounded-full bg-surface-muted text-on-surface font-label text-label-md" data-design-text-token="label-md">TikTok Shop</span>
+            </li>
+            <li class="bg-surface border border-outline rounded-md px-3 py-sm flex flex-wrap items-center justify-between gap-sm">
+              <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">áo dù đen XL</span>
+              <span class="px-3 py-xs rounded-full bg-surface-muted text-on-surface font-label text-label-md" data-design-text-token="label-md">Facebook</span>
+            </li>
+          </ul>
+
+          <div class="flex flex-wrap items-center justify-end gap-sm pt-xs">
+            <!-- COMPONENT: button-secondary -->
+            <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-sm min-h-[40px] px-md py-sm bg-surface hover:bg-surface-muted text-on-surface border border-outline-strong rounded-md font-title text-title-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span data-design-text-token="title-md">Không phải cùng sản phẩm</span>
+            </button>
+            <!-- COMPONENT: button-primary -->
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-sm min-h-[40px] px-md py-sm bg-primary hover:bg-primary-hover text-on-primary rounded-md font-title text-title-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <i data-lucide="check" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-design-text-token="title-md">Đồng ý</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Group 2: Áo thun basic cotton Trắng M (91%) -->
+        <section aria-label="Nhóm sản phẩm 2" class="bg-background border border-outline rounded-lg p-md flex flex-col gap-md">
+          <div class="flex flex-wrap items-center justify-between gap-sm">
+            <div class="flex items-center gap-sm">
+              <i data-lucide="layers" class="w-4 h-4 text-primary shrink-0" aria-hidden="true"></i>
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Áo thun basic cotton Trắng M</h2>
+            </div>
+            <span class="px-3 py-xs rounded-full bg-success-container text-success font-label text-label-md tabular-nums" data-design-text-token="label-md">
+              Độ tin cậy: 91%
+            </span>
+          </div>
+
+          <ul class="flex flex-col gap-sm">
+            <li class="bg-surface border border-outline rounded-md px-3 py-sm flex flex-wrap items-center justify-between gap-sm">
+              <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Áo thun basic cotton 100% - Trắng - M</span>
+              <span class="px-3 py-xs rounded-full bg-surface-muted text-on-surface font-label text-label-md" data-design-text-token="label-md">Shopee</span>
+            </li>
+            <li class="bg-surface border border-outline rounded-md px-3 py-sm flex flex-wrap items-center justify-between gap-sm">
+              <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Ao thun cotton trang size M</span>
+              <span class="px-3 py-xs rounded-full bg-surface-muted text-on-surface font-label text-label-md" data-design-text-token="label-md">TikTok Shop</span>
+            </li>
+          </ul>
+
+          <div class="flex flex-wrap items-center justify-end gap-sm pt-xs">
+            <button type="button" class="inline-flex items-center justify-center gap-sm min-h-[40px] px-md py-sm bg-surface hover:bg-surface-muted text-on-surface border border-outline-strong rounded-md font-title text-title-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span data-design-text-token="title-md">Không phải cùng sản phẩm</span>
+            </button>
+            <button type="button" class="inline-flex items-center justify-center gap-sm min-h-[40px] px-md py-sm bg-primary hover:bg-primary-hover text-on-primary rounded-md font-title text-title-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <i data-lucide="check" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-design-text-token="title-md">Đồng ý</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Modal Footer -->
+        <footer class="pt-sm border-t border-outline flex flex-wrap items-center justify-between gap-md">
+          <span class="font-label text-label-md text-on-surface-muted tabular-nums" data-design-text-token="label-md">
+            Còn 2 nhóm sản phẩm khác cần xác nhận
+          </span>
+          <button type="button" class="inline-flex items-center justify-center gap-sm min-h-[40px] px-md py-sm bg-surface hover:bg-surface-muted text-on-surface border border-outline-strong rounded-md font-title text-title-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span data-design-text-token="title-md">Đóng</span>
+          </button>
+        </footer>
+      </div>
+    </div>
+  </div>
+
+
+</body></html>
