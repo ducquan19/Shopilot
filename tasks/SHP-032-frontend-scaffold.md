@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | in_progress |
+| Status | done |
 | Priority | P0 |
 | Feature | — (foundation) |
 | Area | frontend, repo root |
@@ -39,7 +39,7 @@ The repository root and `frontend/` are set up so frontend work (SHP-024 onward)
 - [x] `pnpm gen:api` generates `packages/api-types` and `lib/api.ts` compiles against it.
 - [x] With `NEXT_PUBLIC_API_MOCKING=enabled`, `GET /api/v1/me` is answered by MSW.
 - [x] A deliberate feature-to-feature import fails lint (then removed).
-- [ ] CI frontend job passes on the PR.
+- [x] CI frontend job passes on the PR.
 - [x] No library outside ADR-0002 is added (MSW, Testing Library, jsdom and shadcn/ui's own deps approved by B on 2026-11-29).
 
 ## Test plan
@@ -59,3 +59,4 @@ The repository root and `frontend/` are set up so frontend work (SHP-024 onward)
   - `src/mocks/` is a new folder under `frontend/src/` not listed in ADR-0003 (required by this task and `tasks/README.md`).
   - Generated `packages/api-types/src/schema.ts` is committed; CI fails if it is out of date with `contracts/openapi.yaml`.
 - 2026-11-29 B: approved the libraries outside ADR-0002 listed above and the `frontend/src/mocks/` folder. Proposed: install Tremor in SHP-024 as copy-paste components (Tremor Raw, built on `recharts`) instead of `@tremor/react`, which is unmaintained and needs React 18 + Tailwind v3.
+- 2026-11-29 B: CI frontend job passed on the PR; status set to done.
