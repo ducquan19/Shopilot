@@ -132,3 +132,47 @@ describe("Product merge dialog (F05)", () => {
     );
   });
 });
+
+describe("Uploaded files (F03)", () => {
+  it("keeps files the server rejected visible while the others continue", async () => {
+    server.use(
+      http.get("*/api/v1/imports/:batchId", () =>
+        HttpResponse.json({
+          id: DEMO_BATCH_ID,
+          status: "completed",
+          createdAt: "2026-11-15T09:12:00+07:00",
+          fileNames: ["don-hang-shopee-T10.xlsx", "backup.sql"],
+          files: [
+            {
+              fileName: "don-hang-shopee-T10.xlsx",
+              sourceName: "Shopee",
+              sizeBytes: 4_404_019,
+              status: "accepted",
+              error: null,
+            },
+            {
+              fileName: "backup.sql",
+              sourceName: "backup",
+              sizeBytes: 6_291_456,
+              status: "rejected",
+              error: "File SQL chỉ được chứa CREATE TABLE và INSERT",
+            },
+          ],
+          tables: [],
+          report: { tables: [], productGroupSuggestions: 0 },
+          error: null,
+        }),
+      ),
+    );
+    renderView();
+    const files = await screen.findByRole("region", { name: "File đã tải lên" });
+    const rows = within(files).getAllByRole("row");
+    expect(within(rows[1] as HTMLElement).getByText("Đã đọc")).toBeInTheDocument();
+    expect(within(rows[1] as HTMLElement).getByText("4,2 MB")).toBeInTheDocument();
+    expect(within(rows[2] as HTMLElement).getByText("Bị từ chối")).toBeInTheDocument();
+    expect(
+      within(rows[2] as HTMLElement).getByText("File SQL chỉ được chứa CREATE TABLE và INSERT"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Nhập dữ liệu xong")).toBeInTheDocument();
+  });
+});

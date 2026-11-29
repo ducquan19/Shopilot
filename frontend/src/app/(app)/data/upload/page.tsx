@@ -1,11 +1,9 @@
-import { PageContainer } from "@/components/shell/page-container";
-import { PageHeader } from "@/components/shell/page-header";
+import type { Metadata } from "next";
 
-// Placeholder; the page content is built in its feature task.
+import { UploadView } from "@/features/imports/components/upload-view";
+
+export const metadata: Metadata = { title: "Tải dữ liệu · Shopilot" };
+
 export default function UploadPage() {
-  return (
-    <PageContainer>
-      <PageHeader title="Tải dữ liệu" />
-    </PageContainer>
-  );
+  return <UploadView />;
 }
