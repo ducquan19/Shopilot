@@ -96,7 +96,9 @@ export function BatchesTab() {
         confirmLabel="Xóa"
         destructive
         pending={remove.isPending}
-        onConfirm={() => toDelete && remove.mutate(toDelete.id, { onSettled: () => setToDelete(null) })}
+        onConfirm={() =>
+          toDelete && remove.mutate(toDelete.id, { onSettled: () => setToDelete(null) })
+        }
       />
     </>
   );

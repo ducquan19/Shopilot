@@ -34,7 +34,8 @@ export function useDeleteImport() {
       const { response } = await api.DELETE("/api/v1/imports/{batchId}", {
         params: { path: { batchId } },
       });
-      if (!response.ok && response.status !== 404) throw new Error(`Delete failed: ${response.status}`);
+      if (!response.ok && response.status !== 404)
+        throw new Error(`Delete failed: ${response.status}`);
     },
     // Tables, overview, recommendations and chat answers change with the data.
     onSuccess: () => queryClient.invalidateQueries(),
@@ -69,7 +70,8 @@ export function useDeleteWorkspace() {
   return useMutation({
     mutationFn: async (confirmName: string) => {
       const result = await api.DELETE("/api/v1/workspace", { body: { confirmName } });
-      if (!result.response.ok) throw Object.assign(new Error("Delete workspace failed"), { body: result.error });
+      if (!result.response.ok)
+        throw Object.assign(new Error("Delete workspace failed"), { body: result.error });
     },
   });
 }
