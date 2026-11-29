@@ -1,11 +1,9 @@
-import { PageContainer } from "@/components/shell/page-container";
-import { PageHeader } from "@/components/shell/page-header";
+import type { Metadata } from "next";
 
-// Placeholder; the page content is built in its feature task.
+import { DataView } from "@/features/data/components/data-view";
+
+export const metadata: Metadata = { title: "Dữ liệu · Shopilot" };
+
 export default function DataPage() {
-  return (
-    <PageContainer>
-      <PageHeader title="Dữ liệu" />
-    </PageContainer>
-  );
+  return <DataView />;
 }
