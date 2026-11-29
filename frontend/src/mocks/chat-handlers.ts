@@ -16,11 +16,7 @@ export const SUGGESTIONS = [
   "Ngày nào trong tuần bán được nhiều nhất?",
 ];
 
-const anchor = {
-  date: DATA_ENDS_AT,
-  rule: "latest_data" as const,
-  dataEndsAt: DATA_ENDS_AT,
-};
+const anchor = { date: DATA_ENDS_AT, rule: "latest_data" as const, dataEndsAt: DATA_ENDS_AT };
 const SOURCES = [
   {
     id: "tbl-shopee",
@@ -32,11 +28,7 @@ const SOURCES = [
     name: "TikTok Shop",
     columns: ["Created Time", "Order Amount", "Order Status"],
   },
-  {
-    id: "tbl-facebook",
-    name: "Facebook - Sổ bán hàng",
-    columns: ["Ngày bán", "Thành tiền"],
-  },
+  { id: "tbl-facebook", name: "Facebook - Sổ bán hàng", columns: ["Ngày bán", "Thành tiền"] },
 ];
 const REVENUE_METRIC = {
   code: "revenue" as const,
@@ -50,24 +42,9 @@ const LAST_MONTH = {
   end: "2026-10-31",
   partial: false,
 };
-const FEBRUARY = {
-  label: "tháng 2",
-  start: "2026-02-01",
-  end: "2026-02-28",
-  partial: false,
-};
-const THIS_QUARTER = {
-  label: "quý này",
-  start: "2026-10-01",
-  end: "2026-11-15",
-  partial: true,
-};
-const LAST_QUARTER = {
-  label: "quý trước",
-  start: "2026-07-01",
-  end: "2026-09-30",
-  partial: false,
-};
+const FEBRUARY = { label: "tháng 2", start: "2026-02-01", end: "2026-02-28", partial: false };
+const THIS_QUARTER = { label: "quý này", start: "2026-10-01", end: "2026-11-15", partial: true };
+const LAST_QUARTER = { label: "quý trước", start: "2026-07-01", end: "2026-09-30", partial: false };
 
 function trace(
   periods: Trace["periods"],
@@ -103,11 +80,7 @@ function productTable(rows: { name: string; revenue: number; quantity: number }[
       { key: "revenue", label: "Doanh thu", format: "money" },
       { key: "quantity", label: "Số lượng", format: "number" },
     ],
-    rows: rows.map((row) => ({
-      product: row.name,
-      revenue: row.revenue,
-      quantity: row.quantity,
-    })),
+    rows: rows.map((row) => ({ product: row.name, revenue: row.revenue, quantity: row.quantity })),
   };
 }
 
@@ -129,11 +102,7 @@ export function answerFor(question: string): Answer {
   const q = normalizeQuestion(question);
 
   if (q.includes("loi he thong")) {
-    return answer({
-      kind: "error",
-      text: "Có lỗi, vui lòng thử lại",
-      anchor: null,
-    });
+    return answer({ kind: "error", text: "Có lỗi, vui lòng thử lại", anchor: null });
   }
   if (q.includes("cao hon thang 2")) {
     return answer({
@@ -193,12 +162,7 @@ GROUP BY 1;`,
   if (q.includes("top 5")) {
     return answer({
       text: "Quý 4/2026 (01/10–15/11, chưa trọn quý), 5 sản phẩm có doanh thu cao nhất:",
-      visual: {
-        type: "table",
-        xKey: null,
-        yKeys: [],
-        data: productTable(QUARTER_TOP5),
-      },
+      visual: { type: "table", xKey: null, yKeys: [], data: productTable(QUARTER_TOP5) },
       trace: trace(
         [THIS_QUARTER],
         `SELECT product, SUM(amount) AS doanh_thu, SUM(quantity) AS so_luong
@@ -297,14 +261,7 @@ GROUP BY 1;`,
         },
       },
       trace: trace(
-        [
-          {
-            label: "12 tháng gần nhất",
-            start: "2025-11-01",
-            end: "2026-10-31",
-            partial: false,
-          },
-        ],
+        [{ label: "12 tháng gần nhất", start: "2025-11-01", end: "2026-10-31", partial: false }],
         `SELECT DATE_TRUNC('month', order_date) AS thang, SUM(amount) AS doanh_thu
 FROM v_orders
 WHERE status = 'completed'
@@ -384,34 +341,74 @@ const SOURCE_ROWS: RowSet = {
 /** Short delay in the browser so the loading state is visible; none in tests. */
 const thinking = () => delay(process.env.NODE_ENV === "test" ? 0 : 900);
 
+type Conversation = Schemas["Conversation"];
+
+/** Conversations of the signed-in workspace, newest first (F11). Reset on page reload. */
+let conversations: Conversation[] = [];
 let nextConversation = 1;
 let nextMessage = 1;
 
-/** Chat endpoints (F07, F08). */
+export function resetChatMocks(): void {
+  conversations = [];
+  nextConversation = 1;
+  nextMessage = 1;
+}
+
+const notFound = () =>
+  HttpResponse.json<Schemas["Error"]>(
+    { code: "NOT_FOUND", message: "Không tìm thấy" },
+    { status: 404 },
+  );
+
+const summary = ({ id, title, createdAt }: Conversation) => ({ id, title, createdAt });
+
+/** Chat endpoints (F07, F08, F11). */
 export const chatHandlers = [
   http.get("*/api/v1/chat/suggestions", () => HttpResponse.json(SUGGESTIONS)),
 
-  http.post("*/api/v1/conversations", () =>
-    HttpResponse.json(
-      {
-        id: `conv-${nextConversation++}`,
-        title: null,
-        createdAt: new Date().toISOString(),
-      },
-      { status: 201 },
-    ),
+  http.post("*/api/v1/conversations", () => {
+    const conversation: Conversation = {
+      id: `conv-${nextConversation++}`,
+      title: null,
+      createdAt: new Date().toISOString(),
+      messages: [],
+    };
+    conversations = [conversation, ...conversations];
+    return HttpResponse.json(summary(conversation), { status: 201 });
+  }),
+
+  http.get("*/api/v1/conversations", () =>
+    // Conversations without a question are not listed.
+    HttpResponse.json(conversations.filter((item) => item.messages.length > 0).map(summary)),
   ),
 
-  http.post("*/api/v1/conversations/:conversationId/messages", async ({ request }) => {
+  http.get("*/api/v1/conversations/:conversationId", ({ params }) => {
+    const conversation = conversations.find((item) => item.id === params.conversationId);
+    return conversation ? HttpResponse.json(conversation) : notFound();
+  }),
+
+  http.delete("*/api/v1/conversations/:conversationId", ({ params }) => {
+    const exists = conversations.some((item) => item.id === params.conversationId);
+    conversations = conversations.filter((item) => item.id !== params.conversationId);
+    return exists ? new HttpResponse(null, { status: 204 }) : notFound();
+  }),
+
+  http.post("*/api/v1/conversations/:conversationId/messages", async ({ params, request }) => {
+    const conversation = conversations.find((item) => item.id === params.conversationId);
+    if (!conversation) return notFound();
     const body = (await request.json()) as { question?: unknown };
     const question = typeof body.question === "string" ? body.question.slice(0, 500) : "";
     await thinking();
-    return HttpResponse.json({
+    const message = {
       id: `msg-${nextMessage++}`,
       question,
       answer: answerFor(question),
       createdAt: new Date().toISOString(),
-    });
+    };
+    conversation.messages.push(message);
+    // The first question becomes the title (max 80 characters).
+    conversation.title ??= question.slice(0, 80);
+    return HttpResponse.json(message);
   }),
 
   http.get("*/api/v1/messages/:messageId/source-rows", () => HttpResponse.json(SOURCE_ROWS)),
