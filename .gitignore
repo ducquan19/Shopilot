@@ -1,5 +1,14 @@
 # Dependencies
 node_modules/
+.pnpm-store/
+.venv/
+.uv-cache/
+.uv-python/
+.pytest_cache/
+.ruff_cache/
+.pyright/
+__pycache__/
+*.py[cod]
 
 # Build output
 .next/

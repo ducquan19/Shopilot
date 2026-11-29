@@ -6,6 +6,7 @@ adr/
 tasks/
 contracts/
 data/
+ai-services/
 
 # Generated or vendored
 pnpm-lock.yaml
@@ -14,6 +15,12 @@ frontend/public/mockServiceWorker.js
 
 # Build output
 node_modules/
+.venv/
+.uv-cache/
+.uv-python/
+.pytest_cache/
+.ruff_cache/
+.pyright/
 .next/
 dist/
 coverage/

@@ -34,8 +34,44 @@ tags:
   - name: chat
   - name: internal
     description: ai-services only, called by backend.
+  - name: health
+    description: Process readiness checks for local and deployment health probes.
 
 paths:
+  /api/health:
+    get:
+      tags: [health]
+      summary: Backend readiness. Checks Postgres and ai-services without exposing details.
+      security: []
+      responses:
+        '200':
+          description: Backend and dependencies are ready.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HealthStatus' }
+        '503':
+          description: Backend or a required dependency is unavailable.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /internal/health:
+    get:
+      tags: [internal]
+      summary: ai-services readiness probe.
+      security: [{ internalToken: [] }]
+      responses:
+        '200':
+          description: ai-services is ready.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HealthStatus' }
+        '401':
+          description: Missing or invalid internal token.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
   # ───────────────────────── auth ─────────────────────────
   /api/v1/auth/signup:
     post:
@@ -654,6 +690,12 @@ components:
 
   schemas:
     # ── common ──
+    HealthStatus:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, enum: [ok] }
+
     Error:
       type: object
       required: [code, message]

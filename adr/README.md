@@ -7,7 +7,7 @@ Decisions that shape the code. Agents follow every **accepted** ADR whose `scope
 | ID | Title | Status | Scope |
 |---|---|---|---|
 | [ADR-0001](0001-architecture-style.md) | Split Shopilot into three services with per-workspace DuckDB on one host | proposed | `frontend/**`, `backend/**`, `ai-services/**`, `infra/**` |
-| [ADR-0002](0002-tech-stack.md) | Adopt the Shopilot tech stack | proposed | `**/package.json`, `ai-services/pyproject.toml`, `infra/**`, `ai-services/src/shopilot/llm/**` |
+| [ADR-0002](0002-tech-stack.md) | Adopt the Shopilot tech stack | accepted | `**/package.json`, `ai-services/pyproject.toml`, `infra/**`, `ai-services/src/shopilot/llm/**` |
 | [ADR-0003](0003-folder-structure.md) | Use a feature-oriented monorepo folder structure | proposed | `**` |
 | [ADR-0004](0004-testing-strategy.md) | Test rules as tables, mock the LLM, measure Q&A with an eval set | proposed | `**/*.test.ts`, `backend/test/**`, `frontend/e2e/**`, `ai-services/tests/**`, `ai-services/eval/**` |
 | [ADR-0005](0005-qa-architecture.md) | Use a semantic layer and LLM query plans for the Q&A chatbot | proposed | `ai-services/src/shopilot/{semantic,qa,db,llm}/**` |

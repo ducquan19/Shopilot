@@ -1,7 +1,7 @@
 ---
 id: ADR-0002
 title: "Adopt the Shopilot tech stack"
-status: proposed
+status: accepted
 date: 2026-11-29
 deciders: [Quan]
 supersedes: []
@@ -97,3 +97,4 @@ OpenAI().responses.create(model="gpt-6.2-astra", input=prompt)
 
 ## Changelog
 - 2026-11-29: Proposed by Quan
+- 2026-11-29: Accepted; the documented stack is confirmed for implementation.
