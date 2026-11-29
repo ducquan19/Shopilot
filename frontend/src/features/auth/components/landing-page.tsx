@@ -1,9 +1,26 @@
-import { BadgeCheckIcon, LightbulbIcon, MessageSquareTextIcon } from "lucide-react";
+import {
+  ArrowRightIcon,
+  BadgeCheckIcon,
+  FileSpreadsheetIcon,
+  LightbulbIcon,
+  MessageSquareTextIcon,
+  TrendingDownIcon,
+  TrendingUpIcon,
+} from "lucide-react";
 
 import { BarList } from "@/components/charts/bar-list-card";
+import { Logo, LogoMark } from "@/components/shell/logo";
 import { PublicNav } from "@/components/shell/public-nav";
 import { AnswerCard } from "@/components/ui/answer-card";
+import { Reveal } from "@/components/shell/reveal";
+import { Splash } from "@/components/shell/splash";
 import { ChatUserBubble } from "@/components/ui/chat-user-bubble";
+import { Chip } from "@/components/ui/chip";
+import { ConfidenceBar } from "@/components/ui/confidence-bar";
+import { Eyebrow } from "@/components/ui/eyebrow";
+import { StatusChip } from "@/components/ui/status-chip";
+import { formatMoney, formatNumber, formatPercentChange } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 import { TryNowButton } from "./try-now-button";
 
@@ -25,104 +42,313 @@ const BENEFITS = [
   },
 ] as const;
 
+/** Steps of "Cách hoạt động"; the visible title is `${n}. ${title}` (DESIGN.md → Screens 1). */
 const STEPS = [
   {
-    title: "1. Tải file Excel, CSV hoặc SQL",
+    n: 1,
+    title: "Tải file Excel, CSV hoặc SQL",
     text: "Xuất file đơn hàng từ Shopee, TikTok Shop hoặc sổ bán hàng và kéo thả trực tiếp vào Shopilot.",
+    scene: UploadScene,
   },
   {
-    title: "2. Xác nhận các cột quan trọng",
+    n: 2,
+    title: "Xác nhận các cột quan trọng",
     text: "Shopilot tự nhận dạng cột ngày đặt, sản phẩm, số lượng, số tiền và gợi ý gộp các sản phẩm trùng tên.",
+    scene: ColumnsScene,
   },
   {
-    title: "3. Hỏi và nhận đề xuất",
+    n: 3,
+    title: "Hỏi và nhận đề xuất",
     text: "Xem tổng quan doanh thu ngay lập tức, hỏi đáp bằng tiếng Việt và theo dõi các đề xuất hành động cụ thể.",
+    scene: AskScene,
   },
+] as const;
+
+/* Step scenes: miniature, static excerpts of the real screens (DESIGN.md → Screens 3, 5, 6). */
+
+function UploadScene() {
+  return (
+    <ul className="flex flex-col gap-sm">
+      {[
+        { file: "don-hang-shopee-T10.xlsx", chip: <StatusChip status="success" label="Đã đọc" /> },
+        { file: "tiktok-orders.csv", chip: <StatusChip status="processing" label="Đang xử lý…" /> },
+      ].map(({ file, chip }) => (
+        <li key={file} className="flex items-center justify-between gap-sm">
+          <span className="flex min-w-0 items-center gap-sm">
+            <FileSpreadsheetIcon className="size-4 shrink-0 text-on-surface-muted" />
+            <span className="truncate font-mono text-label-md">{file}</span>
+          </span>
+          {chip}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function ColumnsScene() {
+  return (
+    <ul className="flex flex-col gap-sm">
+      {[
+        { column: "Ngày đặt hàng", role: "Thời điểm", confidence: 97 },
+        { column: "Tổng giá trị đơn hàng (VND)", role: "Số tiền", confidence: 62 },
+      ].map(({ column, role, confidence }) => (
+        <li key={column} className="flex items-center justify-between gap-sm">
+          <span className="flex min-w-0 items-center gap-xs text-label-md">
+            <span className="truncate text-on-surface-muted">{column}</span>
+            <ArrowRightIcon className="size-3 shrink-0 text-on-surface-muted" />
+            <span className="whitespace-nowrap">{role}</span>
+          </span>
+          <ConfidenceBar value={confidence} className="shrink-0" />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function AskScene() {
+  return (
+    <div className="flex flex-col gap-sm">
+      <p className="self-end rounded-lg bg-primary-container px-3 py-xs text-label-md text-on-primary-container">
+        Top 5 sản phẩm bán chạy quý này?
+      </p>
+      <p className="flex items-center gap-sm rounded-md border-l-4 border-accent bg-surface px-3 py-xs text-label-md">
+        <LightbulbIcon className="size-4 shrink-0 text-primary" />
+        Nhập thêm áo khoác trước 10/12
+      </p>
+    </div>
+  );
+}
+
+/** Where sellers export their files from, and the formats Shopilot reads (specs F03). */
+const SOURCES = ["Shopee", "TikTok Shop", "Facebook", "Excel", "CSV", "SQL"] as const;
+
+/** Sample-shop KPIs for the board band (DESIGN.md → Screens 2, Tháng 10/2026). */
+const BOARD = [
+  { label: "Doanh thu", value: formatMoney(182_450_000), change: 12.3 },
+  { label: "Số đơn", value: formatNumber(1_186), change: 8.1 },
+  { label: "Giá trị đơn trung bình", value: formatMoney(153_800), change: 3.9 },
+  { label: "Số lượng bán", value: formatNumber(2_457), change: -2.4 },
 ] as const;
 
 /** Product preview with the sample question and answer from DESIGN.md → Screens 1 (static). */
 function Preview() {
   return (
-    <div
+    <figure
       aria-label="Ví dụ hỏi đáp"
       role="img"
-      className="flex flex-col gap-md rounded-lg border border-outline bg-background p-lg shadow-overlay"
+      className="flex flex-col rounded-lg border border-outline-strong bg-surface"
     >
-      <ChatUserBubble>Tháng vừa rồi doanh thu cao hơn tháng 2 bao nhiêu?</ChatUserBubble>
-      <AnswerCard
-        meta="Dữ liệu đến 15/11/2026"
-        visual={
-          <div className="rounded-md border border-outline bg-background p-md">
-            <BarList
-              highlightIndex={1}
-              data={[
-                { label: "02/2026", value: 141_250_000 },
-                { label: "10/2026", value: 182_450_000 },
-              ]}
-            />
-          </div>
-        }
-        onShowCalculation={undefined}
-      >
-        Doanh thu tháng 10/2026 là <strong>182.450.000đ</strong>, cao hơn tháng 2/2026 là{" "}
-        <strong>41.200.000đ</strong> (<strong>+29,2%</strong>).
-      </AnswerCard>
-      <p className="self-end text-title-md text-primary">Xem cách tính</p>
-    </div>
+      <div className="flex items-center justify-between gap-md border-b border-outline px-lg py-sm">
+        <span className="flex items-center gap-sm text-title-md">
+          <LogoMark className="size-5" />
+          Hỏi đáp
+        </span>
+        <span className="text-label-md text-on-surface-muted">Shop mẫu</span>
+      </div>
+      <div className="flex flex-col gap-md bg-background p-lg">
+        <ChatUserBubble>Tháng vừa rồi doanh thu cao hơn tháng 2 bao nhiêu?</ChatUserBubble>
+        <AnswerCard
+          meta="Dữ liệu đến 15/11/2026"
+          visual={
+            <div className="rounded-md border border-outline bg-background p-md">
+              <BarList
+                highlightIndex={1}
+                data={[
+                  { label: "02/2026", value: 141_250_000 },
+                  { label: "10/2026", value: 182_450_000 },
+                ]}
+              />
+            </div>
+          }
+          onShowCalculation={undefined}
+        >
+          Doanh thu tháng 10/2026 là <strong>182.450.000đ</strong>, cao hơn tháng 2/2026 là{" "}
+          <strong>41.200.000đ</strong> (<strong>+29,2%</strong>).
+        </AnswerCard>
+        <p className="self-end text-title-md text-primary">Xem cách tính</p>
+      </div>
+    </figure>
   );
 }
+
+/** Hairlines between board cells for 1 / 2 / 4 columns (mobile / sm / lg). */
+const CELL_BORDERS = [
+  "",
+  "border-t sm:border-t-0 sm:border-l sm:pl-md lg:pl-lg",
+  "border-t lg:border-t-0 lg:border-l lg:pl-lg",
+  "border-t sm:border-l sm:pl-md lg:border-t-0 lg:pl-lg",
+] as const;
+
+/** The price-board band: the sample shop's month in four lit figures. */
+function Board() {
+  return (
+    <section aria-label="Ví dụ chỉ số của Shop mẫu" className="border-y border-outline bg-surface">
+      <div className={cn(CONTAINER, "flex flex-col gap-md py-xl")}>
+        <Eyebrow>Shop mẫu · Tháng 10/2026</Eyebrow>
+        <dl className="grid border-outline sm:grid-cols-2 lg:grid-cols-4">
+          {BOARD.map(({ label, value, change }, i) => {
+            const up = change > 0;
+            const TrendIcon = up ? TrendingUpIcon : TrendingDownIcon;
+            return (
+              <div
+                key={label}
+                className={cn("flex flex-col gap-xs border-outline py-md pr-md", CELL_BORDERS[i])}
+              >
+                <dt className="text-label-md text-on-surface-muted">{label}</dt>
+                <dd
+                  className={cn("text-display-number whitespace-nowrap", i === 0 && "text-primary")}
+                >
+                  {value}
+                </dd>
+                <dd
+                  className={cn(
+                    "flex items-center gap-xs text-label-md tabular-nums",
+                    up ? "text-success" : "text-danger",
+                  )}
+                >
+                  <TrendIcon className="size-4 shrink-0" aria-hidden="true" />
+                  {formatPercentChange(change)} so với tháng trước
+                </dd>
+              </div>
+            );
+          })}
+        </dl>
+      </div>
+    </section>
+  );
+}
+
+const CONTAINER = "mx-auto w-full max-w-[1280px] px-md sm:px-lg xl:px-xl";
 
 /** Trang chủ (public): hero with "Dùng thử ngay", benefits and how it works (F02, DESIGN.md → Screens 1). */
 export function LandingPage() {
   return (
     <div className="flex min-h-screen flex-col">
+      <Splash />
       <PublicNav />
-      <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-xxl px-lg py-xxl xl:px-xl">
-        <section className="grid grid-cols-2 items-center gap-xxl">
+      <main className="flex flex-1 flex-col">
+        <section
+          aria-labelledby="hero-title"
+          className={cn(CONTAINER, "flex flex-col gap-xxl py-3xl")}
+        >
           <div className="flex flex-col gap-lg">
-            <h1 className="text-headline-lg text-balance">
+            <Eyebrow>Cho chủ shop online</Eyebrow>
+            <h1 id="hero-title" className="text-headline-lg">
               Nhà phân tích dữ liệu riêng cho cửa hàng của bạn
             </h1>
-            <p className="max-w-[560px] text-body-lg text-on-surface-muted">
-              Tải file bán hàng lên, hỏi bằng tiếng Việt, nhận câu trả lời đúng từng đồng và gợi ý
-              nên làm gì tiếp theo.
-            </p>
-            <TryNowButton className="w-64" caption="Không cần đăng ký · Có sẵn dữ liệu mẫu" />
           </div>
-          <Preview />
+          <div className="grid items-start gap-xxl lg:grid-cols-12">
+            <div className="flex flex-col gap-xl lg:col-span-5 lg:pt-lg">
+              <p className="max-w-[46ch] text-body-lg text-on-surface-muted">
+                Tải file bán hàng lên, hỏi bằng tiếng Việt, nhận câu trả lời đúng từng đồng và gợi ý
+                nên làm gì tiếp theo.
+              </p>
+              <TryNowButton
+                className="w-full sm:w-64"
+                caption="Không cần đăng ký · Có sẵn dữ liệu mẫu"
+              />
+              <div className="flex flex-col gap-sm border-t border-outline pt-lg">
+                <p className="text-label-md text-on-surface-muted">Đọc được file từ</p>
+                <ul className="flex flex-wrap gap-sm">
+                  {SOURCES.map((source) => (
+                    <li key={source}>
+                      <Chip className="border border-outline bg-transparent">{source}</Chip>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            <div className="lg:col-span-7">
+              <Preview />
+            </div>
+          </div>
         </section>
 
-        <section aria-label="Lợi ích" className="grid grid-cols-3 gap-md">
-          {BENEFITS.map(({ icon: Icon, title, text }) => (
-            <article
-              key={title}
-              className="flex flex-col gap-sm rounded-lg border border-outline bg-surface p-lg shadow-card"
-            >
-              <span className="inline-flex size-10 items-center justify-center rounded-md bg-primary-container text-primary">
-                <Icon className="size-5" aria-hidden="true" />
-              </span>
-              <h2 className="text-title-md">{title}</h2>
-              <p className="text-body-md text-on-surface-muted">{text}</p>
-            </article>
-          ))}
-        </section>
+        <Board />
 
-        <section aria-labelledby="how-it-works" className="flex flex-col gap-lg">
-          <h2 id="how-it-works" className="text-headline-md">
-            Cách hoạt động
-          </h2>
-          <ol className="grid grid-cols-3 gap-md">
-            {STEPS.map((step) => (
-              <li key={step.title} className="flex flex-col gap-sm border-t-2 border-primary pt-md">
-                <h3 className="text-title-md">{step.title}</h3>
-                <p className="text-body-md text-on-surface-muted">{step.text}</p>
+        <Reveal
+          aria-labelledby="benefits-title"
+          className={cn(CONTAINER, "grid gap-xxl py-3xl lg:grid-cols-12")}
+        >
+          <div className="flex flex-col gap-md lg:col-span-4">
+            <Eyebrow>Lợi ích</Eyebrow>
+            <h2 id="benefits-title" className="text-headline-md text-balance">
+              Hỏi về cửa hàng như hỏi một người hiểu số liệu
+            </h2>
+          </div>
+          <ul className="flex flex-col border-t border-outline lg:col-span-8">
+            {BENEFITS.map(({ icon: Icon, title, text }) => (
+              <li
+                key={title}
+                className="grid gap-md border-b border-outline py-lg sm:grid-cols-[48px_1fr_1.4fr] sm:items-start"
+              >
+                <span className="inline-flex size-10 items-center justify-center rounded-md border border-outline-strong text-primary">
+                  <Icon className="size-5" aria-hidden="true" />
+                </span>
+                <h3 className="text-title-md sm:pt-sm">{title}</h3>
+                <p className="text-body-md text-on-surface-muted sm:pt-sm">{text}</p>
               </li>
             ))}
-          </ol>
-        </section>
+          </ul>
+        </Reveal>
+
+        <Reveal aria-labelledby="how-it-works" className="bg-signal text-on-signal">
+          <div className={cn(CONTAINER, "flex flex-col gap-xxl py-3xl")}>
+            <div className="flex flex-col gap-md">
+              <Eyebrow tone="inverse">3 bước</Eyebrow>
+              <h2 id="how-it-works" className="text-headline-lg">
+                Cách hoạt động
+              </h2>
+            </div>
+            <ol className="grid grid-cols-1 gap-xl md:grid-cols-3">
+              {STEPS.map(({ n, title, text, scene: Scene }) => (
+                <li
+                  key={n}
+                  className="relative flex min-w-0 flex-col rounded-lg border border-outline bg-surface text-on-surface"
+                >
+                  <div className="flex items-center gap-md p-lg">
+                    <span
+                      aria-hidden="true"
+                      className="inline-flex size-12 shrink-0 items-center justify-center rounded-md border border-outline-strong text-display-number text-primary"
+                    >
+                      {n}
+                    </span>
+                    <h3 className="text-title-md">
+                      <span className="sr-only">{n}. </span>
+                      {title}
+                    </h3>
+                  </div>
+                  <div
+                    aria-hidden="true"
+                    className="flex min-h-28 flex-col justify-center border-y border-outline bg-background px-lg py-md"
+                  >
+                    <Scene />
+                  </div>
+                  <p className="p-lg text-body-md text-on-surface-muted">{text}</p>
+                  {n < STEPS.length ? (
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-1/2 -right-7 z-10 hidden size-6 -translate-y-1/2 items-center justify-center rounded-full bg-on-signal text-signal md:flex"
+                    >
+                      <ArrowRightIcon className="size-4" />
+                    </span>
+                  ) : null}
+                </li>
+              ))}
+            </ol>
+          </div>
+        </Reveal>
       </main>
-      <footer className="border-t border-outline bg-surface px-lg py-lg text-center text-label-md text-on-surface-muted">
-        Shopilot · MoMo Tech Contest 2026
+      <footer className="border-t border-outline">
+        <div
+          className={cn(
+            CONTAINER,
+            "flex flex-wrap items-center justify-between gap-md py-xl text-label-md text-on-surface-muted",
+          )}
+        >
+          <Logo />
+          <p>Nhà phân tích dữ liệu riêng cho cửa hàng của bạn</p>
+        </div>
       </footer>
     </div>
   );
