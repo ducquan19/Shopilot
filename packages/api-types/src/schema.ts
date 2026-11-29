@@ -1751,6 +1751,12 @@ export interface components {
         Horizon: "day" | "month" | "year";
         RecommendationList: {
             horizon: components["schemas"]["Horizon"];
+            /**
+             * Format: date
+             * @description Latest data date of the workspace the recommendations are based on (Asia/Ho_Chi_Minh),
+             *     shown as "Dựa trên dữ liệu đến …". null when the workspace has no data.
+             */
+            dataEndsAt: string | null;
             /** @description false for `year` with < 12 months of data. */
             available: boolean;
             unavailableReason?: string | null;

@@ -520,6 +520,13 @@ class Overview(BaseModel):
 
 class RecommendationList(BaseModel):
     horizon: Horizon
+    data_ends_at: Annotated[
+        date_aliased | None,
+        Field(
+            alias="dataEndsAt",
+            description='Latest data date of the workspace the recommendations are based on (Asia/Ho_Chi_Minh),\nshown as "Dựa trên dữ liệu đến …". null when the workspace has no data.\n',
+        ),
+    ]
     available: Annotated[bool, Field(description="false for `year` with < 12 months of data.")]
     unavailable_reason: Annotated[str | None, Field(alias="unavailableReason")] = None
     empty_reason: Annotated[
