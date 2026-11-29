@@ -2,55 +2,85 @@
 version: alpha
 name: Shopilot
 description: >-
-  Calm, trustworthy fintech-style design system for Shopilot, a desktop-first web app where
+  "Bảng điện ở quầy" design system for Shopilot: the price board behind a Vietnamese shop
+  counter — brand-ink panels, signage capitals, one ember-orange light; light and dark themes.
+  For Shopilot, a desktop-first web app where
   Vietnamese small-business owners upload sales files, ask questions about their business in
   Vietnamese, and receive verifiable answers and strategy recommendations.
 colors:
-  primary: "#0F766E"
-  primary-hover: "#115E59"
-  primary-container: "#F0FDFA"
+  # Light theme values (default). Dark theme values are in Colors → Themes and in
+  # frontend/src/styles/globals.css ([data-theme="dark"]).
+  primary: "#B84D08"
+  primary-hover: "#9C4107"
+  primary-container: "rgba(232,101,15,0.10)"
   on-primary: "#FFFFFF"
-  on-primary-container: "#134E4A"
-  accent: "#F59E0B"
-  accent-container: "#FFFBEB"
-  on-accent-container: "#92400E"
-  success: "#16A34A"
-  success-container: "#F0FDF4"
-  danger: "#DC2626"
-  danger-container: "#FEF2F2"
-  warning: "#D97706"
-  background: "#F8FAFC"
+  on-primary-container: "#9C4107"
+  accent: "#B84D08"
+  accent-container: "rgba(232,101,15,0.10)"
+  on-accent-container: "#9C4107"
+  signal: "#FF8A3D"
+  on-signal: "#14213D"
+  success: "#116B33"
+  success-container: "rgba(17,107,51,0.10)"
+  danger: "#B8233C"
+  danger-container: "rgba(184,35,60,0.08)"
+  warning: "#B84D08"
+  background: "#F4F6FA"
   surface: "#FFFFFF"
-  surface-muted: "#F1F5F9"
-  on-surface: "#0F172A"
-  on-surface-muted: "#64748B"
-  outline: "#E2E8F0"
-  outline-strong: "#CBD5E1"
-  chart-1: "#0F766E"
-  chart-2: "#0EA5E9"
-  chart-3: "#8B5CF6"
-  chart-4: "#F59E0B"
-  chart-5: "#94A3B8"
+  surface-muted: "#E9EDF4"
+  on-surface: "#14213D"
+  on-surface-muted: "#5B6475"
+  outline: "rgba(20,33,61,0.12)"
+  outline-strong: "rgba(20,33,61,0.24)"
+  chart-1: "#B84D08"
+  chart-2: "#14213D"
+  chart-3: "#6B7FA8"
+  chart-4: "#F2A46D"
+  chart-5: "#B9C2D3"
+  logo-body: "#14213D"
+  logo-arrow: "#FF8A3D"
+  logo-pilot: "#E8650F"
 typography:
   display-number:
-    fontFamily: Be Vietnam Pro
+    fontFamily: JetBrains Mono
     fontSize: 28px
     fontWeight: 700
     lineHeight: 36px
-    letterSpacing: -0.01em
+    letterSpacing: -0.02em
     fontFeature: '"tnum" 1'
   headline-lg:
-    fontFamily: Be Vietnam Pro
-    fontSize: 40px
+    fontFamily: Space Grotesk
+    fontSize: clamp(36px, 5.6vw, 80px)
     fontWeight: 700
-    lineHeight: 48px
-    letterSpacing: -0.02em
+    lineHeight: 1.1
+    letterSpacing: -0.035em
+    textTransform: uppercase
   headline-md:
-    fontFamily: Be Vietnam Pro
-    fontSize: 24px
+    fontFamily: Space Grotesk
+    fontSize: 26px
+    fontWeight: 700
+    lineHeight: 34px
+    letterSpacing: -0.02em
+    textTransform: uppercase
+  eyebrow:
+    fontFamily: Space Grotesk
+    fontSize: 12px
     fontWeight: 600
-    lineHeight: 32px
-    letterSpacing: -0.01em
+    lineHeight: 16px
+    letterSpacing: 0.12em
+    textTransform: uppercase
+  wordmark:
+    fontFamily: Space Grotesk
+    fontSize: clamp(56px, 14vw, 104px)
+    fontWeight: 700
+    lineHeight: 1
+    letterSpacing: -0.03em
+  logo:
+    fontFamily: Space Grotesk
+    fontSize: 26px
+    fontWeight: 700
+    lineHeight: 1
+    letterSpacing: -0.03em
   title-md:
     fontFamily: Be Vietnam Pro
     fontSize: 16px
@@ -78,9 +108,9 @@ typography:
     fontWeight: 400
     lineHeight: 20px
 rounded:
-  sm: 6px
-  md: 8px
-  lg: 12px
+  sm: 4px
+  md: 4px
+  lg: 4px
   full: 9999px
 spacing:
   xs: 4px
@@ -89,6 +119,7 @@ spacing:
   lg: 24px
   xl: 32px
   xxl: 48px
+  3xl: 96px
 components:
   button-primary:
     backgroundColor: "{colors.primary}"
@@ -141,7 +172,7 @@ components:
     typography: "{typography.title-md}"
     padding: 20px 4px
   nav-item-active:
-    textColor: "{colors.primary}"
+    textColor: "{colors.on-surface}"
     typography: "{typography.title-md}"
     padding: 20px 4px
   page-header:
@@ -232,7 +263,9 @@ Shopilot is a "personal data analyst" for Vietnamese shop owners: they upload Ex
 
 **Users:** non-technical small-business owners aged 25–45, comfortable with Excel and phones, often busy. They must feel in control and never confused.
 
-**Personality:** trustworthy, calm, clear, quietly confident, like a modern fintech dashboard (Stripe Dashboard, Linear, Mercury). Friendly but not playful. Numbers are the hero; decoration is minimal.
+**Concept — "Bảng điện ở quầy":** the price board behind a Vietnamese shop counter (gold shops, phone shops, pharmacies). Panels in the brand ink `#14213D`, signage capitals in the brand font for headings, and one ember-orange light — the arrow of the Shopilot bag mark — that lights only the figure or action that matters. Two themes: light "Giấy hóa đơn" (receipt paper) and dark "Bảng đêm" (the board after closing time). The landing intro is the shop's roller shutter (cửa cuốn) rolling up at opening time.
+
+**Personality:** trustworthy, calm, clear, quietly confident. Numbers are the hero; decoration is minimal.
 
 **Platform:** responsive web app that works on every screen width from 360px up. The layout is fluid: widths are percentages and grid columns, never fixed page widths. Screens are designed on a 1440px desktop canvas first (the main use case), then adapted at the breakpoints in Layout.
 
@@ -240,24 +273,43 @@ Shopilot is a "personal data analyst" for Vietnamese shop owners: they upload Ex
 
 ## Colors
 
-- **Primary teal (`primary` #0F766E)** is the brand and the action color: primary buttons, active navigation, links, the main chart series. It reads as stable and financial without being cold. Hover uses `primary-hover`; selected and tinted areas use `primary-container`.
-- **Amber (`accent` #F59E0B)** is reserved for **recommendations and highlights only**: the recommendation card accent bar, the "Đề xuất nổi bật" card, the demo banner. Amber is never used for body text on white; text on amber surfaces uses `on-accent-container` #92400E for contrast.
-- **Semantic:** `success` for positive changes and high confidence, `danger` for negative changes, destructive actions and rejected files, `warning` for columns that need confirmation.
-- **Neutrals:** page `background` #F8FAFC, cards on `surface` white, text `on-surface` #0F172A, secondary text `on-surface-muted` #64748B, borders `outline` #E2E8F0.
-- **Charts:** use `chart-1` to `chart-5` in order; a single-series chart uses only `chart-1`.
-- All text and background pairs must meet WCAG AA (4.5:1 for body text).
+Raw palette in `frontend/src/styles/globals.css`: `:root` holds the light theme and `[data-theme="dark"]` the dark theme; both map onto the same semantic tokens, so components never carry theme-specific classes.
+
+### Themes
+
+| Name | Light | Dark | Role |
+|---|---|---|---|
+| Board | `#F4F6FA` | `#0E172B` | Page background (`background`) |
+| Panel | `#FFFFFF` | `#14213D` | Panels, nav, cards (`surface`) |
+| Slate | `#E9EDF4` | `#1C2B4D` | Inputs, table heads, hover (`surface-muted`) |
+| Ember | `#B84D08` | `#FF8A3D` | The one accent (`primary`): primary button, active-tab underline, links, focus ring, chart-1, eyebrow square |
+| Signal | `#FF8A3D` | `#8A3A10` | The one full-width band ("Cách hoạt động"); `on-signal` text is ink `#14213D` (light) / `#EEF1F6` (dark). In dark mode the band dims to glowing embers so it never glares on the ink board |
+| Ink | `#14213D` | `#EEF1F6` | Primary text (`on-surface`) |
+| Fog | `#5B6475` | `#9AA6BC` | Muted text (`on-surface-muted`) |
+| Hairline | ink 12% | white 10% | 1px borders (`outline`); `outline-strong` is 24% / 20% |
+
+- **Theme choice:** follows the OS setting until the user picks one with the sun/moon button at the right of both top navs ("Chuyển sang giao diện tối" / "Chuyển sang giao diện sáng"); the choice is saved in `localStorage` (`shopilot:theme`) and applied before first paint.
+- **Theme switch motion:** the new theme spreads as a circle from the button over the old one (View Transitions, 560ms, `--ease-board`); browsers without View Transitions cross-fade colors for 300ms; reduced motion switches instantly.
+- **One accent.** Ember is used sparingly: one primary button per area, the active nav underline, links, highlights and recommendations (ember-tinted `accent-container`). In light mode it is darkened from the brand `#E8650F` to `#B84D08` so it meets AA as text on paper.
+- **Status (functional, not decorative):** `success` light `#116B33` / dark `#4ADE80`; `danger` light `#B8233C` / dark `#FF6B85` (kept pink-red so it never reads as the ember accent). Status badges always carry text, with a small dot.
+- **Charts:** `chart-1` (ember) to `chart-5` in order; a single-series chart uses only `chart-1`.
+- All text/background pairs meet WCAG AA in both themes (lowest: danger on danger-container, dark, 5.0:1).
+
+### Logo
+
+Source files in `frontend/public/brand/` (`shopilot-mark.svg` for light backgrounds, `shopilot-mark-on-dark.svg`, `shopilot-mark-mono.svg`, `shopilot-app-icon.svg`); the favicon is `frontend/src/app/icon.svg`. In the UI the mark and wordmark are the `Logo` component, colored by the `logo-*` tokens so they switch with the theme: bag body ink `#14213D` (white on dark), arrow `#FF8A3D`, wordmark "Sho" in body color + "pilot" in `#E8650F` (light) / `#FF8A3D` (dark), Space Grotesk 700, −0.03em. Lockup geometry is set in em of the wordmark size (nav: 26px): mark 1.23em, gap 0.27em, and the wordmark sits 0.14em low so its baseline lands on the bottom of the bag body and its cap height matches the body. Under 640px the public nav shows the mark only.
 
 ## Typography
 
-- One family: **Be Vietnam Pro**, chosen because it renders Vietnamese diacritics cleanly at small sizes. Monospace **JetBrains Mono** only for SQL in "Cách tính".
-- `display-number` (28px bold, tabular figures) for KPI values and key numbers, so digits align in columns.
-- `headline-lg` for the landing hero only; `headline-md` for page titles; `title-md` for card titles and buttons; `body-md` for most text; `label-md` for labels, chips, table headers and captions.
-- Numbers inside sentences are bold. Never use all caps for Vietnamese text (it breaks diacritics readability).
+- **Display: Space Grotesk** (500/700, Vietnamese subset) — the brand font of the wordmark — for `headline-lg`, `headline-md` and `eyebrow`: bold, uppercase, tight tracking. Line height stays ≥ 1.1 so stacked Vietnamese diacritics on capitals (Ổ, Ữ, Ề) never collide. The `wordmark`/`logo` roles keep the brand's mixed case.
+- **Body: Be Vietnam Pro** for everything else (`title-md`, `body-*`, `label-md`), chosen for clean Vietnamese diacritics at small sizes. Body text is never uppercase.
+- **Mono: JetBrains Mono** for `display-number` (KPI values, tabular figures), IDs and SQL in "Cách tính".
+- Numbers inside sentences are bold.
 
 ## Layout
 
 - **App shell (all signed-in screens): top navigation only. There is NO sidebar anywhere.**
-  - `top-nav`: a full-width white bar, 64px high, sticky, with a 1px `outline` bottom border. Left: logo "Shopilot". Next to the logo, horizontal nav tabs "Tổng quan", "Hỏi đáp", "Đề xuất", "Dữ liệu" (text only, 32px apart). The active tab (`nav-item-active`) has teal text and a 2px teal underline aligned with the bar's bottom edge. Right side: primary button "Tải dữ liệu", then a workspace menu showing "Shop mẫu" with a chevron; it opens a dropdown with "Đăng xuất".
+  - `top-nav`: a full-width `surface` (cabinet) bar, 64px high, sticky, with a 1px `outline` bottom border. Left: logo "Shopilot". Next to the logo, horizontal nav tabs "Tổng quan", "Hỏi đáp", "Đề xuất", "Dữ liệu" (text only, 32px apart). The active tab (`nav-item-active`) has `on-surface` text and a 2px ember underline aligned with the bar's bottom edge. Right side: primary button "Tải dữ liệu", then a workspace menu showing "Shop mẫu" with a chevron; it opens a dropdown with "Đăng xuất".
   - For demo users, the `demo-banner` spans the full width directly under the top nav: "Bạn đang dùng dữ liệu mẫu" + link "Đăng ký để lưu dữ liệu của bạn".
   - Below that, the page content is centered with a max width of 1280px. Each page starts with a `page-header`: page title on the left and page-level controls on the right (e.g. the period picker on Tổng quan).
 - **Fluid grid:** 12-column content grid, 16px gaps between cards, 8px base spacing. Content fills the available width up to the 1280px max; on wider screens it stays centered with equal side margins (it never stretches further, so lines and charts stay readable).
@@ -277,24 +329,29 @@ Shopilot is a "personal data analyst" for Vietnamese shop owners: they upload Ex
 
 ## Elevation & Depth
 
-Mostly flat. Cards use a 1px `outline` border plus a very soft shadow (`0 1px 2px rgba(15,23,42,0.06)`). Dropdowns, the "Cách tính" panel and dialogs use a medium shadow (`0 8px 24px rgba(15,23,42,0.12)`). Dialogs dim the page with a 40% slate overlay. No gradients, no glassmorphism.
+Flat. Borders instead of shadows: cards use a 1px `outline` hairline; dropdowns, the "Cách tính" panel and dialogs use a 1px `outline-strong` ring (`shadow-overlay`). Dialogs dim the page with a scrim (ink 45% light, 72% dark). No gradients (the splash shutter's slat lines are the only repeating pattern), no glassmorphism.
 
-## Shapes
+## Shapes & Motion
 
-`rounded.lg` 12px for cards, panels and dialogs; `rounded.md` 8px for buttons, inputs, nav items, code blocks; `rounded.full` for chips, badges and the chat send button. Recommendation cards have a 4px amber bar on the left edge. Icons are simple outline icons (Lucide style), 20px in navigation, 16px inline.
+- **One radius rule:** 4px on every box (cards, panels, dialogs, buttons, inputs); `rounded.full` only for dots, chips, badges and the chat send button. Recommendation cards have a 4px ember bar on the left edge. Icons are Lucide outline, 20px in navigation, 16px inline.
+- **Spacing:** 8px scale (8, 16, 24, 32, 48, 96); 4px is the only half-step.
+- **Easing:** one curve, `cubic-bezier(0.16, 1, 0.3, 1)` (`--ease-board`), for every transition.
+- **Splash (Trang chủ only):** ~2.7s on every load of Trang chủ (reload included), never shown with reduced motion; a click anywhere, any key or "Bỏ qua" skips it. Sequence: the bag mark appears and "Shopilot" lights up letter by letter; then the shared "p" duplicates — a copy slides out of it and grows into a capital "P" while "ilot" moves aside, so the name opens into "Shop Pilot" (the original "p" turns ink and joins "Shop"; "Pilot" stays ember); an ember line draws under the lockup; the roller shutter rolls up into the hero.
+- **Scroll:** landing sections below the hero fade up once (16px, 600ms); disabled with reduced motion. App screens do not animate on scroll.
+- **Eyebrow:** ember square + "↗" + uppercase label above landing section titles.
 
 ## Components
 
-- **Buttons:** `button-primary` for the main action per view (one per area), `button-secondary` (white with `outline-strong` border) for others, `button-danger` only for destructive confirmations. Ghost text buttons for low-priority actions ("Hữu ích", "Không phù hợp").
+- **Buttons:** `button-primary` for the main action per view (one per area), `button-secondary` (`surface` with `outline-strong` border) for others, `button-danger` only for destructive confirmations. Ghost text buttons for low-priority actions ("Hữu ích", "Không phù hợp").
 - **KPI card:** label (`label-md`, muted) → value (`display-number`) → change line in `success`/`danger` with an up/down arrow and "so với tháng trước". Missing data state: value "Chưa có dữ liệu" in muted text plus a helper line.
 - **Chart card:** card title, optional period caption, chart, tooltip showing the full formatted value.
-- **Chat:** `chat-user-bubble` right-aligned; `answer-card` left-aligned containing the answer text (numbers bold), an optional chart or table, a meta line with a calendar icon ("Dữ liệu đến 15/11/2026"), a "Xem cách tính" text button, and up to 3 follow-up `chip`s. Loading: three animated dots + "Đang phân tích…". The composer is a large rounded input with a round teal send button and the helper "Shopilot chỉ trả lời từ dữ liệu bạn đã tải lên."
+- **Chat:** `chat-user-bubble` right-aligned; `answer-card` left-aligned containing the answer text (numbers bold), an optional chart or table, a meta line with a calendar icon ("Dữ liệu đến 15/11/2026"), a "Xem cách tính" text button, and up to 3 follow-up `chip`s. Loading: three animated dots + "Đang phân tích…". The composer is a large rounded input with a round ember send button and the helper "Shopilot chỉ trả lời từ dữ liệu bạn đã tải lên."
 - **Calculation panel ("Cách tính"):** sections "Khoảng thời gian", "Mốc thời gian", "Chỉ số", "Dữ liệu đã dùng" (chips), "Câu truy vấn" (`code-block`), row count + button "Xem dữ liệu gốc".
 - **Recommendation card:** area chip, title, confidence badge (`badge-confidence-high` "Độ tin cậy: Cao", `-medium` "Trung bình", `-low` "Thấp"), labelled blocks "Phát hiện", "Bằng chứng" (stat pills + link "Hỏi chatbot"), "Nên làm" (bold), footer with "Tác động ước tính", expandable "Giả định", and ghost buttons "Hữu ích" / "Không phù hợp".
 - **Data table:** `table-header` + `table-row`, numbers right-aligned with tabular figures, row hover `surface-muted`.
 - **Status chips:** "Đã đọc" / "Hoàn tất" (success), "Đang xử lý…" (primary with progress bar), "Chờ" / "Chờ xác nhận" (muted), "Bị từ chối" / "Thất bại" (danger).
-- **Confidence bar** (column detection): thin bar, green ≥ 90%, amber 60–89%, red < 60%, with the percentage.
-- **Drop zone:** dashed `outline-strong` border, upload icon, turns teal-tinted on drag-over.
+- **Confidence bar** (column detection): thin bar, green ≥ 90%, ember 60–89%, red < 60%, with the percentage.
+- **Drop zone:** dashed `outline-strong` border, upload icon, turns ember-tinted on drag-over.
 - **Empty states:** simple line illustration, one-line title, one-line explanation, one action.
 - **Dialogs:** title, explanation, actions right-aligned; destructive dialogs require typing the workspace name before the red button enables.
 
@@ -305,10 +362,10 @@ Mostly flat. Cards use a 1px `outline` border plus a very soft shadow (`0 1px 2p
 - **Do** use realistic Vietnamese content from the Screens section; never lorem ipsum or English placeholders.
 - **Do** keep one primary button per area and generous white space.
 - **Don't** add a left sidebar or vertical navigation on any screen; navigation lives only in the top nav (and the bottom tab bar on mobile).
-- **Don't** use amber for anything except recommendations, highlights and the demo banner.
+- **Don't** use ember as decoration; it marks the one action or figure that matters (see Colors).
 - **Don't** use MoMo's pink/magenta or any MoMo logo or branding; Shopilot is an independent product.
-- **Don't** use gradients, glassmorphism, neon, dark mode, stock photos of people, or emoji in the UI.
-- **Don't** use all caps for Vietnamese text or truncate Vietnamese labels mid-word.
+- **Don't** use gradients, glassmorphism, neon glows, stock photos of people, or emoji in the UI. Every screen must work in both themes through tokens only.
+- **Don't** use all caps outside the display roles (headlines, eyebrows, wordmark), and never truncate Vietnamese labels mid-word.
 - **Don't** show technical error messages; use "Có lỗi, vui lòng thử lại".
 
 ## Screens
@@ -316,10 +373,10 @@ Mostly flat. Cards use a 1px `outline` border plus a very soft shadow (`0 1px 2p
 Sample shop "Shop mẫu" (fashion), data up to 15/11/2026, channels Shopee, TikTok Shop, Facebook. Keep these numbers consistent across screens.
 
 ### 1. Trang chủ (public, no app navigation)
-Top nav: logo left; "Đăng nhập" link and "Đăng ký" secondary button right. Hero in two columns: left headline "Nhà phân tích dữ liệu riêng cho cửa hàng của bạn", subheadline "Tải file bán hàng lên, hỏi bằng tiếng Việt, nhận câu trả lời đúng từng đồng và gợi ý nên làm gì tiếp theo.", large primary button "Dùng thử ngay" with caption "Không cần đăng ký · Có sẵn dữ liệu mẫu"; right a product preview card with the user question "Tháng vừa rồi doanh thu cao hơn tháng 2 bao nhiêu?" and the answer "Doanh thu tháng 10/2026 là 182.450.000đ, cao hơn tháng 2/2026 là 41.200.000đ (+29,2%)." with a two-bar chart and "Xem cách tính". Three benefit cards: "Hỏi như nói chuyện", "Số liệu kiểm chứng được", "Gợi ý chiến lược". Section "Cách hoạt động": "1. Tải file Excel, CSV hoặc SQL" → "2. Xác nhận các cột quan trọng" → "3. Hỏi và nhận đề xuất". Footer "Shopilot · MoMo Tech Contest 2026".
+Top nav: logo left; "Đăng nhập" link and "Đăng ký" secondary button right. Hero in two columns: left headline "Nhà phân tích dữ liệu riêng cho cửa hàng của bạn", subheadline "Tải file bán hàng lên, hỏi bằng tiếng Việt, nhận câu trả lời đúng từng đồng và gợi ý nên làm gì tiếp theo.", large primary button "Dùng thử ngay" with caption "Không cần đăng ký · Có sẵn dữ liệu mẫu"; right a product preview card with the user question "Tháng vừa rồi doanh thu cao hơn tháng 2 bao nhiêu?" and the answer "Doanh thu tháng 10/2026 là 182.450.000đ, cao hơn tháng 2/2026 là 41.200.000đ (+29,2%)." with a two-bar chart and "Xem cách tính" (framed as the "Hỏi đáp" screen of "Shop mẫu"); under the button "Đọc được file từ" with chips Shopee, TikTok Shop, Facebook, Excel, CSV, SQL. A full-width board band "Shop mẫu · Tháng 10/2026" shows the four KPIs from Screens 2. Benefits section titled "Hỏi về cửa hàng như hỏi một người hiểu số liệu" with three rows: "Hỏi như nói chuyện", "Số liệu kiểm chứng được", "Gợi ý chiến lược". Section "Cách hoạt động" on the full-width signal band: three cards joined by arrows — "1. Tải file Excel, CSV hoặc SQL" → "2. Xác nhận các cột quan trọng" → "3. Hỏi và nhận đề xuất" — each with a large step number and a miniature, static excerpt of its screen (files "don-hang-shopee-T10.xlsx" "Đã đọc" / "tiktok-orders.csv" "Đang xử lý…"; columns "Ngày đặt hàng" → "Thời điểm" 97% / "Tổng giá trị đơn hàng (VND)" → "Số tiền" 62%; question "Top 5 sản phẩm bán chạy quý này?" and recommendation "Nhập thêm áo khoác trước 10/12"). Footer: logo and "Nhà phân tích dữ liệu riêng cho cửa hàng của bạn".
 
 ### 2. Tổng quan (Overview)
-Title "Tổng quan", caption "Dữ liệu đến 15/11/2026", segmented picker "Tháng vừa rồi" (selected) / "Quý này" / "Năm nay" / "Toàn bộ". KPI row: "Doanh thu" 182.450.000đ +12,3%; "Số đơn" 1.186 +8,1%; "Giá trị đơn trung bình" 153.800đ +3,9%; "Số lượng bán" 2.457 −2,4%; caption "Tháng 10/2026, chỉ tính đơn đã hoàn thành". Row 2: line chart "Doanh thu theo tháng" 11/2025–10/2026 (triệu): 120, 118, 175, 141, 130, 135, 128, 140, 152, 160, 162, 182; donut "Doanh thu theo kênh" Shopee 52%, TikTok Shop 31%, Facebook 17%. Row 3: "Top 10 sản phẩm" bar list ("Áo khoác dù nam chống nước" 24.600.000đ, "Áo thun basic cotton" 19.850.000đ, "Quần jean ống suông" 15.200.000đ, "Váy hoa nhí" 12.900.000đ, "Áo sơ mi linen" 11.400.000đ, …) and amber card "Đề xuất nổi bật" with 3 items ("Nhập thêm áo khoác trước 10/12" +35 triệu doanh thu dự kiến; "Xem lại giá Quần jean ống suông" giảm 2 tháng liên tiếp; "Thử combo cho đơn dưới 77.000đ" 38% số đơn) and link "Xem tất cả đề xuất →".
+Title "Tổng quan", caption "Dữ liệu đến 15/11/2026", segmented picker "Tháng vừa rồi" (selected) / "Quý này" / "Năm nay" / "Toàn bộ". KPI row: "Doanh thu" 182.450.000đ +12,3%; "Số đơn" 1.186 +8,1%; "Giá trị đơn trung bình" 153.800đ +3,9%; "Số lượng bán" 2.457 −2,4%; caption "Tháng 10/2026, chỉ tính đơn đã hoàn thành". Row 2: line chart "Doanh thu theo tháng" 11/2025–10/2026 (triệu): 120, 118, 175, 141, 130, 135, 128, 140, 152, 160, 162, 182; donut "Doanh thu theo kênh" Shopee 52%, TikTok Shop 31%, Facebook 17%. Row 3: "Top 10 sản phẩm" bar list ("Áo khoác dù nam chống nước" 24.600.000đ, "Áo thun basic cotton" 19.850.000đ, "Quần jean ống suông" 15.200.000đ, "Váy hoa nhí" 12.900.000đ, "Áo sơ mi linen" 11.400.000đ, …) and ember card "Đề xuất nổi bật" with 3 items ("Nhập thêm áo khoác trước 10/12" +35 triệu doanh thu dự kiến; "Xem lại giá Quần jean ống suông" giảm 2 tháng liên tiếp; "Thử combo cho đơn dưới 77.000đ" 38% số đơn) and link "Xem tất cả đề xuất →".
 
 ### 3. Hỏi đáp (Q&A)
 Chat with: user "Tháng vừa rồi doanh thu cao hơn tháng 2 bao nhiêu?" → answer card with the sentence above, a two-bar chart (02/2026 141.250.000đ, 10/2026 182.450.000đ), meta "Dữ liệu đến 15/11/2026", "Xem cách tính" (active), chips "Sản phẩm nào đóng góp nhiều nhất vào phần tăng?", "So với cùng kỳ năm ngoái?", "Doanh thu theo kênh tháng 10?". Then user "Top 5 sản phẩm bán chạy quý này?" → answer "Quý 4/2026 (01/10–15/11, chưa trọn quý), 5 sản phẩm có doanh thu cao nhất:" with a table "Sản phẩm / Doanh thu / Số lượng". Then the loading state. Open "Cách tính" panel: "tháng vừa rồi = 01/10/2026 – 31/10/2026", "tháng 2 = 01/02/2026 – 28/02/2026", mốc "15/11/2026 (ngày có dữ liệu mới nhất)", chỉ số "Doanh thu — tổng tiền các đơn đã hoàn thành", chips "Shopee - Đơn hàng", "TikTok Shop", "Facebook - Sổ bán hàng", a short SQL SELECT, "2.318 dòng dữ liệu tham gia tính toán", button "Xem dữ liệu gốc". Empty state: "Bạn muốn biết gì về cửa hàng?" with 4 suggestion cards ("Tổng doanh thu tháng vừa rồi là bao nhiêu?", "Doanh thu tháng 2 là bao nhiêu?", "Top 5 sản phẩm bán chạy quý này?", "Ngày nào trong tuần bán được nhiều nhất?"). Not-found state: "Không tìm thấy thông tin này trong dữ liệu." + "Dữ liệu hiện có:" list.
@@ -328,7 +385,7 @@ Chat with: user "Tháng vừa rồi doanh thu cao hơn tháng 2 bao nhiêu?" →
 Title "Đề xuất", subtitle "Dựa trên dữ liệu đến 15/11/2026", tabs "Hôm nay" / "Tháng này" (selected) / "Năm nay". Cards: (1) "Nhập hàng", Cao — "Nhập thêm áo khoác trước 10/12"; Phát hiện "Tháng 12/2025, nhóm áo khoác bán gấp 2,4 lần trung bình tháng."; Bằng chứng "12/2025: 58.300.000đ", "Trung bình tháng: 24.100.000đ"; Nên làm "Nhập thêm khoảng 300 áo khoác, hoàn tất trước 10/12/2026."; Tác động ước tính "+35.000.000đ doanh thu". (2) "Sản phẩm", Trung bình — "Xem lại giá Quần jean ống suông"; "Doanh thu giảm 2 tháng liên tiếp: −28% rồi −31%." (3) "Khuyến mãi", Cao — "Thử combo cho đơn dưới 77.000đ"; "38% số đơn có giá trị dưới một nửa giá trị đơn trung bình." (4) "Kênh", Thấp — "TikTok Shop đang tăng tỷ trọng", with "Tín hiệu sớm, chưa đủ để kết luận". States: tab "Năm nay" unavailable "Cần ít nhất 12 tháng dữ liệu"; nothing found "Chưa phát hiện điểm cần chú ý".
 
 ### 5. Tải dữ liệu (Upload)
-Drop zone "Kéo thả file vào đây hoặc chọn file", helper "Hỗ trợ .xlsx, .xls, .csv, .sql · Tối đa 20 MB mỗi file · Tối đa 10 file mỗi lần". Table "File đã chọn" (File / Tên nguồn editable / Dung lượng / Trạng thái): "don-hang-shopee-T10.xlsx" Shopee 4,2 MB "Đã đọc"; "tiktok-orders.csv" TikTok Shop 2,8 MB "Đang xử lý…" 60%; "so-ban-hang-facebook.xlsx" Facebook 1,1 MB "Chờ"; "backup.sql" 6,0 MB "Bị từ chối" — "File SQL chỉ được chứa CREATE TABLE và INSERT". Button "Bắt đầu nhập". Completed state: "Nhập dữ liệu xong", per-table summary (Bảng / Thêm mới / Ghi đè / Bỏ qua / Khoảng thời gian), "3 dòng bị bỏ qua: thiếu ngày đặt hàng", amber notice "Có 4 nhóm sản phẩm có thể trùng" + "Xem và xác nhận", buttons "Xem tổng quan" and "Tải thêm file".
+Drop zone "Kéo thả file vào đây hoặc chọn file", helper "Hỗ trợ .xlsx, .xls, .csv, .sql · Tối đa 20 MB mỗi file · Tối đa 10 file mỗi lần". Table "File đã chọn" (File / Tên nguồn editable / Dung lượng / Trạng thái): "don-hang-shopee-T10.xlsx" Shopee 4,2 MB "Đã đọc"; "tiktok-orders.csv" TikTok Shop 2,8 MB "Đang xử lý…" 60%; "so-ban-hang-facebook.xlsx" Facebook 1,1 MB "Chờ"; "backup.sql" 6,0 MB "Bị từ chối" — "File SQL chỉ được chứa CREATE TABLE và INSERT". Button "Bắt đầu nhập". Completed state: "Nhập dữ liệu xong", per-table summary (Bảng / Thêm mới / Ghi đè / Bỏ qua / Khoảng thời gian), "3 dòng bị bỏ qua: thiếu ngày đặt hàng", ember notice "Có 4 nhóm sản phẩm có thể trùng" + "Xem và xác nhận", buttons "Xem tổng quan" and "Tải thêm file".
 
 ### 6. Xác nhận cột & Ghép sản phẩm
 Stepper "1. Tải file" → "2. Xác nhận cột" → "3. Hoàn tất". Text "Shopilot đã nhận dạng các cột. Kiểm tra những cột được đánh dấu trước khi nhập." Card "Shopee - Đơn hàng" (chip "Bảng giao dịch", "don-hang-shopee-T10.xlsx · Sheet Orders · 1.845 dòng") with table Cột trong file / Giá trị mẫu / Vai trò (dropdown) / Độ tin cậy: "Mã đơn hàng" → "Mã đơn" 98%; "Ngày đặt hàng" → "Thời điểm" 97%; "Tên sản phẩm" → "Sản phẩm" 95%; "Số lượng" → "Số lượng" 96%; "Tổng giá trị đơn hàng (VND)" → "Số tiền" 62% and "Tổng số tiền người mua thanh toán" → "Chọn vai trò…" 58%, both highlighted with "Có 2 cột có thể là Số tiền — hãy chọn một"; "Trạng thái đơn hàng" → "Trạng thái" 93%; "Ghi chú" → "Không có vai trò". Collapsed card "TikTok Shop" with "Dùng lại cách nhận dạng lần trước". Sticky bar "Quay lại" / "Xác nhận và nhập". Merge view "Ghép sản phẩm trùng tên": "Các tên dưới đây có vẻ là cùng một sản phẩm. Xác nhận một lần, Shopilot sẽ tính gộp ở mọi nơi." Group "Áo khoác dù đen XL" 94% with "Áo khoác dù nam chống nước - Đen - XL" [Shopee], "AO KHOAC DU NAM DEN size XL" [TikTok Shop], "áo dù đen XL" [Facebook], buttons "Đồng ý" / "Không phải cùng sản phẩm".

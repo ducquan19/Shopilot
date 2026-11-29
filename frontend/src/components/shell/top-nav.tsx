@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 
 import { Logo } from "./logo";
 import { isNavItemActive, NAV_ITEMS } from "./nav-items";
+import { ThemeToggle } from "./theme-toggle";
 
 type TopNavProps = {
   /** Workspace name ("Shop mẫu"); undefined while the session is loading. */
@@ -43,7 +44,7 @@ export function TopNav({ workspaceName, onSignOut, uploadHref = "/data/upload" }
                 className={cn(
                   "inline-flex h-full items-center border-b-2 px-xs pt-0.5 text-title-md whitespace-nowrap transition-colors",
                   active
-                    ? "border-primary text-primary"
+                    ? "border-primary text-on-surface"
                     : "border-transparent text-on-surface-muted hover:text-on-surface",
                 )}
               >
@@ -79,6 +80,7 @@ export function TopNav({ workspaceName, onSignOut, uploadHref = "/data/upload" }
             </DropdownMenuContent>
           </DropdownMenu>
         )}
+        <ThemeToggle />
       </div>
     </header>
   );
