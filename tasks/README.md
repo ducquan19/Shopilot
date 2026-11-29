@@ -116,7 +116,7 @@ Plan: 29/11 foundation · 30/11 data in · 01/12 answers and recommendations · 
 | SHP-020 | Manage data API (tables, batches, delete workspace) | F06 | ai-services, backend | A | P0 | 007, 015 | 02/12 | todo |
 | SHP-031 | Manage data page | F06 | frontend | B | P0 | 024 (MSW until 020) | 02/12 | todo |
 | SHP-021 | Demo-flow E2E test and hardening | — | all | A | P0 | 011, 013, 014, 018, 030 | 02/12 | todo |
-| SHP-022 | Conversation history UI | F11 | frontend | B | P1 | 013, 029 | after P0 | todo |
+| SHP-022 | Conversation history UI | F11 | frontend | B | P1 | 013, 029 | after P0 | done |
 | SHP-023 | Recommendation feedback | F12 | ai-services, frontend | B | P1 | 017, 018 | after P0 | todo |
 
 ### Day by day
