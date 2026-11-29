@@ -60,30 +60,35 @@ export function createAiServicesProxyClient(
       headers.set("X-Internal-Token", internalToken);
       try {
         if (input.upload) {
-          const transport = url.protocol === "https:"
-            ? (await import("node:https")).request
-            : httpRequest;
+          const transport =
+            url.protocol === "https:" ? (await import("node:https")).request : httpRequest;
           return await new Promise<Response>((resolve, reject) => {
-            const upstreamRequest = transport(url, {
-              method,
-              headers: Object.fromEntries(headers.entries()),
-              agent: false,
-              signal: AbortSignal.timeout(timeoutMs),
-            }, (upstreamResponse) => {
-              const status = upstreamResponse.statusCode ?? 502;
-              const responseHeaders = new Headers();
-              for (const [name, value] of Object.entries(upstreamResponse.headers)) {
-                if (typeof value === "string") responseHeaders.set(name, value);
-                else if (Array.isArray(value)) responseHeaders.set(name, value.join(", "));
-              }
-              const body = status === 204 || status === 304
-                ? null
-                : Readable.toWeb(upstreamResponse) as ReadableStream<Uint8Array>;
-              resolve(new Response(body, { status, headers: responseHeaders }));
-            });
+            const upstreamRequest = transport(
+              url,
+              {
+                method,
+                headers: Object.fromEntries(headers.entries()),
+                agent: false,
+                signal: AbortSignal.timeout(timeoutMs),
+              },
+              (upstreamResponse) => {
+                const status = upstreamResponse.statusCode ?? 502;
+                const responseHeaders = new Headers();
+                for (const [name, value] of Object.entries(upstreamResponse.headers)) {
+                  if (typeof value === "string") responseHeaders.set(name, value);
+                  else if (Array.isArray(value)) responseHeaders.set(name, value.join(", "));
+                }
+                const body =
+                  status === 204 || status === 304
+                    ? null
+                    : (Readable.toWeb(upstreamResponse) as ReadableStream<Uint8Array>);
+                resolve(new Response(body, { status, headers: responseHeaders }));
+              },
+            );
             upstreamRequest.once("error", reject);
             if (input.body instanceof Readable) input.body.pipe(upstreamRequest);
-            else if (typeof input.body === "string") Readable.from([input.body]).pipe(upstreamRequest);
+            else if (typeof input.body === "string")
+              Readable.from([input.body]).pipe(upstreamRequest);
             else if (input.body) Readable.fromWeb(input.body).pipe(upstreamRequest);
             else upstreamRequest.end();
           });

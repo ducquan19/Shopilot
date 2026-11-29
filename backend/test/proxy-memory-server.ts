@@ -35,12 +35,17 @@ app.get("/__test/memory", async () => ({ baselineRss, peakRss }));
 app.addHook("onClose", async () => clearInterval(monitor));
 await app.listen({ host: config.HOST, port: config.PORT });
 const address = app.server.address();
-if (!address || typeof address === "string") throw new Error("Proxy test server did not bind a TCP port");
+if (!address || typeof address === "string")
+  throw new Error("Proxy test server did not bind a TCP port");
 process.stdout.write(`${address.port}\n`);
 
 const close = async () => {
   await app.close();
   process.exit(0);
 };
-process.on("SIGTERM", () => { void close(); });
-process.on("SIGINT", () => { void close(); });
+process.on("SIGTERM", () => {
+  void close();
+});
+process.on("SIGINT", () => {
+  void close();
+});

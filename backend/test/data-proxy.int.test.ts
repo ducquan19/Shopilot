@@ -22,18 +22,26 @@ const config: AppConfig = {
 
 const servers: Server[] = [];
 afterEach(async () => {
-  await Promise.all(servers.splice(0).map((server) => new Promise<void>((resolve) => {
-    server.closeAllConnections();
-    server.close(() => resolve());
-  })));
+  await Promise.all(
+    servers.splice(0).map(
+      (server) =>
+        new Promise<void>((resolve) => {
+          server.closeAllConnections();
+          server.close(() => resolve());
+        }),
+    ),
+  );
 });
 
-async function startFakeAi(handler: (request: IncomingMessage, response: ServerResponse) => void): Promise<string> {
+async function startFakeAi(
+  handler: (request: IncomingMessage, response: ServerResponse) => void,
+): Promise<string> {
   const server = createServer(handler);
   servers.push(server);
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const address = server.address();
-  if (!address || typeof address === "string") throw new Error("Fake ai-services did not bind a TCP port");
+  if (!address || typeof address === "string")
+    throw new Error("Fake ai-services did not bind a TCP port");
   return `http://127.0.0.1:${address.port}`;
 }
 
@@ -46,12 +54,18 @@ async function makeApp(baseUrl: string) {
   return app;
 }
 
-async function startMemoryBackend(aiServicesUrl: string): Promise<{ port: number; child: ChildProcess }> {
+async function startMemoryBackend(
+  aiServicesUrl: string,
+): Promise<{ port: number; child: ChildProcess }> {
   const fixturePath = fileURLToPath(new URL("./proxy-memory-server.ts", import.meta.url));
-  const child = spawn(process.execPath, ["--experimental-strip-types", fixturePath, aiServicesUrl], {
-    cwd: fileURLToPath(new URL("..", import.meta.url)),
-    stdio: ["ignore", "pipe", "pipe"],
-  });
+  const child = spawn(
+    process.execPath,
+    ["--experimental-strip-types", fixturePath, aiServicesUrl],
+    {
+      cwd: fileURLToPath(new URL("..", import.meta.url)),
+      stdio: ["ignore", "pipe", "pipe"],
+    },
+  );
   let output = "";
   return new Promise((resolve, reject) => {
     child.stdout?.on("data", (chunk: Buffer) => {
@@ -60,15 +74,22 @@ async function startMemoryBackend(aiServicesUrl: string): Promise<{ port: number
       const port = Number(portLine);
       if (portLine && Number.isInteger(port) && port > 0) resolve({ port, child });
     });
-    child.stderr?.on("data", (chunk: Buffer) => { output += chunk.toString(); });
+    child.stderr?.on("data", (chunk: Buffer) => {
+      output += chunk.toString();
+    });
     child.once("error", reject);
-    child.once("exit", (code) => reject(new Error(`Proxy memory server exited (${code}): ${output}`)));
+    child.once("exit", (code) =>
+      reject(new Error(`Proxy memory server exited (${code}): ${output}`)),
+    );
   });
 }
 
 describe("data proxy", () => {
   it("keeps the registered paths aligned with every contract operation tagged data", async () => {
-    const contract = await readFile(new URL("../../contracts/openapi.yaml", import.meta.url), "utf8");
+    const contract = await readFile(
+      new URL("../../contracts/openapi.yaml", import.meta.url),
+      "utf8",
+    );
     const publicPaths = contract.split("\n  /api/v1/");
     const taggedPaths = publicPaths.slice(1).flatMap((section) => {
       const [pathTail, ...bodyLines] = section.split("\n");
@@ -186,7 +207,10 @@ describe("data proxy", () => {
         headers: { "x-dev-workspace-id": workspaceId },
       });
       expect(result.statusCode).toBe(500);
-      expect(result.json()).toEqual({ code: "INTERNAL_ERROR", message: "Dịch vụ tạm thời chưa sẵn sàng" });
+      expect(result.json()).toEqual({
+        code: "INTERNAL_ERROR",
+        message: "Dịch vụ tạm thời chưa sẵn sàng",
+      });
       expect(result.body).not.toContain("private upstream failure");
     } finally {
       await app.close();
@@ -215,7 +239,9 @@ describe("data proxy", () => {
     let contentType = "";
     const baseUrl = await startFakeAi((request, response) => {
       contentType = request.headers["content-type"] ?? "";
-      request.on("data", (chunk: Buffer) => { receivedBytes += chunk.length; });
+      request.on("data", (chunk: Buffer) => {
+        receivedBytes += chunk.length;
+      });
       request.on("end", () => {
         response.writeHead(503, { "content-type": "application/json" });
         response.end('{"detail":"private upstream failure"}');
@@ -260,13 +286,26 @@ describe("data proxy", () => {
       expect(receivedBytes).toBe(uploadLength);
       expect(contentType).toContain(`boundary=${boundary}`);
       expect(response.status).toBe(500);
-      expect(await response.json()).toEqual({ code: "INTERNAL_ERROR", message: "Dịch vụ tạm thời chưa sẵn sàng" });
+      expect(await response.json()).toEqual({
+        code: "INTERNAL_ERROR",
+        message: "Dịch vụ tạm thời chưa sẵn sàng",
+      });
       const memoryResponse = await fetch(`http://127.0.0.1:${backend.port}/__test/memory`);
       const memory: unknown = await memoryResponse.json();
-      if (typeof memory !== "object" || memory === null || !("peakRss" in memory) || typeof memory.peakRss !== "number" || !("baselineRss" in memory) || typeof memory.baselineRss !== "number") {
+      if (
+        typeof memory !== "object" ||
+        memory === null ||
+        !("peakRss" in memory) ||
+        typeof memory.peakRss !== "number" ||
+        !("baselineRss" in memory) ||
+        typeof memory.baselineRss !== "number"
+      ) {
         throw new Error("Proxy memory endpoint returned an invalid response");
       }
-      expect(memory.peakRss, `backend RSS baseline ${Math.round(memory.baselineRss / 1024 / 1024)} MB, peak ${Math.round(memory.peakRss / 1024 / 1024)} MB`).toBeLessThan(120 * 1024 * 1024);
+      expect(
+        memory.peakRss,
+        `backend RSS baseline ${Math.round(memory.baselineRss / 1024 / 1024)} MB, peak ${Math.round(memory.peakRss / 1024 / 1024)} MB`,
+      ).toBeLessThan(120 * 1024 * 1024);
     } finally {
       backend.child.kill();
     }
@@ -275,7 +314,9 @@ describe("data proxy", () => {
   it("forwards an incoming multipart request through the public route", async () => {
     let receivedBytes = 0;
     const baseUrl = await startFakeAi((request, response) => {
-      request.on("data", (chunk: Buffer) => { receivedBytes += chunk.length; });
+      request.on("data", (chunk: Buffer) => {
+        receivedBytes += chunk.length;
+      });
       request.on("end", () => {
         response.writeHead(202, { "content-type": "application/json" });
         response.end('{"status":"accepted"}');
@@ -305,14 +346,16 @@ describe("data proxy", () => {
   it("aborts a timed-out ai-services request without exposing the transport error", async () => {
     const baseUrl = await startFakeAi(() => undefined);
     const client = createAiServicesProxyClient(baseUrl, config.INTERNAL_TOKEN);
-    await expect(client.forward({
-      method: "GET",
-      url: "/api/v1/overview",
-      headers: new Headers(),
-      path: "/api/v1/overview",
-      workspaceId,
-      timeoutMs: 20,
-      upload: false,
-    })).rejects.toThrow("AI_SERVICES_UNAVAILABLE");
+    await expect(
+      client.forward({
+        method: "GET",
+        url: "/api/v1/overview",
+        headers: new Headers(),
+        path: "/api/v1/overview",
+        workspaceId,
+        timeoutMs: 20,
+        upload: false,
+      }),
+    ).rejects.toThrow("AI_SERVICES_UNAVAILABLE");
   });
 });

@@ -44,23 +44,36 @@ function matchesPath(template: string, path: string): boolean {
 }
 
 function errorReply(reply: { code(status: number): { send(body: unknown): unknown } }): unknown {
-  return reply.code(500).send({ code: "INTERNAL_ERROR", message: "Dịch vụ tạm thời chưa sẵn sàng" });
+  return reply
+    .code(500)
+    .send({ code: "INTERNAL_ERROR", message: "Dịch vụ tạm thời chưa sẵn sàng" });
 }
 
-function requireSession(request: { headers: Record<string, string | string[] | undefined> }, config: AppConfig): { workspaceId: string } | undefined {
+function requireSession(
+  request: { headers: Record<string, string | string[] | undefined> },
+  config: AppConfig,
+): { workspaceId: string } | undefined {
   // Temporary SHP-027 bridge until SHP-004 supplies the real cookie-backed session hook.
   if (config.NODE_ENV !== "development") return undefined;
   const workspaceId = request.headers["x-dev-workspace-id"];
-  if (typeof workspaceId !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(workspaceId)) {
+  if (
+    typeof workspaceId !== "string" ||
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(workspaceId)
+  ) {
     return undefined;
   }
   return { workspaceId };
 }
 
-function proxyHeaders(request: { headers: Record<string, string | string[] | undefined> }): Headers {
+function proxyHeaders(request: {
+  headers: Record<string, string | string[] | undefined>;
+}): Headers {
   const headers = new Headers();
   for (const [name, value] of Object.entries(request.headers)) {
-    if (typeof value === "string" && !["host", "content-length", "connection"].includes(name.toLowerCase())) {
+    if (
+      typeof value === "string" &&
+      !["host", "content-length", "connection"].includes(name.toLowerCase())
+    ) {
       headers.set(name, value);
     }
   }
@@ -72,7 +85,11 @@ export async function registerDataProxyRoutes(
   dependencies: { aiServices: AiServicesProxyClient; config: AppConfig },
 ): Promise<void> {
   if (!app.hasContentTypeParser("multipart/form-data")) {
-    app.addContentTypeParser("multipart/form-data", { bodyLimit: 220 * 1024 * 1024 }, (_request, _payload, done) => done(null, undefined));
+    app.addContentTypeParser(
+      "multipart/form-data",
+      { bodyLimit: 220 * 1024 * 1024 },
+      (_request, _payload, done) => done(null, undefined),
+    );
   }
   app.addHook("onRequest", async (request) => {
     const path = request.url.split("?", 1)[0] ?? "";
@@ -102,7 +119,9 @@ export async function registerDataProxyRoutes(
 
     const session = requireSession(request, dependencies.config);
     if (!session) {
-      return reply.code(401).send({ code: "UNAUTHORIZED", message: "Vui lòng đăng nhập để tiếp tục" });
+      return reply
+        .code(401)
+        .send({ code: "UNAUTHORIZED", message: "Vui lòng đăng nhập để tiếp tục" });
     }
 
     const upload = method === "POST" && path === "/api/v1/imports";
@@ -110,23 +129,28 @@ export async function registerDataProxyRoutes(
       const upstream = upload
         ? await multipartForwards.get(request)
         : await dependencies.aiServices.forward({
-          method,
-          url: request.url,
-          headers: proxyHeaders(request),
-          ...(request.body === undefined ? {} : { body: JSON.stringify(request.body) }),
-          path,
-          workspaceId: session.workspaceId,
-          timeoutMs: 30_000,
-          upload: false,
-        });
+            method,
+            url: request.url,
+            headers: proxyHeaders(request),
+            ...(request.body === undefined ? {} : { body: JSON.stringify(request.body) }),
+            path,
+            workspaceId: session.workspaceId,
+            timeoutMs: 30_000,
+            upload: false,
+          });
       if (!upstream) return errorReply(reply);
       if (upstream.status >= 500) return errorReply(reply);
       upstream.headers.forEach((value, name) => {
-        if (!new Set(["transfer-encoding", "connection", "content-encoding"]).has(name.toLowerCase())) {
+        if (
+          !new Set(["transfer-encoding", "connection", "content-encoding"]).has(name.toLowerCase())
+        ) {
           reply.header(name, value);
         }
       });
-      const responseBody = upstream.status === 204 || upstream.status === 304 ? undefined : Buffer.from(await upstream.arrayBuffer());
+      const responseBody =
+        upstream.status === 204 || upstream.status === 304
+          ? undefined
+          : Buffer.from(await upstream.arrayBuffer());
       return reply.code(upstream.status).send(responseBody);
     } catch {
       return errorReply(reply);
