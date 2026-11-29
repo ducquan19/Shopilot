@@ -2,7 +2,6 @@ import type { FastifyInstance } from "fastify";
 import type { paths } from "@shopilot/api-types";
 
 import type { AiServicesProxyClient } from "../clients/ai-services.ts";
-import type { AppConfig } from "../config.ts";
 
 const multipartForwards = new WeakMap<object, Promise<Response>>();
 
@@ -49,22 +48,6 @@ function errorReply(reply: { code(status: number): { send(body: unknown): unknow
     .send({ code: "INTERNAL_ERROR", message: "Dịch vụ tạm thời chưa sẵn sàng" });
 }
 
-function requireSession(
-  request: { headers: Record<string, string | string[] | undefined> },
-  config: AppConfig,
-): { workspaceId: string } | undefined {
-  // Temporary SHP-027 bridge until SHP-004 supplies the real cookie-backed session hook.
-  if (config.NODE_ENV !== "development") return undefined;
-  const workspaceId = request.headers["x-dev-workspace-id"];
-  if (
-    typeof workspaceId !== "string" ||
-    !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(workspaceId)
-  ) {
-    return undefined;
-  }
-  return { workspaceId };
-}
-
 function proxyHeaders(request: {
   headers: Record<string, string | string[] | undefined>;
 }): Headers {
@@ -72,7 +55,7 @@ function proxyHeaders(request: {
   for (const [name, value] of Object.entries(request.headers)) {
     if (
       typeof value === "string" &&
-      !["host", "content-length", "connection"].includes(name.toLowerCase())
+      !["host", "content-length", "connection", "cookie"].includes(name.toLowerCase())
     ) {
       headers.set(name, value);
     }
@@ -82,7 +65,7 @@ function proxyHeaders(request: {
 
 export async function registerDataProxyRoutes(
   app: FastifyInstance,
-  dependencies: { aiServices: AiServicesProxyClient; config: AppConfig },
+  dependencies: { aiServices: AiServicesProxyClient },
 ): Promise<void> {
   if (!app.hasContentTypeParser("multipart/form-data")) {
     app.addContentTypeParser(
@@ -94,7 +77,7 @@ export async function registerDataProxyRoutes(
   app.addHook("onRequest", async (request) => {
     const path = request.url.split("?", 1)[0] ?? "";
     if (request.method.toUpperCase() !== "POST" || path !== "/api/v1/imports") return;
-    const session = requireSession(request, dependencies.config);
+    const session = request.session;
     if (!session) return;
     const forwarding = dependencies.aiServices.forward({
       method: "POST",
@@ -117,7 +100,7 @@ export async function registerDataProxyRoutes(
       return reply.code(404).send({ code: "NOT_FOUND", message: "Không tìm thấy tài nguyên" });
     }
 
-    const session = requireSession(request, dependencies.config);
+    const session = request.session;
     if (!session) {
       return reply
         .code(401)

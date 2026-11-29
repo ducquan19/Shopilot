@@ -6,6 +6,11 @@ export interface AiServicesHealthClient {
   checkHealth(): Promise<boolean>;
 }
 
+export interface AiServicesWorkspaceClient extends AiServicesHealthClient {
+  initializeWorkspace(workspaceId: string): Promise<void>;
+  workspaceIsEmpty(workspaceId: string): Promise<boolean>;
+}
+
 export interface AiServicesProxyClient {
   forward(input: {
     method: string;
@@ -22,7 +27,7 @@ export interface AiServicesProxyClient {
 export function createAiServicesClient(
   baseUrl: string,
   internalToken: string,
-): AiServicesHealthClient {
+): AiServicesWorkspaceClient {
   return {
     async checkHealth(): Promise<boolean> {
       try {
@@ -37,6 +42,42 @@ export function createAiServicesClient(
         return response.ok;
       } catch {
         return false;
+      }
+    },
+    async initializeWorkspace(workspaceId) {
+      try {
+        const response = await fetch(new URL(`/internal/v1/workspaces/${workspaceId}`, baseUrl), {
+          method: "PUT",
+          headers: { "X-Internal-Token": internalToken },
+          signal: AbortSignal.timeout(10_000),
+        });
+        if (!response.ok) throw new Error("AI_SERVICES_WORKSPACE_INIT_FAILED");
+      } catch {
+        throw new Error("AI_SERVICES_WORKSPACE_INIT_FAILED");
+      }
+    },
+    async workspaceIsEmpty(workspaceId) {
+      try {
+        const response = await fetch(
+          new URL(`/internal/v1/workspaces/${workspaceId}/status`, baseUrl),
+          {
+            headers: { "X-Internal-Token": internalToken },
+            signal: AbortSignal.timeout(10_000),
+          },
+        );
+        if (!response.ok) throw new Error("AI_SERVICES_WORKSPACE_STATUS_FAILED");
+        const status: unknown = await response.json();
+        if (
+          typeof status !== "object" ||
+          status === null ||
+          !("isEmpty" in status) ||
+          typeof status.isEmpty !== "boolean"
+        ) {
+          throw new Error("AI_SERVICES_WORKSPACE_STATUS_INVALID");
+        }
+        return status.isEmpty;
+      } catch {
+        throw new Error("AI_SERVICES_WORKSPACE_STATUS_FAILED");
       }
     },
   };

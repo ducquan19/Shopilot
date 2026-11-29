@@ -22,6 +22,8 @@ Start the local Postgres service and wait until it is healthy:
 
 ```powershell
 docker compose -f infra/docker-compose.yml up -d postgres
+$env:DATABASE_URL = "postgresql://shopilot:shopilot-local@localhost:5433/shopilot"
+pnpm --filter backend db:migrate
 ```
 
 In a terminal, start the Python API. Its settings read `INTERNAL_TOKEN` and other values from the root `.env` file:

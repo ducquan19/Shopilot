@@ -19,6 +19,13 @@ class HealthStatus(BaseModel):
     status: Status
 
 
+class WorkspaceStatus(BaseModel):
+    is_empty: Annotated[
+        bool,
+        Field(alias="isEmpty", description="No committed data tables exist in this workspace."),
+    ]
+
+
 class Code(Enum):
     validation_error = "VALIDATION_ERROR"
     unauthorized = "UNAUTHORIZED"

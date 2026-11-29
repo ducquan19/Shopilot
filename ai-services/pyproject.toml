@@ -5,6 +5,7 @@ description = "Shopilot data and AI services"
 requires-python = ">=3.12,<3.13"
 dependencies = [
   "duckdb>=1.4,<2",
+  "email-validator>=2.2,<3",
   "fastapi>=0.121,<1",
   "pydantic-settings>=2.11,<3",
   "uvicorn[standard]>=0.38,<1",

@@ -95,6 +95,11 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
+        '500':
+          description: '`INTERNAL_ERROR` when workspace initialization fails; signup data is rolled back.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
 
   /api/v1/auth/login:
     post:
@@ -582,6 +587,20 @@ paths:
       responses:
         '204': { description: 'Deleted.' }
 
+  /internal/v1/workspaces/{workspaceId}/status:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+    get:
+      tags: [internal]
+      summary: Return whether the workspace has committed data tables.
+      security: [{ internalToken: [] }]
+      responses:
+        '200':
+          description: Workspace status.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/WorkspaceStatus' }
+
   /internal/v1/workspaces/{workspaceId}/clone-sample:
     parameters:
       - $ref: '#/components/parameters/WorkspaceId'
@@ -695,6 +714,12 @@ components:
       required: [status]
       properties:
         status: { type: string, enum: [ok] }
+
+    WorkspaceStatus:
+      type: object
+      required: [isEmpty]
+      properties:
+        isEmpty: { type: boolean, description: 'No committed data tables exist in this workspace.' }
 
     Error:
       type: object

@@ -19,6 +19,11 @@ const config: AppConfig = {
   INTERNAL_TOKEN: "test-internal-token-that-is-long-enough",
   NODE_ENV: "development",
 };
+const testSession = {
+  userId: "26f78f6c-4c0a-48a8-93a4-d9e82c315fb7",
+  workspaceId,
+  role: "owner" as const,
+};
 
 const servers: Server[] = [];
 afterEach(async () => {
@@ -45,10 +50,13 @@ async function startFakeAi(
   return `http://127.0.0.1:${address.port}`;
 }
 
-async function makeApp(baseUrl: string) {
+async function makeApp(baseUrl: string, authenticated = true) {
   const app = Fastify();
+  app.decorateRequest("session", null);
+  app.addHook("onRequest", async (request) => {
+    request.session = authenticated ? testSession : null;
+  });
   await registerDataProxyRoutes(app, {
-    config,
     aiServices: createAiServicesProxyClient(baseUrl, config.INTERNAL_TOKEN),
   });
   return app;
@@ -125,7 +133,13 @@ describe("data proxy", () => {
   });
 
   it("proxies query, JSON, auth token and upstream error bodies without changing status", async () => {
-    let received: { url?: string; method?: string; token?: string; body?: string } = {};
+    let received: {
+      url?: string;
+      method?: string;
+      token?: string;
+      cookie?: string;
+      body?: string;
+    } = {};
     const baseUrl = await startFakeAi((request, response) => {
       const chunks: Buffer[] = [];
       request.on("data", (chunk: Buffer) => chunks.push(chunk));
@@ -136,6 +150,9 @@ describe("data proxy", () => {
           token: Array.isArray(request.headers["x-internal-token"])
             ? request.headers["x-internal-token"][0]
             : request.headers["x-internal-token"],
+          cookie: Array.isArray(request.headers.cookie)
+            ? request.headers.cookie[0]
+            : request.headers.cookie,
           body: Buffer.concat(chunks).toString("utf8"),
         };
         response.writeHead(409, { "content-type": "application/json" });
@@ -147,13 +164,14 @@ describe("data proxy", () => {
       const result = await app.inject({
         method: "POST",
         url: "/api/v1/imports/abc/confirm?keep=1",
-        headers: { "x-dev-workspace-id": workspaceId },
+        headers: { cookie: "shopilot_session=must-not-be-forwarded" },
         payload: { tables: [] },
       });
       expect(received).toEqual({
         url: `/internal/v1/workspaces/${workspaceId}/imports/abc/confirm?keep=1`,
         method: "POST",
         token: config.INTERNAL_TOKEN,
+        cookie: undefined,
         body: '{"tables":[]}',
       });
       expect(result.statusCode).toBe(409);
@@ -171,17 +189,14 @@ describe("data proxy", () => {
       response.end();
     });
     const app = await makeApp(baseUrl);
-    const headers = { "x-dev-workspace-id": workspaceId };
     try {
       const getResponse = await app.inject({
         method: "GET",
         url: "/api/v1/overview?period=last_month",
-        headers,
       });
       const deleteResponse = await app.inject({
         method: "DELETE",
         url: "/api/v1/imports/batch-123",
-        headers,
       });
       expect(received).toEqual([
         { method: "GET", url: `/internal/v1/workspaces/${workspaceId}/overview?period=last_month` },
@@ -204,7 +219,6 @@ describe("data proxy", () => {
       const result = await app.inject({
         method: "GET",
         url: "/api/v1/overview",
-        headers: { "x-dev-workspace-id": workspaceId },
       });
       expect(result.statusCode).toBe(500);
       expect(result.json()).toEqual({
@@ -223,7 +237,7 @@ describe("data proxy", () => {
       contacted = true;
       response.end("{}");
     });
-    const app = await makeApp(baseUrl);
+    const app = await makeApp(baseUrl, false);
     try {
       const result = await app.inject({ method: "GET", url: "/api/v1/overview" });
       expect(result.statusCode).toBe(401);
@@ -257,7 +271,6 @@ describe("data proxy", () => {
         method: "POST",
         headers: {
           "content-type": `multipart/form-data; boundary=${boundary}`,
-          "x-dev-workspace-id": workspaceId,
         },
         body: Readable.toWeb(Readable.from([Buffer.from("warmup")])) as ReadableStream<Uint8Array>,
         duplex: "half",
@@ -277,7 +290,6 @@ describe("data proxy", () => {
         method: "POST",
         headers: {
           "content-type": `multipart/form-data; boundary=${boundary}`,
-          "x-dev-workspace-id": workspaceId,
           "content-length": String(uploadLength),
         },
         body,
@@ -329,10 +341,7 @@ describe("data proxy", () => {
       const result = await app.inject({
         method: "POST",
         url: "/api/v1/imports",
-        headers: {
-          "x-dev-workspace-id": workspaceId,
-          "content-type": `multipart/form-data; boundary=${boundary}`,
-        },
+        headers: { "content-type": `multipart/form-data; boundary=${boundary}` },
         payload,
       });
       expect(receivedBytes).toBe(Buffer.byteLength(payload));
