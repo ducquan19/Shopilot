@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | todo |
+| Status | done |
 | Priority | P0 |
 | Feature | F01 |
 | Area | backend |
@@ -27,11 +27,12 @@ Owners can sign up, sign in and sign out through the API, and every `/api/v1` en
 - `specs/features.md` F01 · `specs/user-roles.md` · `contracts/openapi.yaml` (auth, me) · ADR-0002 (backend stack)
 
 ## Acceptance criteria
-- [ ] All F01 acceptance criteria in `specs/features.md` pass.
-- [ ] Error codes and messages match the contract: `VALIDATION_ERROR`, `EMAIL_TAKEN`, `INVALID_CREDENTIALS` ("Email hoặc mật khẩu không đúng"), `UNAUTHORIZED`.
-- [ ] Logout invalidates the session server-side; the old cookie then gets 401.
-- [ ] A session older than 7 days gets 401.
-- [ ] No password or token appears in logs or API responses.
+- [x] All F01 acceptance criteria in `specs/features.md` pass.
+- [x] Error codes and messages match the contract: `VALIDATION_ERROR`, `EMAIL_TAKEN`, `INVALID_CREDENTIALS` ("Email hoặc mật khẩu không đúng"), `UNAUTHORIZED`, and `INTERNAL_ERROR` when workspace initialization fails.
+- [x] If the internal workspace initialization call fails during signup, all signup rows are rolled back and the API returns the contract's `500 INTERNAL_ERROR` response.
+- [x] Logout invalidates the session server-side; the old cookie then gets 401.
+- [x] A session older than 7 days gets 401.
+- [x] No password or token appears in logs or API responses.
 
 ## Test plan
 - Integration (backend, real Postgres, ai-services mocked): each endpoint success and every error; expired session; logout; signup rollback when ai-services fails; contract validation of responses.
@@ -40,3 +41,5 @@ Owners can sign up, sign in and sign out through the API, and every `/api/v1` en
 
 ## Log
 - 2026-11-29: created; owner A (Backend & Deploy).
+- 2026-11-29: clarified signup rollback failure as `500 INTERNAL_ERROR` in the OpenAPI contract and acceptance criteria before implementation; migration creation authorized, implementation not yet started.
+- 2026-11-29: implemented auth/session APIs, Drizzle migration, session-backed data proxy, Postgres integration tests and local migration instructions; backend checks pass.

@@ -95,6 +95,11 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
+        '500':
+          description: '`INTERNAL_ERROR` when workspace initialization fails; signup data is rolled back.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
 
   /api/v1/auth/login:
     post:

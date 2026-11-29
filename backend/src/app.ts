@@ -1,21 +1,73 @@
 import Fastify, { type FastifyInstance } from "fastify";
+import cookie from "@fastify/cookie";
 
-import { createAiServicesClient } from "./clients/ai-services.ts";
+import {
+  createAiServicesClient,
+  createAiServicesProxyClient,
+  type AiServicesWorkspaceClient,
+} from "./clients/ai-services.ts";
 import type { AppConfig } from "./config.ts";
 import { createPool } from "./db/client.ts";
+import { registerAuthRoutes } from "./routes/auth.ts";
 import { registerHealthRoutes } from "./routes/health.ts";
 import { registerDataProxyRoutes } from "./routes/data-proxy.ts";
-import { createAiServicesProxyClient } from "./clients/ai-services.ts";
+import { requireSession } from "./services/sessions.ts";
 
-export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
-  const app = Fastify({ logger: config.NODE_ENV !== "test" });
+export function registerErrorHandler(app: FastifyInstance): void {
+  app.setErrorHandler((error, _request, reply) => {
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error &&
+      error.code === "FST_ERR_CTP_INVALID_JSON_BODY"
+    ) {
+      return reply.code(400).send({
+        code: "VALIDATION_ERROR",
+        message: "Dữ liệu không hợp lệ",
+        details: [{ field: "body", message: "Dữ liệu gửi lên không hợp lệ" }],
+      });
+    }
+    return reply.code(500).send({
+      code: "INTERNAL_ERROR",
+      message: "Dịch vụ tạm thời chưa sẵn sàng",
+    });
+  });
+}
+
+export async function buildApp(
+  config: AppConfig,
+  overrides: { aiServices?: AiServicesWorkspaceClient } = {},
+): Promise<FastifyInstance> {
+  const app = Fastify({
+    logger:
+      config.NODE_ENV === "test"
+        ? false
+        : { redact: ["req.headers.cookie", "req.headers.authorization"] },
+  });
   const database = createPool(config.DATABASE_URL);
-  const aiServices = createAiServicesClient(config.AI_SERVICES_URL, config.INTERNAL_TOKEN);
+  const aiServices =
+    overrides.aiServices ?? createAiServicesClient(config.AI_SERVICES_URL, config.INTERNAL_TOKEN);
+  const requireCurrentSession = requireSession(database);
 
+  await app.register(cookie);
+  app.decorateRequest("session", null);
   app.addHook("onClose", async () => database.end());
+  app.addHook("onRequest", async (request, reply) => {
+    const path = request.url.split("?", 1)[0] ?? "";
+    if (
+      !path.startsWith("/api/v1/") ||
+      path === "/api/v1/auth/signup" ||
+      path === "/api/v1/auth/login" ||
+      path === "/api/v1/auth/demo"
+    ) {
+      return;
+    }
+    return requireCurrentSession(request, reply);
+  });
+  registerErrorHandler(app);
   await registerHealthRoutes(app, { database, aiServices });
+  await registerAuthRoutes(app, { pool: database, aiServices, config });
   await registerDataProxyRoutes(app, {
-    config,
     aiServices: createAiServicesProxyClient(config.AI_SERVICES_URL, config.INTERNAL_TOKEN),
   });
   return app;
