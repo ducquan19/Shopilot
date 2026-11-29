@@ -285,14 +285,77 @@ export function resetImportMocks(): void {
   groups = demoGroups();
 }
 
+const ALLOWED = /\.(xlsx|xls|csv|sql)$/i;
+const MAX_BYTES = 20 * 1024 * 1024;
+
+/** Server-side checks the browser cannot do (domains §4); a file named "*backup*.sql" is refused. */
+function checkFile(file: File): string | null {
+  if (!ALLOWED.test(file.name)) return "Chỉ hỗ trợ file .xlsx, .xls, .csv, .sql";
+  if (file.size > MAX_BYTES) return "File lớn hơn 20 MB";
+  if (/backup.*\.sql$/i.test(file.name)) return "File SQL chỉ được chứa CREATE TABLE và INSERT";
+  return null;
+}
+
+/**
+ * Uploaded files start a new run of the demo batch: accepted files replace its file list and the
+ * batch goes through processing → needs_confirmation on the next poll.
+ */
+function uploadedBatch(files: File[], sourceNames: string[]): ImportBatch {
+  const results: ImportBatch["files"] = files.map((file, index) => {
+    const error = checkFile(file);
+    const fallback = file.name.replace(/\.[^.]+$/, "");
+    return {
+      fileName: file.name,
+      sourceName: sourceNames[index]?.trim() || fallback,
+      sizeBytes: file.size,
+      status: error ? "rejected" : "accepted",
+      error,
+    };
+  });
+  const accepted = results.filter((file) => file.status === "accepted");
+  return {
+    ...demoBatch(),
+    status: accepted.length === 0 ? "failed" : "processing",
+    createdAt: new Date().toISOString(),
+    fileNames: results.map((file) => file.fileName),
+    files: results,
+    tables: [],
+    error: accepted.length === 0 ? "Không có file nào đọc được" : null,
+  };
+}
+
 const notFound = () =>
   HttpResponse.json<ErrorBody>({ code: "NOT_FOUND", message: "Không tìm thấy" }, { status: 404 });
 
 /** Data endpoints for imports (F03/F04) and product groups (F05). */
 export const importsHandlers = [
+  http.post("*/api/v1/imports", async ({ request }) => {
+    const form = await request.formData();
+    const files = form.getAll("files").filter((value): value is File => value instanceof File);
+    const names = form.getAll("sourceNames").map(String);
+    if (files.length === 0) {
+      return HttpResponse.json<ErrorBody>(
+        { code: "NO_FILES", message: "Chưa chọn file nào" },
+        { status: 400 },
+      );
+    }
+    if (files.length > 10) {
+      return HttpResponse.json<ErrorBody>(
+        { code: "TOO_MANY_FILES", message: "Tối đa 10 file mỗi lần" },
+        { status: 400 },
+      );
+    }
+    batch = uploadedBatch(files, names);
+    return HttpResponse.json(batch, { status: 202 });
+  }),
+
   http.get("*/api/v1/imports/:batchId", ({ params }) => {
     if (params.batchId !== DEMO_BATCH_ID) return notFound();
     const current = batch;
+    // Reading finishes on the next poll: the demo tables wait for confirmation.
+    if (batch.status === "processing") {
+      batch = { ...batch, status: "needs_confirmation", tables: demoBatch().tables };
+    }
     // Committing finishes on the next poll.
     if (batch.status === "committing")
       batch = { ...batch, status: "completed", report: demoReport() };
