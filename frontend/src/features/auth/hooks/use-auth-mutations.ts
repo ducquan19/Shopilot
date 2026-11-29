@@ -1,0 +1,33 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
+
+import { api, unwrap } from "@/lib/api";
+
+import type { Credentials } from "../auth.schemas";
+import { meQueryKey } from "@/lib/session";
+
+/** Sign in, then go to Tổng quan (F01). */
+export function useLogin() {
+  const queryClient = useQueryClient();
+  const router = useRouter();
+  return useMutation({
+    mutationFn: (body: Credentials) => unwrap(api.POST("/api/v1/auth/login", { body })),
+    onSuccess: (me) => {
+      queryClient.setQueryData(meQueryKey, me);
+      router.replace("/overview");
+    },
+  });
+}
+
+/** Sign up (signed in automatically, empty workspace), then go to the upload screen (F01). */
+export function useSignup() {
+  const queryClient = useQueryClient();
+  const router = useRouter();
+  return useMutation({
+    mutationFn: (body: Credentials) => unwrap(api.POST("/api/v1/auth/signup", { body })),
+    onSuccess: (me) => {
+      queryClient.setQueryData(meQueryKey, me);
+      router.replace("/data/upload");
+    },
+  });
+}
