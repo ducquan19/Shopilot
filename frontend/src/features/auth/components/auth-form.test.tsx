@@ -11,9 +11,7 @@ const router = vi.hoisted(() => ({ replace: vi.fn(), push: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
 
 function renderForm(mode: "login" | "signup") {
-  const client = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  });
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
       <AuthForm mode={mode} />
@@ -22,12 +20,8 @@ function renderForm(mode: "login" | "signup") {
 }
 
 function fill(email: string, password: string) {
-  fireEvent.change(screen.getByLabelText("Email"), {
-    target: { value: email },
-  });
-  fireEvent.change(screen.getByLabelText("Mật khẩu"), {
-    target: { value: password },
-  });
+  fireEvent.change(screen.getByLabelText("Email"), { target: { value: email } });
+  fireEvent.change(screen.getByLabelText("Mật khẩu"), { target: { value: password } });
 }
 
 beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
@@ -72,8 +66,9 @@ describe("AuthForm (F01)", () => {
     expect(await screen.findByText("Email này đã được đăng ký")).toBeInTheDocument();
   });
 
-  it("keeps “Dùng thử ngay” disabled until the demo flow exists", () => {
+  it("“Dùng thử ngay” signs in as a demo user and opens Tổng quan (F02)", async () => {
     renderForm("login");
-    expect(screen.getByRole("button", { name: "Dùng thử ngay" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Dùng thử ngay" }));
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/overview"));
   });
 });
