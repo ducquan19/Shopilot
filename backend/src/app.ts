@@ -34,6 +34,20 @@ export function registerErrorHandler(app: FastifyInstance): void {
   });
 }
 
+function allowEmptyJsonForLogout(app: FastifyInstance): void {
+  const defaultJsonParser = app.getDefaultJsonParser("error", "error");
+  app.removeContentTypeParser("application/json");
+  app.addContentTypeParser("application/json", { parseAs: "string" }, (request, body, done) => {
+    const path = request.url.split("?", 1)[0] ?? "";
+    const rawBody = typeof body === "string" ? body : body.toString("utf8");
+    if (request.method === "POST" && path === "/api/v1/auth/logout" && rawBody.length === 0) {
+      done(null, undefined);
+      return;
+    }
+    defaultJsonParser(request, rawBody, done);
+  });
+}
+
 export async function buildApp(
   config: AppConfig,
   overrides: { aiServices?: AiServicesWorkspaceClient } = {},
@@ -50,6 +64,7 @@ export async function buildApp(
   const requireCurrentSession = requireSession(database);
 
   await app.register(cookie);
+  allowEmptyJsonForLogout(app);
   app.decorateRequest("session", null);
   app.addHook("onClose", async () => database.end());
   app.addHook("onRequest", async (request, reply) => {

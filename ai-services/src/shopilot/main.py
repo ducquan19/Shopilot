@@ -1,17 +1,24 @@
 from hmac import compare_digest
+from pathlib import Path
+from typing import Annotated
+from uuid import UUID
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi import Path as ApiPath
 from fastapi.exception_handlers import http_exception_handler as default_http_exception_handler
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from starlette.responses import Response
+
+from shopilot.api.schemas import WorkspaceStatus
+from shopilot.db.connection import connect
 
 
 class HealthStatus(BaseModel):
     status: str
 
 
-def create_app(internal_token: str | None = None) -> FastAPI:
+def create_app(internal_token: str | None = None, data_root: Path | None = None) -> FastAPI:
     app = FastAPI(title="Shopilot ai-services", version="1.0.0")
 
     @app.exception_handler(HTTPException)
@@ -32,6 +39,14 @@ def create_app(internal_token: str | None = None) -> FastAPI:
         if x_internal_token is None or not compare_digest(x_internal_token, expected_token):
             raise HTTPException(status_code=401, detail="UNAUTHORIZED")
 
+    def workspace_database_path(workspace_id: UUID) -> Path:
+        root = data_root
+        if root is None:
+            from shopilot.config import get_settings
+
+            root = Path(get_settings().data_root)
+        return root / "workspaces" / str(workspace_id) / "warehouse.duckdb"
+
     @app.get(
         "/internal/health",
         response_model=HealthStatus,
@@ -39,6 +54,43 @@ def create_app(internal_token: str | None = None) -> FastAPI:
     )
     async def health() -> HealthStatus:
         return HealthStatus(status="ok")
+
+    @app.put(
+        "/internal/v1/workspaces/{workspaceId}",
+        status_code=204,
+        dependencies=[Depends(require_internal_token)],
+    )
+    async def initialize_workspace(
+        workspace_id: Annotated[UUID, ApiPath(alias="workspaceId")],
+    ) -> Response:
+        workspace_path = workspace_database_path(workspace_id)
+        workspace_path.parent.mkdir(parents=True, exist_ok=True)
+        connection = connect(workspace_path)
+        connection.close()
+        return Response(status_code=204)
+
+    @app.get(
+        "/internal/v1/workspaces/{workspaceId}/status",
+        response_model=WorkspaceStatus,
+        dependencies=[Depends(require_internal_token)],
+    )
+    async def workspace_status(
+        workspace_id: Annotated[UUID, ApiPath(alias="workspaceId")],
+    ) -> WorkspaceStatus:
+        connection = connect(workspace_database_path(workspace_id), read_only=True)
+        try:
+            result = connection.execute(
+                """
+                SELECT count(*)
+                FROM information_schema.tables
+                WHERE table_schema = 'main' AND table_type = 'BASE TABLE'
+                """
+            ).fetchone()
+            if result is None or not isinstance(result[0], int):
+                raise RuntimeError("Could not read workspace table status")
+            return WorkspaceStatus.model_validate({"isEmpty": result[0] == 0})
+        finally:
+            connection.close()
 
     return app
 

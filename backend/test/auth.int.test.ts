@@ -240,14 +240,29 @@ describe("auth and sessions API", () => {
       payload: { email, password: "correct horse battery staple" },
     });
     const cookie = sessionCookie(signup);
+    const meBeforeLogout = await app.inject({
+      method: "GET",
+      url: "/api/v1/me",
+      headers: { cookie },
+    });
+    expect(meBeforeLogout.statusCode).toBe(200);
 
     const logout = await app.inject({
       method: "POST",
       url: "/api/v1/auth/logout",
-      headers: { cookie },
+      headers: { cookie, "content-type": "application/json" },
+      payload: "",
     });
     expect(logout.statusCode).toBe(204);
     expect(logout.headers["set-cookie"]).toContain("Max-Age=0");
+    expect(logout.headers["set-cookie"]).toContain("Path=/");
+    const remainingSessions = await pool.query<{ count: string }>(
+      `SELECT count(*) FROM sessions
+       JOIN users ON sessions.user_id = users.id
+       WHERE users.email = $1`,
+      [email],
+    );
+    expect(remainingSessions.rows[0]?.count).toBe("0");
 
     const me = await app.inject({ method: "GET", url: "/api/v1/me", headers: { cookie } });
     expect(me.statusCode).toBe(401);

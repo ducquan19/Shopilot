@@ -59,16 +59,23 @@ export function createAiServicesClient(
     async workspaceIsEmpty(workspaceId) {
       try {
         const response = await fetch(
-          new URL(`/internal/v1/workspaces/${workspaceId}/tables`, baseUrl),
+          new URL(`/internal/v1/workspaces/${workspaceId}/status`, baseUrl),
           {
             headers: { "X-Internal-Token": internalToken },
             signal: AbortSignal.timeout(10_000),
           },
         );
         if (!response.ok) throw new Error("AI_SERVICES_WORKSPACE_STATUS_FAILED");
-        const tables: unknown = await response.json();
-        if (!Array.isArray(tables)) throw new Error("AI_SERVICES_WORKSPACE_STATUS_INVALID");
-        return tables.length === 0;
+        const status: unknown = await response.json();
+        if (
+          typeof status !== "object" ||
+          status === null ||
+          !("isEmpty" in status) ||
+          typeof status.isEmpty !== "boolean"
+        ) {
+          throw new Error("AI_SERVICES_WORKSPACE_STATUS_INVALID");
+        }
+        return status.isEmpty;
       } catch {
         throw new Error("AI_SERVICES_WORKSPACE_STATUS_FAILED");
       }
