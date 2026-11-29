@@ -1,11 +1,15 @@
-import { PageContainer } from "@/components/shell/page-container";
-import { PageHeader } from "@/components/shell/page-header";
+import type { Metadata } from "next";
+import { Suspense } from "react";
 
-// Placeholder; the page content is built in its feature task.
+import { ChatView } from "@/features/chat/components/chat-view";
+
+export const metadata: Metadata = { title: "Hỏi đáp · Shopilot" };
+
 export default function ChatPage() {
+  // useSearchParams (prefilled question) needs a Suspense boundary.
   return (
-    <PageContainer>
-      <PageHeader title="Hỏi đáp" />
-    </PageContainer>
+    <Suspense>
+      <ChatView />
+    </Suspense>
   );
 }
