@@ -1,11 +1,9 @@
-import { PageContainer } from "@/components/shell/page-container";
-import { PageHeader } from "@/components/shell/page-header";
+import type { Metadata } from "next";
 
-// Placeholder; the page content is built in its feature task.
+import { OverviewView } from "@/features/overview/components/overview-view";
+
+export const metadata: Metadata = { title: "Tổng quan · Shopilot" };
+
 export default function OverviewPage() {
-  return (
-    <PageContainer>
-      <PageHeader title="Tổng quan" />
-    </PageContainer>
-  );
+  return <OverviewView />;
 }
