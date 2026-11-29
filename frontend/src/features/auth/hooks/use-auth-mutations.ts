@@ -31,3 +31,17 @@ export function useSignup() {
     },
   });
 }
+
+/** "Dùng thử ngay" (F02): new demo user + temporary workspace from the sample data, then Tổng quan. */
+export function useTryNow() {
+  const queryClient = useQueryClient();
+  const router = useRouter();
+  return useMutation({
+    mutationFn: () => unwrap(api.POST("/api/v1/auth/demo")),
+    onSuccess: (me) => {
+      queryClient.clear();
+      queryClient.setQueryData(meQueryKey, me);
+      router.replace("/overview");
+    },
+  });
+}

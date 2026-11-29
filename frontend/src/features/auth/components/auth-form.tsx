@@ -9,12 +9,12 @@ import { Logo } from "@/components/shell/logo";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
-import { Tooltip } from "@/components/ui/tooltip";
 import { errorBody, errorCode, GENERIC_ERROR_MESSAGE } from "@/lib/api-errors";
 import { zodResolver } from "@/lib/form-resolver";
 
 import { type Credentials, loginSchema, signupSchema } from "../auth.schemas";
 import { useLogin, useSignup } from "../hooks/use-auth-mutations";
+import { TryNowButton } from "./try-now-button";
 
 type Mode = "login" | "signup";
 
@@ -130,14 +130,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
         </form>
 
         <div className="flex flex-col gap-md border-t border-outline pt-md">
-          {/* "Dùng thử ngay" is enabled in SHP-028 once the demo flow (SHP-011) exists. */}
-          <Tooltip content="Sắp có">
-            <span tabIndex={0} className="block rounded-md">
-              <Button variant="secondary" className="h-11 w-full" disabled>
-                Dùng thử ngay
-              </Button>
-            </span>
-          </Tooltip>
+          <TryNowButton variant="secondary" />
           <p className="text-center text-body-md text-on-surface-muted">
             {copy.switchText}
             <Link
