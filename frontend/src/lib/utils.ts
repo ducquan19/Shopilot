@@ -10,7 +10,7 @@ const twMerge = extendTailwindMerge({
     theme: {
       radius: ["sm", "md", "lg", "full"],
       shadow: ["card", "overlay"],
-      spacing: ["xs", "sm", "md", "lg", "xl", "xxl"],
+      spacing: ["xs", "sm", "md", "lg", "xl", "xxl", "3xl"],
     },
     classGroups: {
       "font-size": [
@@ -24,6 +24,9 @@ const twMerge = extendTailwindMerge({
             "body-lg",
             "label-md",
             "code-sm",
+            "eyebrow",
+            "wordmark",
+            "logo",
           ],
         },
       ],
