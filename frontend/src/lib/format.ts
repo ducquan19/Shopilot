@@ -140,3 +140,13 @@ export function formatDateTime(input: DateInput): string {
   }).format(date);
   return `${formatDate(date)} ${time}`;
 }
+
+const KB = 1024;
+const MB = 1024 * 1024;
+
+/** File size: 4404019 → "4,2 MB"; 870400 → "850 KB"; below 1 KB → "1 KB". */
+export function formatFileSize(bytes: Maybe<number>): string {
+  if (!isNumber(bytes) || bytes < 0) return EMPTY_VALUE;
+  if (bytes >= MB) return `${formatTenths(Math.round(bytes / (MB / 10)), true)} MB`;
+  return `${groupThousands(Math.max(1, Math.round(bytes / KB)))} KB`;
+}

@@ -23,7 +23,10 @@ export function DataView() {
 
   return (
     <PageContainer>
-      <PageHeader title="Dữ liệu" caption={latest ? `Dữ liệu đến ${formatDate(latest)}` : undefined} />
+      <PageHeader
+        title="Dữ liệu"
+        caption={latest ? `Dữ liệu đến ${formatDate(latest)}` : undefined}
+      />
       <Tabs defaultValue="tables">
         <TabsList aria-label="Dữ liệu">
           <TabsTrigger value="tables">Bảng dữ liệu</TabsTrigger>

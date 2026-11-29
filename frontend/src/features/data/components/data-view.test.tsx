@@ -74,7 +74,9 @@ describe("Dữ liệu (F06)", () => {
     renderData();
     await screen.findByRole("table", { name: "Bảng dữ liệu" });
     openTab("Sản phẩm đã ghép");
-    expect(await screen.findByText("3 tên biến thể (Shopee, TikTok Shop, Facebook)")).toBeInTheDocument();
+    expect(
+      await screen.findByText("3 tên biến thể (Shopee, TikTok Shop, Facebook)"),
+    ).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Bỏ ghép" }));
     const dialog = await screen.findByRole("dialog", { name: "Bỏ ghép nhóm sản phẩm?" });
     fireEvent.click(within(dialog).getByRole("button", { name: "Bỏ ghép" }));
@@ -89,7 +91,9 @@ describe("Dữ liệu (F06)", () => {
     const dialog = await screen.findByRole("dialog", { name: "Xóa workspace?" });
     const confirm = within(dialog).getByRole("button", { name: "Xóa vĩnh viễn" });
     expect(confirm).toBeDisabled();
-    fireEvent.change(within(dialog).getByLabelText("Tên workspace"), { target: { value: "Shop mẫu" } });
+    fireEvent.change(within(dialog).getByLabelText("Tên workspace"), {
+      target: { value: "Shop mẫu" },
+    });
     fireEvent.click(confirm);
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/"));
     expect(currentSession()).toBeNull();
@@ -99,6 +103,9 @@ describe("Dữ liệu (F06)", () => {
     resetMockSession();
     startSession({ ...demoMe, workspace: { ...demoMe.workspace, isEmpty: true } });
     renderData();
-    expect(await screen.findByRole("link", { name: "Tải dữ liệu" })).toHaveAttribute("href", "/data/upload");
+    expect(await screen.findByRole("link", { name: "Tải dữ liệu" })).toHaveAttribute(
+      "href",
+      "/data/upload",
+    );
   });
 });

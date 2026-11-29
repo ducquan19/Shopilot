@@ -14,6 +14,7 @@ import { ApiError } from "@/lib/api";
 
 import { useImportBatch } from "../hooks/use-import-batch";
 import type { ImportBatch } from "../imports.types";
+import { BatchFiles } from "./batch-files";
 import { ColumnConfirmation } from "./column-confirmation";
 import { ImportCompleted } from "./import-completed";
 import { ImportStepper } from "./import-stepper";
@@ -78,7 +79,12 @@ export function ImportBatchView({ batchId }: { batchId: string }) {
         </Card>
       );
   } else if (data?.status === "processing") {
-    body = <Working label="Đang đọc file…" />;
+    body = (
+      <div className="flex flex-col gap-md">
+        <Working label="Đang đọc file…" />
+        {data.files.length > 0 ? <BatchFiles batch={data} /> : null}
+      </div>
+    );
   } else if (data?.status === "committing") {
     body = <Working label="Đang nhập dữ liệu…" />;
   } else if (data?.status === "failed") {
@@ -98,10 +104,17 @@ export function ImportBatchView({ batchId }: { batchId: string }) {
     body = <ImportCompleted batch={data} />;
   }
 
+  // Files the server refused stay visible on later steps; the other files are still imported (F03).
+  const rejected =
+    data && data.status !== "processing" && data.files.some((file) => file.status === "rejected");
+
   return (
     <PageContainer>
       <Header batch={data} />
-      {body}
+      <div className="flex flex-col gap-md">
+        {rejected ? <BatchFiles batch={data} /> : null}
+        {body}
+      </div>
     </PageContainer>
   );
 }
