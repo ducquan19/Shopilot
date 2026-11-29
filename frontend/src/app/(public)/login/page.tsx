@@ -1,0 +1,14 @@
+import type { Metadata } from "next";
+
+import { AuthForm } from "@/features/auth/components/auth-form";
+import { GuestOnly } from "@/features/auth/components/guest-only";
+
+export const metadata: Metadata = { title: "Đăng nhập · Shopilot" };
+
+export default function LoginPage() {
+  return (
+    <GuestOnly>
+      <AuthForm mode="login" />
+    </GuestOnly>
+  );
+}

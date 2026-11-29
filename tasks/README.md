@@ -92,7 +92,7 @@ Plan: 29/11 foundation · 30/11 data in · 01/12 answers and recommendations · 
 | SHP-027 | Backend data proxy (mirroring rule) | F03–F10 | backend | A | P0 | 001 | 29/11 | todo |
 | SHP-024 | Design tokens, app shell, shared components | — | frontend | B | P0 | 032 | 29/11 | done |
 | SHP-004 | Auth and sessions (API) | F01 | backend | A | P0 | 001 | 29/11 | todo |
-| SHP-025 | Sign-in and sign-up pages | F01 | frontend | B | P0 | 024 (MSW until 004) | 29/11 | todo |
+| SHP-025 | Sign-in and sign-up pages | F01 | frontend | B | P0 | 024 (MSW until 004) | 29/11 | done |
 | SHP-002 | Deploy skeleton over HTTPS | — | infra | A | P0 | 001 | 29/11 PM | todo |
 | SHP-005 | File reading and value normalization | F03 | ai-services | A | P0 | 001 | 30/11 | todo |
 | SHP-010 | Semantic views, metrics and time resolution | — | ai-services | B | P0 | 001, 003 | 30/11 | todo |
