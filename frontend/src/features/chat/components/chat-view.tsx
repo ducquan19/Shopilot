@@ -1,12 +1,14 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
+import { PlusIcon } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { PageContainer } from "@/components/shell/page-container";
 import { PageHeader } from "@/components/shell/page-header";
 import { AnswerLoading } from "@/components/ui/answer-card";
 import { CalculationPanel } from "@/components/ui/calculation-panel";
+import { Button } from "@/components/ui/button";
 import { ChatUserBubble } from "@/components/ui/chat-user-bubble";
 
 import { calculationDetails, dataUntil } from "../answer-format";
@@ -15,20 +17,41 @@ import { useAsk } from "../hooks/use-chat";
 import { AnswerFailed, AnswerView } from "./answer-view";
 import { ChatComposer } from "./chat-composer";
 import { ChatEmpty } from "./chat-empty";
+import { ConversationHistory } from "./conversation-history";
 import { SourceRowsDialog } from "./source-rows-dialog";
 
 let turnCounter = 0;
 
-/** Hỏi đáp (F07, F08; DESIGN.md → Screens 3). */
-export function ChatView() {
+type ChatViewProps = {
+  /** Reopened conversation (F11); null for a new one. */
+  conversationId?: string | null;
+  initialTurns?: Turn[];
+};
+
+/** Hỏi đáp (F07, F08, F11; DESIGN.md → Screens 3). */
+export function ChatView({ conversationId = null, initialTurns = [] }: ChatViewProps) {
   const prefill = useSearchParams().get("q") ?? "";
-  const ask = useAsk();
-  const [turns, setTurns] = useState<Turn[]>([]);
+  const router = useRouter();
+  const [currentId, setCurrentId] = useState<string | null>(conversationId);
+  const ask = useAsk(conversationId, (id) => {
+    setCurrentId(id);
+    // Give the new conversation its own URL without remounting the page.
+    window.history.replaceState(null, "", `/chat/${id}`);
+  });
+  const [turns, setTurns] = useState<Turn[]>(initialTurns);
   const [calculationFor, setCalculationFor] = useState<string | null>(null);
   const [sourceRowsFor, setSourceRowsFor] = useState<string | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
 
   const pending = turns.some((turn) => turn.status === "pending");
+
+  const startNew = () => {
+    ask.startNew();
+    setTurns([]);
+    setCurrentId(null);
+    setCalculationFor(null);
+    window.history.replaceState(null, "", "/chat");
+  };
 
   useEffect(() => {
     const end = endRef.current;
@@ -62,7 +85,24 @@ export function ChatView() {
 
   return (
     <PageContainer className="pb-0">
-      <PageHeader title="Hỏi đáp" caption={dataUntil(lastAnchor)} />
+      <PageHeader
+        title="Hỏi đáp"
+        caption={dataUntil(lastAnchor)}
+        actions={
+          <>
+            <ConversationHistory
+              currentId={currentId}
+              onCurrentDeleted={() => router.replace("/chat")}
+            />
+            {turns.length > 0 ? (
+              <Button variant="secondary" onClick={startNew} disabled={pending}>
+                <PlusIcon aria-hidden="true" />
+                Cuộc trò chuyện mới
+              </Button>
+            ) : null}
+          </>
+        }
+      />
       <div className="flex flex-1 items-start justify-center gap-lg">
         <div className="flex min-h-[calc(100vh-14rem)] w-full max-w-[760px] flex-1 flex-col">
           <section
