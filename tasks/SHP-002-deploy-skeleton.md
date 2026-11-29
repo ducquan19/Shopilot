@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | todo |
+| Status | in progress |
 | Priority | P0 |
 | Feature | — (foundation) |
 | Area | infra |
@@ -42,3 +42,4 @@ The scaffold from SHP-001 runs on AWS behind HTTPS at the team's domain, and eve
 
 ## Log
 - 2026-11-29: created; owner A (Backend & Deploy).
+- 2026-11-29: Added production Compose/Caddy configuration, service Dockerfiles required for image builds, CI-gated serialized deployment workflow, and host setup/runbook guidance. AWS deployment, public HTTPS/domain, external port checks, and completed DLM snapshots remain unverified.

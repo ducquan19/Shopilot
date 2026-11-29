@@ -1,0 +1,10 @@
+.git
+.env
+**/.env
+**/node_modules
+**/.next
+.pnpm-store
+.ruff_cache
+**/__pycache__
+**/*.py[cod]
+data
