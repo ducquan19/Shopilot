@@ -1,7 +1,8 @@
 import { authHandlers } from "./auth-handlers";
 import { importsHandlers } from "./imports-handlers";
+import { overviewHandlers } from "./overview-handlers";
 
 export { demoMe } from "./session";
 
 /** All MSW handlers, one group per contract area. */
-export const handlers = [...authHandlers, ...importsHandlers];
+export const handlers = [...authHandlers, ...importsHandlers, ...overviewHandlers];
