@@ -89,12 +89,12 @@ Plan: 29/11 foundation · 30/11 data in · 01/12 answers and recommendations · 
 | SHP-032 | Frontend scaffold and shared repo configs | — | frontend, root | B | P0 | — | 29/11 AM | done |
 | SHP-001 | Backend, ai-services and infra scaffold | — | backend, ai-services, infra | A | P0 | 032 | 29/11 AM | done |
 | SHP-003 | Sample dataset and generator | F02 | ai-services, data | B | P0 | — | 29/11 AM | todo |
-| SHP-027 | Backend data proxy (mirroring rule) | F03–F10 | backend | A | P0 | 001 | 29/11 | todo |
+| SHP-027 | Backend data proxy (mirroring rule) | F03–F10 | backend | A | P0 | 001 | 29/11 | done |
 | SHP-024 | Design tokens, app shell, shared components | — | frontend | B | P0 | 032 | 29/11 | done |
 | SHP-004 | Auth and sessions (API) | F01 | backend, ai-services | A | P0 | 001 | 29/11 | done |
 | SHP-025 | Sign-in and sign-up pages | F01 | frontend | B | P0 | 024 (MSW until 004) | 29/11 | done |
 | SHP-002 | Deploy skeleton over HTTPS | — | infra | A | P0 | 001 | 29/11 PM | todo |
-| SHP-005 | File reading and value normalization | F03 | ai-services | A | P0 | 001 | 30/11 | todo |
+| SHP-005 | File reading and value normalization | F03 | ai-services | A | P0 | 001 | 30/11 | done |
 | SHP-010 | Semantic views, metrics and time resolution | — | ai-services | B | P0 | 001, 003 | 30/11 | todo |
 | SHP-006 | Column role detection and staging | F04 | ai-services | A | P0 | 005 | 30/11 | todo |
 | SHP-007 | Column confirmation and commit (API, events) | F04 | ai-services | A | P0 | 006 | 30/11 | todo |
