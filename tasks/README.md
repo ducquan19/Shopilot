@@ -98,7 +98,7 @@ Plan: 29/11 foundation · 30/11 data in · 01/12 answers and recommendations · 
 | SHP-010 | Semantic views, metrics and time resolution | — | ai-services | B | P0 | 001, 003 | 30/11 | todo |
 | SHP-006 | Column role detection and staging | F04 | ai-services | A | P0 | 005 | 30/11 | todo |
 | SHP-007 | Column confirmation and commit (API, events) | F04 | ai-services | A | P0 | 006 | 30/11 | todo |
-| SHP-008 | Upload page and import report | F03 | frontend | B | P0 | 024 (MSW until 007) | 30/11 | todo |
+| SHP-008 | Upload page and import report | F03 | frontend | B | P0 | 024 (MSW until 007) | 30/11 | done |
 | SHP-026 | Column confirmation and product-merge UI | F04, F05 | frontend | B | P0 | 024 (MSW until 007, 015) | 30/11 | done |
 | SHP-009 | Data catalog and relationship detection | — | ai-services | A | P0 | 007 | 30/11 | todo |
 | SHP-012 | Q&A pipeline (ADR-0005) | F07 | ai-services | B | P0 | 010 (009 for live data) | 30/11–01/12 | todo |
@@ -143,6 +143,6 @@ Plan: 29/11 foundation · 30/11 data in · 01/12 answers and recommendations · 
 4. SHP-018/017: hide the "Năm nay" tab.
 5. SHP-028: minimal landing (headline + "Dùng thử ngay").
 
-Task files exist for SHP-001 to SHP-005, SHP-013, SHP-022, SHP-024 to SHP-028, SHP-030 to SHP-032. The others are created from the template when their work starts (`todo` → `in_progress`).
+Task files exist for SHP-001 to SHP-005, SHP-008, SHP-013, SHP-022, SHP-024 to SHP-028, SHP-030 to SHP-032. The others are created from the template when their work starts (`todo` → `in_progress`).
 
 Frontend tasks may start before their backend endpoints exist by mocking the contract with MSW (`frontend/src/mocks/`), using the sample numbers in `DESIGN.md`.
