@@ -15,6 +15,7 @@ API calls are answered by the handlers in `src/mocks/` (matching `contracts/open
 | Test account (mock only) | `chu.shop@shopilot.test` / `matkhau123` |
 | Upload (F03) | `/data/upload`: any `.xlsx/.xls/.csv/.sql` file goes on to `/data/imports/batch-demo`; a file named `backup*.sql` is refused by the mock server ("File SQL chỉ được chứa CREATE TABLE và INSERT") |
 | Column confirmation and product merge | `/data/imports/batch-demo` |
+| Recommendations (F10) | `/recommendations`: "Tháng này" has the 4 cards of DESIGN.md → Screens 4, "Hôm nay" is empty, "Năm nay" has one card (unavailable for an empty workspace) |
 | Chatbot sample questions | the 4 suggestions, "Tháng vừa rồi doanh thu cao hơn tháng 2 bao nhiêu?", "Thế còn quý trước?", "Doanh thu theo tháng năm nay?", "Doanh thu theo kênh tháng 10?"; anything else → not found; "lỗi hệ thống" → error |
 | Component gallery (dev only) | `/dev/components` |
 

@@ -1,11 +1,9 @@
-import { PageContainer } from "@/components/shell/page-container";
-import { PageHeader } from "@/components/shell/page-header";
+import type { Metadata } from "next";
 
-// Placeholder; the page content is built in its feature task.
+import { RecommendationsView } from "@/features/recommendations/components/recommendations-view";
+
+export const metadata: Metadata = { title: "Đề xuất · Shopilot" };
+
 export default function RecommendationsPage() {
-  return (
-    <PageContainer>
-      <PageHeader title="Đề xuất" />
-    </PageContainer>
-  );
+  return <RecommendationsView />;
 }

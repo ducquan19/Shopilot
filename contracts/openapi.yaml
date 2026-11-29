@@ -1142,9 +1142,15 @@ components:
 
     RecommendationList:
       type: object
-      required: [horizon, available, items]
+      required: [horizon, available, dataEndsAt, items]
       properties:
         horizon: { $ref: '#/components/schemas/Horizon' }
+        dataEndsAt:
+          type: ['string', 'null']
+          format: date
+          description: |
+            Latest data date of the workspace the recommendations are based on (Asia/Ho_Chi_Minh),
+            shown as "Dựa trên dữ liệu đến …". null when the workspace has no data.
         available:
           type: boolean
           description: false for `year` with < 12 months of data.
