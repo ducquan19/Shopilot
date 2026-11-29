@@ -1,5 +1,22 @@
+import { request as httpRequest } from "node:http";
+import { Readable } from "node:stream";
+import type { paths } from "@shopilot/api-types";
+
 export interface AiServicesHealthClient {
   checkHealth(): Promise<boolean>;
+}
+
+export interface AiServicesProxyClient {
+  forward(input: {
+    method: string;
+    url: string;
+    headers: Headers;
+    body?: string | Readable | ReadableStream<Uint8Array>;
+    path: string;
+    workspaceId: string;
+    timeoutMs: number;
+    upload: boolean;
+  }): Promise<Response>;
 }
 
 export function createAiServicesClient(
@@ -9,13 +26,77 @@ export function createAiServicesClient(
   return {
     async checkHealth(): Promise<boolean> {
       try {
-        const response = await fetch(new URL("/internal/health", baseUrl), {
+        const { default: createClient } = await import("openapi-fetch");
+        const client = createClient<paths>({
+          baseUrl,
+          fetch: (request) => fetch(request, { signal: AbortSignal.timeout(2_000) }),
+        });
+        const { response } = await client.GET("/internal/health", {
           headers: { "X-Internal-Token": internalToken },
-          signal: AbortSignal.timeout(2_000),
         });
         return response.ok;
       } catch {
         return false;
+      }
+    },
+  };
+}
+
+export function createAiServicesProxyClient(
+  baseUrl: string,
+  internalToken: string,
+): AiServicesProxyClient {
+  return {
+    async forward(input) {
+      const { method, path, workspaceId, timeoutMs } = input;
+      const upstreamPath = `/internal/v1/workspaces/${workspaceId}${path.slice("/api/v1".length)}`;
+      const url = new URL(upstreamPath, baseUrl);
+      const incoming = new URL(input.url, "http://localhost");
+      url.search = incoming.search;
+      const headers = new Headers(input.headers);
+      headers.delete("host");
+      headers.delete("content-length");
+      headers.delete("transfer-encoding");
+      headers.set("X-Internal-Token", internalToken);
+      try {
+        if (input.upload) {
+          const transport = url.protocol === "https:"
+            ? (await import("node:https")).request
+            : httpRequest;
+          return await new Promise<Response>((resolve, reject) => {
+            const upstreamRequest = transport(url, {
+              method,
+              headers: Object.fromEntries(headers.entries()),
+              agent: false,
+              signal: AbortSignal.timeout(timeoutMs),
+            }, (upstreamResponse) => {
+              const status = upstreamResponse.statusCode ?? 502;
+              const responseHeaders = new Headers();
+              for (const [name, value] of Object.entries(upstreamResponse.headers)) {
+                if (typeof value === "string") responseHeaders.set(name, value);
+                else if (Array.isArray(value)) responseHeaders.set(name, value.join(", "));
+              }
+              const body = status === 204 || status === 304
+                ? null
+                : Readable.toWeb(upstreamResponse) as ReadableStream<Uint8Array>;
+              resolve(new Response(body, { status, headers: responseHeaders }));
+            });
+            upstreamRequest.once("error", reject);
+            if (input.body instanceof Readable) input.body.pipe(upstreamRequest);
+            else if (typeof input.body === "string") Readable.from([input.body]).pipe(upstreamRequest);
+            else if (input.body) Readable.fromWeb(input.body).pipe(upstreamRequest);
+            else upstreamRequest.end();
+          });
+        }
+        return await fetch(url, {
+          method,
+          headers,
+          body: method === "GET" || method === "HEAD" ? undefined : input.body,
+          signal: AbortSignal.timeout(timeoutMs),
+          ...(input.upload ? { duplex: "half" as const } : {}),
+        });
+      } catch {
+        throw new Error("AI_SERVICES_UNAVAILABLE");
       }
     },
   };
