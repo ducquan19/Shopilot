@@ -13,11 +13,28 @@ permissions:
   contents: read
 
 jobs:
-  # Backend and ai-services jobs are added in SHP-001.
-  frontend:
-    name: Frontend (lint, typecheck, unit tests)
+  typescript:
+    name: TypeScript (lint, typecheck, tests)
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: shopilot
+          POSTGRES_USER: shopilot
+          POSTGRES_PASSWORD: shopilot-test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U shopilot -d shopilot"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://shopilot:shopilot-test@localhost:5432/shopilot
+      AI_SERVICES_URL: http://127.0.0.1:8000
+      INTERNAL_TOKEN: test-internal-token-change-me-please
     steps:
       - uses: actions/checkout@v4
 
@@ -28,22 +45,71 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: ai-services/uv.lock
+
+      - name: Install Python tools for API generation
+        working-directory: ai-services
+        run: uv sync --locked --all-groups
+
       - name: Install
         run: pnpm install --frozen-lockfile
 
       - name: Generated API types are up to date
         run: |
           pnpm gen:api
-          git diff --exit-code -- packages/api-types
+          git diff --exit-code -- packages/api-types ai-services/src/shopilot/api/schemas.py
 
       - name: Format
         run: pnpm format:check
 
       - name: Lint
-        run: pnpm --filter frontend --filter @shopilot/api-types lint
+        run: pnpm lint
 
       - name: Typecheck
-        run: pnpm --filter frontend --filter @shopilot/api-types typecheck
+        run: pnpm typecheck
 
-      - name: Unit tests
-        run: pnpm --filter frontend test
+      - name: Tests
+        run: pnpm test
+
+  python:
+    name: ai-services (lint, typecheck, tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: ai-services/uv.lock
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        working-directory: ai-services
+        run: uv sync --locked --all-groups
+
+      - name: Lint
+        working-directory: ai-services
+        run: uv run ruff check .
+
+      - name: Format check
+        working-directory: ai-services
+        run: uv run ruff format --check .
+
+      - name: Typecheck
+        working-directory: ai-services
+        run: uv run pyright
+
+      - name: Tests
+        working-directory: ai-services
+        run: uv run pytest

@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | todo |
+| Status | in_progress |
 | Priority | P0 |
 | Feature | — (foundation) |
 | Area | backend, ai-services, infra |
@@ -43,3 +43,6 @@ A clean checkout installs, lints, typechecks, tests and starts all three service
 
 ## Log
 - 2026-11-29: created; owner A (Backend & Deploy).
+- 2026-11-29: implementation started on `chore/SHP-001-backend-ai-infra-scaffold`.
+- 2026-11-29: scaffold and local health flow implemented; clean-install and CI verification remain.
+- 2026-11-29: owner reports install, generation, lint, format, typecheck, and test commands pass; import-boundary lint failure verified.

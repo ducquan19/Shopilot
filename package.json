@@ -10,7 +10,7 @@
     "lint": "pnpm -r --if-present lint",
     "typecheck": "pnpm -r --if-present typecheck",
     "test": "pnpm -r --if-present test",
-    "gen:api": "pnpm --filter @shopilot/api-types gen",
+    "gen:api": "pnpm --filter @shopilot/api-types gen && uv run --project ai-services datamodel-codegen --input contracts/openapi.yaml --input-file-type openapi --output ai-services/src/shopilot/api/schemas.py --output-model-type pydantic_v2.BaseModel --use-annotated --formatters ruff-format --snake-case-field --disable-timestamp --custom-file-header \"# Generated from contracts/openapi.yaml. Do not edit directly; regenerate with pnpm gen:api.\" --custom-file-header-mode prepend",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

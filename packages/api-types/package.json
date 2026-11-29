@@ -13,6 +13,7 @@
   },
   "scripts": {
     "gen": "openapi-typescript ../../contracts/openapi.yaml --output src/schema.ts",
+    "lint": "eslint .",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
