@@ -5,7 +5,11 @@ type Me = components["schemas"]["Me"];
 
 /** Sample session: the "Dùng thử ngay" demo user (contracts/openapi.yaml → Me). */
 export const demoMe: Me = {
-  user: { id: "00000000-0000-4000-8000-000000000001", email: null, role: "demo" },
+  user: {
+    id: "00000000-0000-4000-8000-000000000001",
+    email: null,
+    role: "demo",
+  },
   workspace: {
     id: "00000000-0000-4000-8000-000000000002",
     name: "Shop mẫu",
@@ -15,4 +19,7 @@ export const demoMe: Me = {
   },
 };
 
-export const handlers = [http.get("*/api/v1/me", () => HttpResponse.json(demoMe))];
+export const handlers = [
+  http.get("*/api/v1/me", () => HttpResponse.json(demoMe)),
+  http.post("*/api/v1/auth/logout", () => new HttpResponse(null, { status: 204 })),
+];

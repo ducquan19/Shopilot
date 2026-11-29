@@ -90,7 +90,7 @@ Plan: 29/11 foundation · 30/11 data in · 01/12 answers and recommendations · 
 | SHP-001 | Backend, ai-services and infra scaffold | — | backend, ai-services, infra | A | P0 | 032 | 29/11 AM | todo |
 | SHP-003 | Sample dataset and generator | F02 | ai-services, data | B | P0 | — | 29/11 AM | todo |
 | SHP-027 | Backend data proxy (mirroring rule) | F03–F10 | backend | A | P0 | 001 | 29/11 | todo |
-| SHP-024 | Design tokens, app shell, shared components | — | frontend | B | P0 | 032 | 29/11 | todo |
+| SHP-024 | Design tokens, app shell, shared components | — | frontend | B | P0 | 032 | 29/11 | done |
 | SHP-004 | Auth and sessions (API) | F01 | backend | A | P0 | 001 | 29/11 | todo |
 | SHP-025 | Sign-in and sign-up pages | F01 | frontend | B | P0 | 024 (MSW until 004) | 29/11 | todo |
 | SHP-002 | Deploy skeleton over HTTPS | — | infra | A | P0 | 001 | 29/11 PM | todo |
@@ -143,6 +143,6 @@ Plan: 29/11 foundation · 30/11 data in · 01/12 answers and recommendations · 
 4. SHP-018/017: hide the "Năm nay" tab.
 5. SHP-028: minimal landing (headline + "Dùng thử ngay").
 
-Task files exist for SHP-001 to SHP-005, SHP-024, SHP-025, SHP-027 and SHP-032. The others are created from the template when their work starts (`todo` → `in_progress`).
+Task files exist for SHP-001 to SHP-005, SHP-013, SHP-022, SHP-024 to SHP-028, SHP-030 to SHP-032. The others are created from the template when their work starts (`todo` → `in_progress`).
 
 Frontend tasks may start before their backend endpoints exist by mocking the contract with MSW (`frontend/src/mocks/`), using the sample numbers in `DESIGN.md`.

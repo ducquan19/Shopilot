@@ -2,6 +2,137 @@
 @import "tw-animate-css";
 
 /*
- * DESIGN.md tokens are mapped into the Tailwind theme here in SHP-024.
- * Until then only the shadcn/ui defaults below exist.
+ * Design tokens from DESIGN.md front matter, mapped once into the Tailwind theme.
+ * This is the ONLY file where hex colors, pixel font sizes and shadows may appear.
+ * Tailwind's default palette, font sizes, radii and shadows are removed so that
+ * components can only use these tokens (AGENTS.md → UI).
  */
+@theme {
+  /* ── colors ── */
+  --color-*: initial;
+  --color-primary: #0f766e;
+  --color-primary-hover: #115e59;
+  --color-primary-container: #f0fdfa;
+  --color-on-primary: #ffffff;
+  --color-on-primary-container: #134e4a;
+  --color-accent: #f59e0b;
+  --color-accent-container: #fffbeb;
+  --color-on-accent-container: #92400e;
+  --color-success: #16a34a;
+  --color-success-container: #f0fdf4;
+  --color-danger: #dc2626;
+  --color-danger-container: #fef2f2;
+  --color-warning: #d97706;
+  --color-background: #f8fafc;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f1f5f9;
+  --color-on-surface: #0f172a;
+  --color-on-surface-muted: #64748b;
+  --color-outline: #e2e8f0;
+  --color-outline-strong: #cbd5e1;
+  --color-chart-1: #0f766e;
+  --color-chart-2: #0ea5e9;
+  --color-chart-3: #8b5cf6;
+  --color-chart-4: #f59e0b;
+  --color-chart-5: #94a3b8;
+  /* Dialog overlay: 40% slate (DESIGN.md → Elevation & Depth). */
+  --color-scrim: rgb(15 23 42 / 0.4);
+
+  /* ── typography ── */
+  --text-*: initial;
+  --text-display-number: 28px;
+  --text-display-number--line-height: 36px;
+  --text-display-number--letter-spacing: -0.01em;
+  --text-display-number--font-weight: 700;
+  --text-headline-lg: 40px;
+  --text-headline-lg--line-height: 48px;
+  --text-headline-lg--letter-spacing: -0.02em;
+  --text-headline-lg--font-weight: 700;
+  --text-headline-md: 24px;
+  --text-headline-md--line-height: 32px;
+  --text-headline-md--letter-spacing: -0.01em;
+  --text-headline-md--font-weight: 600;
+  --text-title-md: 16px;
+  --text-title-md--line-height: 24px;
+  --text-title-md--font-weight: 600;
+  --text-body-md: 14px;
+  --text-body-md--line-height: 22px;
+  --text-body-md--font-weight: 400;
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 26px;
+  --text-body-lg--font-weight: 400;
+  --text-label-md: 12px;
+  --text-label-md--line-height: 16px;
+  --text-label-md--letter-spacing: 0.01em;
+  --text-label-md--font-weight: 500;
+  --text-code-sm: 13px;
+  --text-code-sm--line-height: 20px;
+  --text-code-sm--font-weight: 400;
+
+  /* ── rounded ── */
+  --radius-*: initial;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+
+  /* ── spacing (named tokens; the numeric scale stays for fine-grained sizes) ── */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  --spacing-xxl: 48px;
+
+  /* ── elevation ── */
+  --shadow-*: initial;
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.06);
+  --shadow-overlay: 0 8px 24px rgb(15 23 42 / 0.12);
+
+  /* ── motion ── */
+  --animate-typing-dot: typing-dot 1.2s ease-in-out infinite;
+
+  @keyframes typing-dot {
+    0%,
+    80%,
+    100% {
+      opacity: 0.3;
+      transform: translateY(0);
+    }
+    40% {
+      opacity: 1;
+      transform: translateY(-2px);
+    }
+  }
+}
+
+/* Fonts are loaded with next/font in app/layout.tsx and exposed as CSS variables. */
+@theme inline {
+  --font-sans: var(--font-be-vietnam-pro), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-background);
+    color: var(--color-on-surface);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    font-size: var(--text-body-md);
+    line-height: var(--text-body-md--line-height);
+  }
+
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-outline);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
