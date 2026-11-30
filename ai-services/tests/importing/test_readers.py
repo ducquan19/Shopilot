@@ -210,3 +210,41 @@ def test_unreadable_excel_has_a_clear_vietnamese_error(tmp_path: Path) -> None:
     path.write_bytes(b"not an Excel workbook")
     with pytest.raises(ImportFileError, match="Tệp trống hoặc không thể đọc được"):
         read_file(path)
+
+
+def test_pos_excel_export_skips_title_rows_and_parses_values() -> None:
+    table = read_file(FIXTURES / "pos-hoa-don.xlsx")[0]
+    assert [column.original_name for column in table.columns] == [
+        "Mã hóa đơn",
+        "Thời gian",
+        "Khách hàng",
+        "Tổng tiền hàng",
+        "Giảm giá",
+        "Tổng sau giảm giá",
+        "Trạng thái",
+    ]
+    assert len(table.rows) == 5
+    assert table.columns[1].inferred_type == "date"
+    assert table.columns[6].inferred_type == "status"
+    assert [row[1] for row in table.rows[:2]] == [date(2025, 2, 1), date(2025, 2, 1)]
+    assert table.rows[1][5] == 60_000
+    assert [row[6] for row in table.rows] == [
+        "completed",
+        "completed",
+        "cancelled",
+        "returned",
+        "pending",
+    ]
+    assert table.unknown_status_counts == {}
+
+
+def test_pos_csv_export_skips_title_rows() -> None:
+    table = read_file(FIXTURES / "pos-chi-tiet.csv")[0]
+    assert table.columns[0].original_name == "Mã hóa đơn"
+    assert len(table.rows) == 2
+    assert table.rows[0][6] == 45_000
+
+
+def test_excel_row_limit_does_not_count_title_rows() -> None:
+    tables = excel_reader.read_excel(FIXTURES / "pos-hoa-don.xlsx", row_limit=5)
+    assert len(tables[0].rows) == 5

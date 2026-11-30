@@ -116,7 +116,7 @@ Plan: 29/11 foundation · 30/11 data in · 01/12 answers and recommendations · 
 | SHP-020 | Manage data API (tables, batches, delete workspace) | F06 | ai-services, backend | A | P0 | 007, 015 | 02/12 | todo |
 | SHP-031 | Manage data page | F06 | frontend | B | P0 | 024 (MSW until 020) | 02/12 | done |
 | SHP-021 | Demo-flow E2E test and hardening | — | all | A | P0 | 011, 013, 014, 018, 030 | 02/12 | todo |
-| SHP-035 | Reader and normalizer fixes for POS exports | F03 | ai-services | A | P0 | 005 | 30/11 | todo |
+| SHP-035 | Reader and normalizer fixes for POS exports | F03 | ai-services | A | P0 | 005 | 30/11 | in_review |
 | SHP-033 | Workspace rulebook (detectors, storage, API) | F04, F06, F08 | ai-services | A | P0 | 006, 009 | 01/12 | todo |
 | SHP-034 | Data questions in F04 and "Quy tắc dữ liệu" tab | F04, F06, F08 | frontend | B | P0 | 026, 031 (MSW until 033) | 01/12 | todo |
 | SHP-022 | Conversation history UI | F11 | frontend | B | P1 | 013, 029 | after P0 | done |

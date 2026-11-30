@@ -34,6 +34,8 @@ def test_date_normalization_rules(raw: object, expected: object) -> None:
         ("1.200.000đ", 1_200_000),
         ("1,200,000 VND", 1_200_000),
         ("₫ 50.000", 50_000),
+        ("90,000", 90_000),
+        ("90.000đ", 90_000),
     ],
     ids=[
         "4-money-289k",
@@ -41,34 +43,39 @@ def test_date_normalization_rules(raw: object, expected: object) -> None:
         "4-money-dot-grouping",
         "4-money-comma-grouping",
         "4-money-vnd-symbol",
+        "4-money-comma-thousands-pos",
+        "4-money-dot-thousands-dong",
     ],
 )
 def test_money_normalization_rules(raw: str, expected: int) -> None:
     assert normalize_value(raw, "money") == expected
 
 
+_STATUS_TABLE: list[tuple[str, str]] = [
+    ("Hoàn thành", "completed"),
+    ("Hoàn tất", "completed"),
+    ("xong", "completed"),
+    ("Completed", "completed"),
+    ("Đã hủy", "cancelled"),
+    ("hủy", "cancelled"),
+    ("hủy đơn", "cancelled"),
+    ("Cancelled", "cancelled"),
+    ("Trả hàng/Hoàn tiền", "returned"),
+    ("trả hàng", "returned"),
+    ("trả lại", "returned"),
+    ("Hoàn trả", "returned"),
+    ("Returned", "returned"),
+    ("Chờ xử lý", "pending"),
+    ("Đang xử lý", "pending"),
+    ("Đang giao dịch", "pending"),
+    ("Pending", "pending"),
+]
+
+
 @pytest.mark.parametrize(
     ("raw", "expected"),
-    [
-        ("Hoàn thành", "completed"),
-        ("Completed", "completed"),
-        ("Đã hủy", "cancelled"),
-        ("Cancelled", "cancelled"),
-        ("Trả hàng/Hoàn tiền", "returned"),
-        ("Returned", "returned"),
-        ("Đang xử lý", "pending"),
-        ("Pending", "pending"),
-    ],
-    ids=[
-        "4-status-vi-completed",
-        "4-status-en-completed",
-        "4-status-vi-cancelled",
-        "4-status-en-cancelled",
-        "4-status-vi-returned",
-        "4-status-en-returned",
-        "4-status-vi-pending",
-        "4-status-en-pending",
-    ],
+    _STATUS_TABLE,
+    ids=[f"4-status-{expected}-{raw}" for raw, expected in _STATUS_TABLE],
 )
 def test_status_normalization_rules(raw: str, expected: str) -> None:
     assert normalize_value(raw, "status") == expected
@@ -149,3 +156,24 @@ def test_mixed_money_column_keeps_values_that_do_not_convert() -> None:
 
 def test_text_normalization_only_trims_and_normalizes_unicode() -> None:
     assert normalize_value("  bán hàng  ", "text") == "bán hàng"
+
+
+def test_status_lookup_ignores_case_and_surrounding_spaces() -> None:
+    assert normalize_value("  XONG ", "status") == "completed"
+    assert normalize_value("Hủy Đơn", "status") == "cancelled"
+
+
+def test_date_column_mixing_text_dates_and_excel_serials() -> None:
+    table = normalize_table(
+        name="Hóa đơn",
+        source_file="DanhSachHoaDon.xlsx",
+        sheet_name="Sheet1",
+        headers=["Thời gian"],
+        rows=[["01/02/2025"], [45689.0], ["13/02/2025"]],
+    )
+    assert table.columns[0].inferred_type == "date"
+    assert [row[0] for row in table.rows] == [
+        date(2025, 2, 1),
+        date(2025, 2, 1),
+        date(2025, 2, 13),
+    ]

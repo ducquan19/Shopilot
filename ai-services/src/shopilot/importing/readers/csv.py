@@ -7,6 +7,7 @@ from pathlib import Path
 
 from charset_normalizer import from_bytes
 
+from shopilot.importing.header import HEADER_SEARCH_ROWS, find_header_index, is_header_candidate
 from shopilot.importing.limits import (
     MAX_ROWS_PER_WORKSPACE,
     UNREADABLE_FILE_MESSAGE,
@@ -55,20 +56,31 @@ def _detect_delimiter(sample: str) -> str:
 def _clean_rows(
     rows: Iterable[Sequence[str]], row_limit: int
 ) -> tuple[list[object], list[list[object]]]:
-    headers: list[object] | None = None
+    iterator = (list[object](row) for row in rows if any(cell.strip() for cell in row))
+    leading: list[list[object]] = []
+    for row in iterator:
+        leading.append(row)
+        if len(leading) >= HEADER_SEARCH_ROWS or is_header_candidate(row):
+            break
+        # Until a header is found, count as if the first row were the header, so an over-limit
+        # file stops at the first excess row (differs only when < 10 rows of capacity remain).
+        validate_row_limit(len(leading) - 1, row_limit)
+    if not leading:
+        raise ImportFileError(UNREADABLE_FILE_MESSAGE)
+    header_index = find_header_index(leading)
+    headers = leading[header_index]
     data_rows: list[list[object]] = []
-    for row in rows:
-        if not any(cell.strip() for cell in row):
-            continue
-        if headers is None:
-            headers = list(row)
-            continue
+
+    def add(row: list[object]) -> None:
         validate_row_limit(len(data_rows) + 1, row_limit)
         if len(row) > len(headers):
             headers.extend(f"Column {index + 1}" for index in range(len(headers), len(row)))
-        data_rows.append(list(row))
-    if headers is None:
-        raise ImportFileError(UNREADABLE_FILE_MESSAGE)
+        data_rows.append(row)
+
+    for row in leading[header_index + 1 :]:
+        add(row)
+    for row in iterator:
+        add(row)
     return headers, data_rows
 
 
