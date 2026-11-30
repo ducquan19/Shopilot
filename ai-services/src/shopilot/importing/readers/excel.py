@@ -6,6 +6,7 @@ from pathlib import Path
 import pandas as pd
 from python_calamine import CalamineError, CalamineWorkbook
 
+from shopilot.importing.header import HEADER_SEARCH_ROWS, find_header_index, is_empty_row
 from shopilot.importing.limits import (
     MAX_ROWS_PER_WORKSPACE,
     UNREADABLE_FILE_MESSAGE,
@@ -32,14 +33,24 @@ def _validate_workbook_row_limit(path: Path, row_limit: int) -> None:
         incoming_rows = 0
         for sheet_name in workbook.sheet_names:
             sheet = workbook.get_sheet_by_name(sheet_name)
-            has_header = False
+            leading_rows: list[list[object]] = []
+            header_found = False
             for row in sheet.iter_rows():
-                if not any(_value_or_none(value) is not None for value in row):
+                values = [_value_or_none(value) for value in row]
+                if is_empty_row(values):
                     continue
-                if not has_header:
-                    has_header = True
+                if not header_found:
+                    leading_rows.append(values)
+                    if len(leading_rows) < HEADER_SEARCH_ROWS:
+                        continue
+                    header_found = True
+                    incoming_rows += len(leading_rows) - 1 - find_header_index(leading_rows)
+                    validate_row_limit(incoming_rows, row_limit)
                     continue
                 incoming_rows += 1
+                validate_row_limit(incoming_rows, row_limit)
+            if not header_found and leading_rows:
+                incoming_rows += len(leading_rows) - 1 - find_header_index(leading_rows)
                 validate_row_limit(incoming_rows, row_limit)
     finally:
         workbook.close()
@@ -62,17 +73,18 @@ def read_excel(
                 [_value_or_none(value) for value in row]
                 for row in sheet.itertuples(index=False, name=None)
             ]
-            raw_rows = [row for row in raw_rows if any(value is not None for value in row)]
-            if not raw_rows or not any(value is not None for value in raw_rows[0]):
+            raw_rows = [row for row in raw_rows if not is_empty_row(row)]
+            if not raw_rows:
                 continue
-            headers = raw_rows[0]
+            header_index = find_header_index(raw_rows)
+            headers = raw_rows[header_index]
             tables.append(
                 normalize_table(
                     name=sheet_name,
                     source_file=source_file or path.name,
                     sheet_name=sheet_name,
                     headers=headers,
-                    rows=raw_rows[1:],
+                    rows=raw_rows[header_index + 1 :],
                 )
             )
     except ImportFileError:

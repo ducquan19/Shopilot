@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | todo |
+| Status | in_review |
 | Priority | P0 |
 | Feature | F03 (`specs/features.md`) |
 | Area | ai-services |
@@ -21,12 +21,13 @@ POS exports are read correctly: title rows above the header are skipped, the new
 - Specs: `specs/domains.md` §4 · ADR-0006
 
 ## Acceptance criteria
-- [ ] Table-driven tests for each new §4 row (header row, each status word, mixed date column, `90,000` and `90.000đ`), each failing before the fix.
-- [ ] `read_file` on `DanhSachHoaDon.xlsx` gives the 12 real columns, 78,847 rows; "Thời gian" typed `date`; "Trạng thái" typed `status`.
-- [ ] ai-services lint, typecheck, pytest pass.
+- [x] Table-driven tests for each new §4 row (header row, each status word, mixed date column, `90,000` and `90.000đ`), each failing before the fix.
+- [x] `read_file` on `DanhSachHoaDon.xlsx` gives the 12 real columns, 78,847 rows; "Thời gian" typed `date`; "Trạng thái" typed `status`.
+- [x] ai-services lint, typecheck, pytest pass.
 
 ## Test plan
 - Unit: `tests/importing/test_readers.py`, `test_normalize.py` with small fixtures copying the POS layout (no real sample files in the repo).
 
 ## Log
 - 2026-11-30: created after switching the sample dataset to the POS export.
+- 2026-11-30: done. Header rows found by `importing/header.py` (Excel and CSV; CSV still stops at the first over-limit row). Mixed text/serial dates already parsed; locked in by a test. Real `DanhSachHoaDon.xlsx`: 12 columns, 78,847 rows, no unknown status.
