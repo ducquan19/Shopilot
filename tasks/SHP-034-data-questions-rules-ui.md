@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | todo |
+| Status | in_review |
 | Priority | P0 |
 | Feature | F04, F06, F08 (`specs/features.md`) |
 | Area | frontend |
@@ -21,9 +21,9 @@ The user answers data questions while confirming columns, sees and edits the wor
 - Specs: `specs/features.md` F04, F06, F08, `specs/domains.md` §4.1 · Contracts: `DataQuestion`, `WorkspaceRule`, `/api/v1/rules…`, `Trace.rules` · `DESIGN.md` → Components (existing only; ask before adding)
 
 ## Acceptance criteria
-- [ ] Every F04/F06/F08 criterion about data questions and rules is met, with loading, empty ("Chưa có quy tắc nào") and error states.
-- [ ] Component tests: confirm disabled until answered; answers in the request body; rule change and delete.
-- [ ] Checked at 1440px: no horizontal scroll, no cut-off text.
+- [x] Every F04/F06/F08 criterion about data questions and rules is met, with loading, empty ("Chưa có quy tắc nào") and error states.
+- [x] Component tests: confirm disabled until answered; answers in the request body; rule change and delete.
+- [x] Checked at 1440px: no horizontal scroll, no cut-off text.
 
 ## Test plan
 - Unit/component: Vitest + Testing Library on the questions section and rules tab.
@@ -31,3 +31,4 @@ The user answers data questions while confirming columns, sees and edits the wor
 
 ## Log
 - 2026-11-30: created with ADR-0007.
+- 2026-11-30: implemented. "Câu hỏi về dữ liệu" in step 2 (`imports/components/data-questions.tsx`, answers kept across rounds, sent as `answers` with confirm), "Quy tắc dữ liệu" tab (`data/components/rules-tab.tsx`, PATCH/DELETE), `Trace.rules` already shown by `CalculationPanel` (SHP-014). MSW: `mocks/rules-handlers.ts` and the POS batch `/data/imports/batch-pos` with the 6 sample questions (assigning "Ghi chú" the status role raises a second round). Checked at 1440px with MSW.
