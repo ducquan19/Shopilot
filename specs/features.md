@@ -37,7 +37,7 @@ Detailed business rules are in `domains.md`; roles and permissions are in `user-
 ### F02 - Try with sample data
 - A "Dùng thử ngay" (Try it now) button on the home page: no sign-up needed; it creates a temporary workspace from the sample dataset and goes straight to the Overview in **< 10 seconds**.
 - Signing in with the fixed demo account also gets a new temporary workspace.
-- Sample dataset: ≥ 12 months, ≥ 3 sources with different column structures (including at least 1 Excel and 1 CSV file), with product names that differ across sources. The data must trigger at least 5 signal types from `domains.md` section 9.
+- Sample dataset: a POS export (≥ 12 months, an order table linked to line tables, plus reference tables such as products and customers) and a small online-orders file from a second channel. At least 1 Excel and 1 CSV file; at least 4 products whose names differ between the two sources. The data must trigger at least 5 signal types from `domains.md` section 9.
 - The banner "Bạn đang dùng dữ liệu mẫu" (you are using sample data) is always visible.
 - The chatbot shows 4 suggested questions that can be answered from the sample data.
 
@@ -53,6 +53,8 @@ Detailed business rules are in `domains.md`; roles and permissions are in `user-
 - **Confirmation is required** when a column is below the confidence threshold or several columns are candidates for the same role. Otherwise there is a "Xác nhận tất cả" (confirm all) button.
 - A file with the same column set as before reuses the confirmed result and skips this step.
 - A transaction table missing `event_time` or a money column shows a warning listing the metrics that cannot be computed, but can still be imported.
+- **Data questions** (`domains.md` section 4.1): below the tables, a "Câu hỏi về dữ liệu" section lists each question with the number of affected rows, up to 5 example rows, and its options as radio buttons. "Xác nhận" stays disabled until every question is answered. Questions already covered by a workspace rule are not asked.
+- If the user changes roles so that new questions appear, confirming returns to this step with the new questions; earlier answers are kept.
 
 ### F05 - Merge products
 - After import, if there are merge suggestions, show "Có N nhóm sản phẩm có thể trùng" (N product groups may be duplicates).
@@ -63,7 +65,8 @@ Detailed business rules are in `domains.md`; roles and permissions are in `user-
 ### F06 - Manage data
 - Table list: name, source, row count, time range, assigned roles. Clicking a table shows its first 50 rows.
 - Import batch list: time, files. Deleting a batch removes all its rows and recomputes recommendations.
-- Delete workspace: the user must type the workspace name to confirm; deletes all data, source files, and chat history.
+- Data rules ("Quy tắc dữ liệu" tab): every workspace rule with what it applies to, the chosen option, and when and from which file it was created. The user can change the option or delete the rule; a note says whether the change applies at once or to later imports (`domains.md` section 4.1).
+- Delete workspace: the user must type the workspace name to confirm; deletes all data, source files, rules, and chat history.
 
 ### F07 - Q&A chatbot
 - A question box for Vietnamese, with or without diacritics. Answers follow `domains.md` sections 6–8.
@@ -74,7 +77,7 @@ Detailed business rules are in `domains.md`; roles and permissions are in `user-
 - Must answer at least these correctly: "Tổng doanh thu tháng vừa rồi là bao nhiêu?" (total revenue last month?), "Doanh thu tháng 2 là bao nhiêu?" (revenue in February?), "Tháng vừa rồi doanh thu cao hơn tháng 2 bao nhiêu?" (how much higher was last month's revenue than February's?), "Top 5 sản phẩm bán chạy quý này?" (top 5 best-selling products this quarter?), then "Thế còn quý trước?" (what about last quarter?).
 
 ### F08 - Show calculation
-- A "Xem cách tính" (show calculation) button under every answer with numbers opens: the resolved period (start, end dates), the anchor date, the metric definition, the tables and columns used, the SQL query, and the number of rows involved.
+- A "Xem cách tính" (show calculation) button under every answer with numbers opens: the resolved period (start, end dates), the anchor date, the metric definition, the tables and columns used, the workspace rules applied, the SQL query, and the number of rows involved.
 - A button shows up to 50 of the source rows used in the calculation.
 
 ### F09 - Business overview
