@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | in_review |
+| Status | done |
 | Priority | P1 (started on 01/12 with the owner's approval while A finishes P0 import work) |
 | Feature | F12 (`specs/features.md`) |
 | Area | ai-services, frontend |
@@ -28,3 +28,4 @@
 
 ## Log
 - 2026-12-01: created and implemented.
+- 2026-12-01: merged into main; done.
