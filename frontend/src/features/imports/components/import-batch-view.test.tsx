@@ -3,8 +3,9 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { http, HttpResponse } from "msw";
 import { vi } from "vitest";
 
-import { DEMO_BATCH_ID, resetImportMocks } from "@/mocks/imports-handlers";
+import { DEMO_BATCH_ID, POS_BATCH_ID, resetImportMocks } from "@/mocks/imports-handlers";
 import { server } from "@/mocks/node";
+import { resetRulesMocks } from "@/mocks/rules-handlers";
 
 import { ImportBatchView } from "./import-batch-view";
 
@@ -22,7 +23,9 @@ function renderView(batchId = DEMO_BATCH_ID) {
 beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
 afterEach(() => {
   server.resetHandlers();
+  server.events.removeAllListeners();
   resetImportMocks();
+  resetRulesMocks();
 });
 afterAll(() => server.close());
 
@@ -176,5 +179,131 @@ describe("Uploaded files (F03)", () => {
       within(rows[2] as HTMLElement).getByText("File SQL chỉ được chứa CREATE TABLE và INSERT"),
     ).toBeInTheDocument();
     expect(screen.getByText("Nhập dữ liệu xong")).toBeInTheDocument();
+  });
+});
+
+describe("Data questions (F04, domains §4.1)", () => {
+  const GAP = "7.947 đơn có thêm 15.000đ không thuộc món nào. Khoản này là gì?";
+
+  function captureConfirm() {
+    const sent: unknown[] = [];
+    server.events.on("request:start", async ({ request }) => {
+      if (request.url.endsWith("/confirm")) sent.push(await request.clone().json());
+    });
+    return sent;
+  }
+
+  /** Picks the first option of every unanswered question. */
+  function answerAll() {
+    for (const group of screen.getAllByRole("radiogroup")) {
+      const radios = within(group).getAllByRole("radio");
+      if (!radios.some((radio) => (radio as HTMLInputElement).checked)) {
+        fireEvent.click(radios[0] as HTMLElement);
+      }
+    }
+  }
+
+  it("lists each question with affected rows, at most 5 examples and its options", async () => {
+    renderView(POS_BATCH_ID);
+    expect(await screen.findByRole("heading", { name: "Câu hỏi về dữ liệu" })).toBeInTheDocument();
+    expect(screen.getAllByRole("radiogroup")).toHaveLength(6);
+    const gap = screen.getByRole("region", { name: GAP });
+    expect(within(gap).getByText(/7\.947 dòng bị ảnh hưởng/)).toBeInTheDocument();
+    expect(within(gap).getByText(/Cột Tổng sau giảm giá/)).toBeInTheDocument();
+    expect(within(gap).getAllByRole("row")).toHaveLength(6);
+    expect(within(gap).getByText("105.000đ")).toBeInTheDocument();
+    expect(
+      within(gap).getByRole("radio", {
+        name: "Phí thu hộ (ví dụ phí giao hàng), không tính vào doanh thu",
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("keeps the import disabled until every question is answered", async () => {
+    renderView(POS_BATCH_ID);
+    const submit = await screen.findByRole("button", { name: "Xác nhận tất cả" });
+    expect(submit).toBeDisabled();
+    expect(screen.getByText("Còn 6 câu hỏi về dữ liệu chưa trả lời")).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("radio", { name: "Thu nhập của cửa hàng (phụ thu), tính vào doanh thu" }),
+    );
+    expect(screen.getByText("Còn 5 câu hỏi về dữ liệu chưa trả lời")).toBeInTheDocument();
+    expect(submit).toBeDisabled();
+
+    answerAll();
+    expect(submit).toBeEnabled();
+  });
+
+  it("sends the answers with confirm, then the rules exist for the workspace", async () => {
+    const sent = captureConfirm();
+    renderView(POS_BATCH_ID);
+    fireEvent.click(
+      await screen.findByRole("radio", {
+        name: "Thu nhập của cửa hàng (phụ thu), tính vào doanh thu",
+      }),
+    );
+    answerAll();
+    fireEvent.click(screen.getByRole("button", { name: "Xác nhận tất cả" }));
+
+    expect(await screen.findByText("Nhập dữ liệu xong", {}, { timeout: 5000 })).toBeInTheDocument();
+    expect(sent[0]).toMatchObject({
+      answers: expect.arrayContaining([
+        { questionId: "q-gap-15000", option: "include" },
+        { questionId: "q-dup-lines", option: "drop" },
+        { questionId: "q-purpose-soquy", option: "sales" },
+      ]),
+    });
+    expect((sent[0] as { answers: unknown[] }).answers).toHaveLength(6);
+  }, 15_000);
+
+  it("shows a new round of questions in place and keeps earlier answers", async () => {
+    const sent = captureConfirm();
+    renderView(POS_BATCH_ID);
+    const notes = await screen.findByLabelText("Vai trò cho Ghi chú").catch(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Mở rộng Cửa hàng - DanhSachHoaDon" }));
+      return screen.findByLabelText("Vai trò cho Ghi chú");
+    });
+    // Move the status role from "Trạng thái" to "Ghi chú".
+    fireEvent.change(screen.getByLabelText("Vai trò cho Trạng thái"), {
+      target: { value: "__none__" },
+    });
+    fireEvent.change(notes, { target: { value: "status" } });
+    answerAll();
+    fireEvent.click(screen.getByRole("button", { name: "Xác nhận tất cả" }));
+
+    const status = await screen.findByRole("region", {
+      name: "Trạng thái “Giao gấp” trong cột Ghi chú chưa rõ nghĩa. Đơn có trạng thái này là gì?",
+    });
+    expect(
+      screen.getByText("Có câu hỏi mới về dữ liệu — còn 1 câu chưa trả lời"),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Xác nhận tất cả" })).toBeDisabled();
+    // Earlier answers are still selected.
+    expect(screen.getAllByRole("radio", { checked: true })).toHaveLength(6);
+
+    fireEvent.click(within(status).getByRole("radio", { name: "Đang chờ" }));
+    fireEvent.click(screen.getByRole("button", { name: "Xác nhận tất cả" }));
+    expect(await screen.findByText("Nhập dữ liệu xong", {}, { timeout: 5000 })).toBeInTheDocument();
+    expect(sent[1]).toMatchObject({
+      answers: expect.arrayContaining([{ questionId: "q-status-giao-gap", option: "pending" }]),
+    });
+    expect((sent[1] as { answers: unknown[] }).answers).toHaveLength(7);
+  }, 15_000);
+
+  it("shows the server message when an answer is missing", async () => {
+    server.use(
+      http.post("*/api/v1/imports/:batchId/confirm", () =>
+        HttpResponse.json(
+          { code: "MISSING_ANSWER", message: "Hãy trả lời tất cả câu hỏi về dữ liệu" },
+          { status: 400 },
+        ),
+      ),
+    );
+    renderView(POS_BATCH_ID);
+    await screen.findByRole("heading", { name: "Câu hỏi về dữ liệu" });
+    answerAll();
+    fireEvent.click(screen.getByRole("button", { name: "Xác nhận tất cả" }));
+    expect(await screen.findByText("Hãy trả lời tất cả câu hỏi về dữ liệu")).toBeInTheDocument();
   });
 });
