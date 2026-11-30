@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | in_review |
+| Status | done |
 | Priority | P0 |
 | Feature | F03 (`specs/features.md`) |
 | Area | ai-services |
@@ -31,3 +31,4 @@ POS exports are read correctly: title rows above the header are skipped, the new
 ## Log
 - 2026-11-30: created after switching the sample dataset to the POS export.
 - 2026-11-30: done. Header rows found by `importing/header.py` (Excel and CSV; CSV still stops at the first over-limit row). Mixed text/serial dates already parsed; locked in by a test. Real `DanhSachHoaDon.xlsx`: 12 columns, 78,847 rows, no unknown status.
+- 2026-11-30: merged (PR #17).

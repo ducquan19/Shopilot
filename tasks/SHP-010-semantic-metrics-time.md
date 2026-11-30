@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | in_review |
+| Status | done |
 | Priority | P0 |
 | Feature | — (F07, F09, F10 build on it) |
 | Area | ai-services |
@@ -36,4 +36,4 @@ Every number in Q&A, Overview and Recommendations comes from one set of views (`
 - Manual: cross-check script against `expected.json` (see Log).
 
 ## Log
-- 2026-11-30: done. Cross-check on the real sample matched `expected.json` for every metric listed above.
+- 2026-11-30: merged (PR #18). Cross-check on the real sample matched `expected.json` for every metric listed above.
