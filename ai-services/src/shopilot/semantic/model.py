@@ -11,6 +11,17 @@ from dataclasses import dataclass, field
 
 
 @dataclass(frozen=True)
+class AppliedRule:
+    """A workspace rule that changes what a table contributes (ADR-0007), shown in F08."""
+
+    id: str
+    subject: str
+    option_label: str
+    affects: tuple[str, ...] = ()
+    """View columns whose values the rule changes; empty = every number read from the table."""
+
+
+@dataclass(frozen=True)
 class OrderTable:
     """One row per order: time, status, customer, order total (`specs/domains.md` §2)."""
 
@@ -23,6 +34,7 @@ class OrderTable:
     channel: str | None = None
     excluded_gaps: tuple[int, ...] = ()
     """`order_amount_gap = exclude` rules: gaps subtracted from the order amount (§4.1)."""
+    rules: tuple[AppliedRule, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -37,6 +49,7 @@ class LineTable:
     unit_price: str | None = None
     amount: str | None = None
     cost: str | None = None
+    rules: tuple[AppliedRule, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -57,6 +70,7 @@ class FlatTable:
     cost: str | None = None
     amount_is_order_total: bool = False
     """§4 "Order-level amounts": `amount` repeats the order total on every line."""
+    rules: tuple[AppliedRule, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -80,3 +94,5 @@ class SemanticModel:
     sales_sets: tuple[SalesSet, ...] = field(default_factory=tuple)
     product_aliases_table: str | None = None
     """Table (`alias`, `product`) mapping confirmed product-group members to the group name."""
+    table_labels: dict[str, str] = field(default_factory=dict[str, str])
+    """Display name per user table (catalog `DataTable.name`); defaults to the table name."""

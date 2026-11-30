@@ -479,3 +479,79 @@ def test_workspace_profile_is_cached_until_the_warehouse_changes(warehouse: Path
         assert cached_profile(connection, warehouse).order_count == first.order_count + 1
     finally:
         connection.close()
+
+
+# ── F08 trace and source rows (SHP-014) ─────────────────────────────────
+
+
+@pytest.fixture
+def labelled_pos(tmp_path: Path) -> Path:
+    from tests.semantic.test_lineage import labelled_model
+
+    return build_warehouse(tmp_path / "lab" / "warehouse.duckdb", POS_SETUP, labelled_model())
+
+
+def test_trace_names_original_tables_columns_and_rules(labelled_pos: Path) -> None:
+    body, _ = _ask(
+        labelled_pos,
+        "Doanh thu tháng 8/2026?",
+        [plan(time=time("month", "tháng 8/2026", month=8, year=2026))],
+        [{"text": "Doanh thu là 477.500đ.", "followups": []}],
+    )
+    tables = {t["name"]: t["columns"] for t in body["trace"]["tables"]}
+    assert set(tables["Cửa hàng - DanhSachHoaDon"]) == {
+        "Thời gian",
+        "Trạng thái",
+        "Tổng sau giảm giá",
+    }
+    assert set(tables["t_online"]) == {"Created Time", "Order Status", "Subtotal"}
+    assert "Cửa hàng - ChiTiet" not in tables  # order-level revenue reads no line table
+    assert body["trace"]["rules"] == [
+        {
+            "id": "rule-fee",
+            "subject": "Khoản 15.000đ ngoài tiền món của đơn (DanhSachHoaDon)",
+            "optionLabel": "Phí thu hộ (ví dụ phí giao hàng), không tính vào doanh thu",
+        }
+    ]
+
+
+def test_trace_for_product_revenue_reads_lines_and_order_columns(labelled_pos: Path) -> None:
+    body, _ = _ask(
+        labelled_pos,
+        "Doanh thu theo sản phẩm tháng 8/2026?",
+        [plan(time=time("month", "tháng 8/2026", month=8, year=2026), group_by=["product"])],
+        [{"text": "Trà sữa (L) dẫn đầu.", "followups": []}],
+    )
+    tables = {t["name"]: t["columns"] for t in body["trace"]["tables"]}
+    assert set(tables["Cửa hàng - ChiTiet"]) == {"Tên hàng", "Thành tiền"}
+    assert set(tables["Cửa hàng - DanhSachHoaDon"]) == {"Thời gian", "Trạng thái"}
+    assert body["trace"]["rules"] == []  # the fee rule changes order totals, not line amounts
+
+
+def test_source_rows_of_an_answer(labelled_pos: Path) -> None:
+    from shopilot.qa.service import answer_source_rows
+
+    body, _ = _ask(
+        labelled_pos,
+        "Doanh thu tháng 8/2026?",
+        [plan(time=time("month", "tháng 8/2026", month=8, year=2026))],
+        [{"text": "Doanh thu là 477.500đ.", "followups": []}],
+    )
+    store = AnswerStore(labelled_pos.parent / "answers")
+    rows = answer_source_rows(warehouse=labelled_pos, store=store, answer_id=body["answerId"])
+    assert rows is not None
+    assert [c["label"] for c in rows["columns"]] == [
+        "Ngày",
+        "Mã đơn",
+        "Kênh",
+        "Trạng thái",
+        "Số tiền",
+        "Bảng",
+    ]
+    assert len(rows["rows"]) == 9  # all August orders, at most 50
+    first = rows["rows"][0]
+    assert first["event_date"] == "2026-08-01"
+    assert first["status"] in ("Hoàn thành", "Đã hủy")
+    assert {r["source_table"] for r in rows["rows"]} >= {"Cửa hàng - DanhSachHoaDon"}
+    assert answer_source_rows(warehouse=labelled_pos, store=store, answer_id="missing") is None
+    assert answer_source_rows(warehouse=labelled_pos, store=store, answer_id="../x") is None

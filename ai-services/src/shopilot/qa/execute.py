@@ -26,6 +26,7 @@ from shopilot.qa.time import (
     range_status,
     resolve_period,
 )
+from shopilot.qa.trace import view_columns
 from shopilot.semantic.metrics import (
     METRICS,
     Dimension,
@@ -105,6 +106,8 @@ class PlanResult:
     sql: list[str] = field(default_factory=list[str])
     sources: list[tuple[str, str]] = field(default_factory=list[tuple[str, str]])
     """(view, where) pairs read by the answer, for the trace and source rows."""
+    used: dict[str, set[str]] = field(default_factory=dict[str, set[str]])
+    """View columns read per view (F08 "tables and columns used")."""
     message: str | None = None
     truncated: bool = False
     is_estimate: bool = False
@@ -283,6 +286,11 @@ class Executor:
             view = LINES_VIEW if is_line_level(code, dims, line_filter) else ORDERS_VIEW
             if (view, where) not in result.sources:
                 result.sources.append((view, where))
+            extra = [
+                "event_date" if d in ("month", "day", "weekday") else d
+                for d in (*dims, *(f.dimension for f in plan.filters))
+            ]
+            result.used.setdefault(view, set()).update(view_columns(code, view, extra))
             for row in self._run(sql):
                 key = tuple(_dimension_value(d, row[i]) for i, d in enumerate(dims))
                 if key not in values:
@@ -438,6 +446,7 @@ class Executor:
             notes=notes,
             sql=[sql],
             sources=[(ORDERS_VIEW, "TRUE")],
+            used={ORDERS_VIEW: view_columns("revenue", ORDERS_VIEW)},
             is_estimate=True,
         )
         return result

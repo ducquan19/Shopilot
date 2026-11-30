@@ -15,11 +15,11 @@ from pydantic import BaseModel
 from starlette.responses import Response
 
 from shopilot.api.imports import create_import_router
-from shopilot.api.schemas import AnswerRequest, WorkspaceStatus
+from shopilot.api.schemas import AnswerRequest, RowSet, WorkspaceStatus
 from shopilot.db.connection import connect
 from shopilot.jobs.clean_staged import clean_staged_files
 from shopilot.llm.client import LLMError, OpenAIStructuredLLM, StructuredLLM
-from shopilot.qa.service import AnswerStore, answer_question
+from shopilot.qa.service import AnswerStore, answer_question, answer_source_rows
 
 logger = logging.getLogger(__name__)
 
@@ -163,6 +163,27 @@ def create_app(
             llm=get_llm(),
         )
         return JSONResponse(body)
+
+    @app.get(
+        "/internal/v1/workspaces/{workspaceId}/answers/{answerId}/source-rows",
+        dependencies=[Depends(require_internal_token)],
+    )
+    def answer_rows(
+        workspace_id: Annotated[UUID, ApiPath(alias="workspaceId")],
+        answer_id: Annotated[str, ApiPath(alias="answerId")],
+    ) -> JSONResponse:
+        warehouse = workspace_database_path(workspace_id)
+        body = answer_source_rows(
+            warehouse=warehouse,
+            store=AnswerStore(warehouse.parent / "answers"),
+            answer_id=answer_id,
+        )
+        if body is None:
+            return JSONResponse(
+                status_code=404,
+                content={"code": "NOT_FOUND", "message": "Không tìm thấy câu trả lời này"},
+            )
+        return JSONResponse(RowSet.model_validate(body).model_dump(by_alias=True, mode="json"))
 
     return app
 
