@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | in_progress |
+| Status | in_review |
 | Priority | P0 |
 | Feature | F02 (also used by F13, demo video) |
 | Area | ai-services, data |
@@ -45,7 +45,7 @@ The "Shop mẫu" sample workspace is built from a synthetic POS export of a drin
 - [x] Duplicated lines are counted once: for every POS order, the deduplicated line total equals "Tổng tiền hàng".
 - [x] ≥ 5 signal types from `specs/domains.md` §9 fire, each listed in `expected.json` with its proving numbers.
 - [x] ≥ 4 products have different names in the two sources, listed in `expected.json` under their group.
-- [ ] `DESIGN.md` → Screens sample numbers (shop type, "Dữ liệu đến …", KPIs, channels) are updated to the generated values in the same PR, after review by the frontend owner.
+- [x] `DESIGN.md` → Screens sample numbers (shop type, "Dữ liệu đến …", KPIs, channels) are updated to the generated values in the same PR, after review by the frontend owner.
 - [x] No data file other than `README.md` and `manifest.json` under `data/sample/` is tracked by git.
 
 ## Test plan
@@ -56,3 +56,4 @@ The "Shop mẫu" sample workspace is built from a synthetic POS export of a drin
 - 2026-11-29: created; owner B (AI & Frontend).
 - 2026-11-30: switched from three generated marketplace files to the POS export (direction B). Specs updated: `specs/domains.md` §2, §4, §6 and `specs/features.md` F02; ADR-0006 proposed. Data files stay out of git.
 - 2026-11-30: scripts, tests and `docs/sample-data.md` done. 5 signal types fire (rising product, channel shift, slow mover, strong weekday, high returns). Open: `DESIGN.md` → Screens numbers (drinks shop, data to 14/09/2026, 08/2026 revenue 421.295.000đ) need the frontend owner (gross profit rule added to `specs/domains.md` §6 on 2026-11-30).
+- 2026-11-30: `DESIGN.md` → Screens rewritten with the drinks-shop numbers from `expected.json` (08/2026 = "tháng vừa rồi", data to 14/09/2026). MSW mocks and the landing page still show the old fashion-shop numbers; follow-up task to switch them.
