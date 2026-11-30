@@ -345,6 +345,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/RowSet' }
+        '400': { $ref: '#/components/responses/ValidationError' }
         '404': { $ref: '#/components/responses/NotFound' }
 
   # ───────────────────────── product groups (data) ─────────────────────────
