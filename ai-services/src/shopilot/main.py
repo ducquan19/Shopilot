@@ -35,6 +35,7 @@ from shopilot.recommendations.service import (
     recommendations,
 )
 from shopilot.workspace.locks import workspace_lock
+from shopilot.workspace.sample import clone_sample
 
 logger = logging.getLogger(__name__)
 
@@ -109,13 +110,15 @@ def create_app(
         create_import_router(internal_auth=require_internal_token, data_root=data_root)
     )
 
-    def workspace_database_path(workspace_id: UUID) -> Path:
-        root = data_root
-        if root is None:
-            from shopilot.config import get_settings
+    def resolved_data_root() -> Path:
+        if data_root is not None:
+            return data_root
+        from shopilot.config import get_settings
 
-            root = Path(get_settings().data_root)
-        return root / "workspaces" / str(workspace_id) / "warehouse.duckdb"
+        return Path(get_settings().data_root)
+
+    def workspace_database_path(workspace_id: UUID) -> Path:
+        return resolved_data_root() / "workspaces" / str(workspace_id) / "warehouse.duckdb"
 
     @app.get(
         "/internal/health",
@@ -271,6 +274,33 @@ def create_app(
             finally:
                 connection.close()
         return Response(status_code=204)
+
+    @app.post(
+        "/internal/v1/workspaces/{workspaceId}/clone-sample",
+        status_code=201,
+        dependencies=[Depends(require_internal_token)],
+    )
+    async def workspace_clone_sample(
+        workspace_id: Annotated[UUID, ApiPath(alias="workspaceId")],
+    ) -> Response:
+        warehouse = workspace_database_path(workspace_id)
+        async with workspace_lock(str(workspace_id)):
+            result = clone_sample(resolved_data_root(), warehouse)
+        if result == "not_empty":
+            return JSONResponse(
+                status_code=409,
+                content={"code": "WORKSPACE_NOT_EMPTY", "message": "Workspace đã có dữ liệu."},
+            )
+        if result == "missing":
+            logger.error("Sample workspace is missing; run scripts/build_sample_workspace.py")
+            return JSONResponse(
+                status_code=500,
+                content={
+                    "code": "INTERNAL_ERROR",
+                    "message": "Chưa có dữ liệu mẫu. Vui lòng thử lại sau.",
+                },
+            )
+        return Response(status_code=201)
 
     return app
 
