@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Literal
 
 from shopilot.db.connection import connect
+from shopilot.products.groups import ALIASES_TABLE
 
 CloneResult = Literal["cloned", "not_empty", "missing"]
 
@@ -23,14 +24,15 @@ def sample_workspace_path(data_root: Path) -> Path:
 
 
 def has_user_tables(warehouse: Path) -> bool:
-    """True when the workspace already holds imported data (user tables)."""
+    """True when the workspace holds imported data (user tables, not the product alias table)."""
     if not warehouse.exists():
         return False
     connection = connect(warehouse, read_only=True)
     try:
         row = connection.execute(
             "SELECT count(*) FROM information_schema.tables "
-            "WHERE table_schema = 'main' AND table_type = 'BASE TABLE'"
+            "WHERE table_schema = 'main' AND table_type = 'BASE TABLE' "
+            f"AND table_name <> '{ALIASES_TABLE}'"
         ).fetchone()
     finally:
         connection.close()

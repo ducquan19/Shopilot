@@ -132,3 +132,17 @@ async def test_product_groups_require_the_internal_token(tmp_path: Path) -> None
     async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
         response = await client.get(f"/internal/v1/workspaces/{uuid4()}/product-groups")
     assert response.status_code == 401
+
+
+@pytest.mark.anyio
+async def test_a_workspace_with_only_confirmed_groups_left_is_empty(tmp_path: Path) -> None:
+    client, base = await imported(tmp_path)
+    async with client:
+        groups = (await client.get(f"{base}/product-groups", headers=HEADERS)).json()
+        await client.post(f"{base}/product-groups/{groups[0]['id']}/accept", headers=HEADERS)
+        for batch in (await client.get(f"{base}/imports", headers=HEADERS)).json():
+            await client.delete(f"{base}/imports/{batch['id']}", headers=HEADERS)
+        status = (await client.get(f"{base}/status", headers=HEADERS)).json()
+        cloned = await client.post(f"{base}/clone-sample", headers=HEADERS)
+    assert status == {"isEmpty": True}
+    assert cloned.status_code != 409  # no sample built in tests: 500, but not "not empty"

@@ -704,6 +704,7 @@ export interface paths {
                         "application/json": components["schemas"]["RowSet"];
                     };
                 };
+                400: components["responses"]["ValidationError"];
                 404: components["responses"]["NotFound"];
             };
         };

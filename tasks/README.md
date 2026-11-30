@@ -113,7 +113,7 @@ Plan: 29/11 foundation · 30/11 data in · 01/12 answers and recommendations · 
 | SHP-019 | Evaluation set and runner | F13 | ai-services | B | P0 | 003, 012 | 01/12–02/12 | done |
 | SHP-018 | Recommendations page | F10 | frontend | B | P0 | 024 (MSW until 017) | 02/12 | done |
 | SHP-028 | Landing page with "Dùng thử ngay" | F02 | frontend | B | P0 | 024, 011 | 02/12 | done |
-| SHP-020 | Manage data API (tables, batches, delete workspace) | F06 | ai-services, backend | B | P0 | 007, 015 | 02/12 | todo |
+| SHP-020 | Manage data API (tables, batches, delete workspace) | F06 | ai-services, backend | B | P0 | 007, 015 | 02/12 | in_review |
 | SHP-031 | Manage data page | F06 | frontend | B | P0 | 024 (MSW until 020) | 02/12 | done |
 | SHP-021 | Demo-flow E2E test and hardening | — | all | A | P0 | 011, 013, 014, 018, 030 | 02/12 | todo |
 | SHP-035 | Reader and normalizer fixes for POS exports | F03 | ai-services | A | P0 | 005 | 30/11 | done |
