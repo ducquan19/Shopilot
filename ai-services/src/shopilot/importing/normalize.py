@@ -161,7 +161,7 @@ def _parse_date(value: object, *, day_first: bool = True) -> date | datetime | N
     return None
 
 
-def _day_first_for_column(values: list[object]) -> bool:
+def _day_first_for_column(values: list[object]) -> bool | None:
     first_exceeds_twelve = False
     second_exceeds_twelve = False
     for value in values:
@@ -177,7 +177,7 @@ def _day_first_for_column(values: list[object]) -> bool:
         return True
     if second_exceeds_twelve:
         return False
-    return True
+    return None
 
 
 def _non_empty(values: list[object]) -> list[object]:
@@ -235,7 +235,7 @@ def normalize_value(
             return "completed"
         if isinstance(value, str):
             mapped = _STATUS_VALUES.get(_normalized_key(value))
-            return mapped if mapped is not None else "completed"
+            return mapped if mapped is not None else unicodedata.normalize("NFC", value).strip()
         return "completed"
     if value is None or value == "":
         return value
@@ -287,7 +287,21 @@ def normalize_table(
         normalized_row: list[object] = []
         for index, inferred_type in enumerate(inferred_types):
             value = row[index] if index < len(row) else None
-            normalized = normalize_value(value, inferred_type, day_first=day_first[index])
+            ambiguous_slash_date = False
+            if inferred_type == "date" and day_first[index] is None and isinstance(value, str):
+                match = _SLASH_DATE.fullmatch(value)
+                ambiguous_slash_date = (
+                    match is not None and int(match.group(1)) <= 12 and int(match.group(2)) <= 12
+                )
+            normalized = (
+                value
+                if ambiguous_slash_date
+                else normalize_value(
+                    value,
+                    inferred_type,
+                    day_first=day_first[index] is not False,
+                )
+            )
             if (
                 inferred_type == "status"
                 and isinstance(value, str)

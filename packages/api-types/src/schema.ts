@@ -444,6 +444,10 @@ export interface paths {
          * Upload files (F03). Starts an import batch asynchronously.
          * @description Limits per `specs/domains.md` §4: ≤ 10 files, ≤ 20 MB each, `.xlsx .xls .csv .sql`.
          *     Invalid files are rejected individually (`ImportFile.status = rejected`); the others continue.
+         *     Workspace row quota is applied in request order: a file that would exceed the remaining quota is rejected
+         *     individually with a Vietnamese reason, and later files are still checked against the quota remaining at that
+         *     point. `413 WORKSPACE_ROW_LIMIT` is returned only when the workspace has no row capacity left before this
+         *     request starts; otherwise the batch is accepted and per-file quota rejections are reported in `files`.
          *     If every file is rejected, the batch is returned with status `failed`.
          *     Poll `GET /api/v1/imports/{batchId}` every 2 s until status is not `processing`/`committing`.
          */
@@ -482,7 +486,7 @@ export interface paths {
                         "application/json": components["schemas"]["Error"];
                     };
                 };
-                /** @description `WORKSPACE_ROW_LIMIT` — workspace would exceed 500,000 rows */
+                /** @description `WORKSPACE_ROW_LIMIT` — workspace is already at the 500,000-row limit before this request starts */
                 413: {
                     headers: {
                         [name: string]: unknown;
@@ -1708,7 +1712,7 @@ export interface components {
             sizeBytes?: number;
             /** @enum {string} */
             status: "accepted" | "rejected";
-            /** @description Vietnamese reason when rejected (wrong format, > 20 MB, forbidden SQL statement, unreadable). */
+            /** @description Vietnamese reason when rejected (wrong format, > 20 MB, forbidden SQL statement, unreadable, or file would exceed the remaining workspace row quota). */
             error?: string | null;
         };
         StagedTable: {

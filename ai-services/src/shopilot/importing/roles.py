@@ -131,6 +131,7 @@ class ExistingOrderTable:
     """Order-table record IDs supplied by the caller for exact relationship matching."""
 
     record_ids: Sequence[object]
+    table_id: str | None = None
 
 
 @dataclass
@@ -569,6 +570,35 @@ def _warnings(kind: TableKind, columns: list[StagedColumn]) -> list[str]:
     return warnings
 
 
+def classify_staged_table(
+    table: RawTable,
+    staged: StagedTable,
+    *,
+    table_purpose_required: bool = False,
+    table_purpose: Literal["sales", "not_sales"] | None = None,
+    order_tables: Sequence[ExistingOrderTable] = (),
+) -> StagedTable:
+    """Recompute classification from staged roles and workspace relationship context."""
+    kind = _table_kind(
+        table,
+        staged.columns,
+        table_purpose_required=table_purpose_required,
+        table_purpose=table_purpose,
+        order_tables=order_tables,
+    )
+    requires_confirmation = (table_purpose_required and table_purpose is None) or any(
+        column.confidence < CONFIDENCE_THRESHOLD or column.candidate_for
+        for column in staged.columns
+    )
+    return staged.model_copy(
+        update={
+            "kind": kind,
+            "requires_confirmation": requires_confirmation,
+            "warnings": _warnings(kind, staged.columns),
+        }
+    )
+
+
 def stage_table(
     table: RawTable,
     *,
@@ -609,28 +639,24 @@ def stage_table(
         )
         for index, (column, detection) in enumerate(zip(table.columns, detections, strict=True))
     ]
-    kind = _table_kind(
-        table,
-        staged_columns,
-        table_purpose_required=table_purpose_required,
-        table_purpose=table_purpose,
-        order_tables=order_tables,
-    )
-    requires_confirmation = collision or any(
-        column.confidence < CONFIDENCE_THRESHOLD or column.candidate_for
-        for column in staged_columns
-    )
     existing_table = find_matching_existing_table(names, existing_tables)
 
-    return StagedTable(
+    staged = StagedTable(
         stagedTableId=staged_table_id,
         fileName=table.source_file,
         sheetName=table.sheet_name,
         name=table.name,
-        kind=kind,
+        kind="reference",
         appendToTableId=None if existing_table is None else existing_table.table_id,
         mappingReused=mapping is not None,
-        requiresConfirmation=requires_confirmation,
+        requiresConfirmation=collision,
         columns=staged_columns,
-        warnings=_warnings(kind, staged_columns),
+        warnings=[],
+    )
+    return classify_staged_table(
+        table,
+        staged,
+        table_purpose_required=table_purpose_required,
+        table_purpose=table_purpose,
+        order_tables=order_tables,
     )

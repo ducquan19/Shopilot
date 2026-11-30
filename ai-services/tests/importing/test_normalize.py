@@ -107,7 +107,7 @@ def test_unconvertible_money_value_is_preserved() -> None:
     assert normalize_value("không phải tiền", "money") == "không phải tiền"
 
 
-def test_unknown_status_values_are_completed_and_counted() -> None:
+def test_unknown_status_values_are_preserved_and_counted_for_confirmation() -> None:
     table = normalize_table(
         name="orders",
         source_file="orders.csv",
@@ -115,7 +115,7 @@ def test_unknown_status_values_are_completed_and_counted() -> None:
         headers=["Order Status"],
         rows=[["On hold"], ["On hold"], ["Unknown status"]],
     )
-    assert [row[0] for row in table.rows] == ["completed", "completed", "completed"]
+    assert [row[0] for row in table.rows] == ["On hold", "On hold", "Unknown status"]
     assert table.unknown_status_counts == {"Order Status": {"On hold": 2, "Unknown status": 1}}
 
 
