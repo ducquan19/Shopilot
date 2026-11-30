@@ -1,0 +1,7 @@
+{
+  "sources": [],
+  "rules": [
+    { "type": "order_amount_gap", "file": "DanhSachHoaDon.xlsx", "value": "15000", "option": "exclude" }
+  ],
+  "productGroups": [{ "name": "Trà sữa (L)", "names": ["Trà sữa (L)", "TRÀ SỮA (L)"] }]
+}
