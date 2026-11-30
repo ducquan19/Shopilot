@@ -30,29 +30,31 @@ afterEach(() => {
 afterAll(() => server.close());
 
 describe("Column confirmation (F04)", () => {
-  it("flags the two amount candidates and enables import once one is chosen", async () => {
+  it("flags the two time candidates and enables import once one is chosen", async () => {
     renderView();
     expect(
-      await screen.findByText("Có 2 cột có thể là Số tiền — hãy chọn một"),
+      await screen.findByText("Có 2 cột có thể là Thời điểm — hãy chọn một"),
     ).toBeInTheDocument();
     const submit = screen.getByRole("button", { name: "Xác nhận và nhập" });
     expect(submit).toBeDisabled();
 
-    // Using "Số tiền" twice is still blocked.
-    const second = screen.getByLabelText("Vai trò cho Tổng số tiền người mua thanh toán");
-    fireEvent.change(second, { target: { value: "amount" } });
+    // Using "Thời điểm" twice is still blocked.
+    const second = screen.getByLabelText("Vai trò cho Thời gian tạo");
+    fireEvent.change(second, { target: { value: "event_time" } });
     expect(submit).toBeDisabled();
 
     fireEvent.change(second, { target: { value: "__none__" } });
-    expect(screen.queryByText("Có 2 cột có thể là Số tiền — hãy chọn một")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Có 2 cột có thể là Thời điểm — hãy chọn một"),
+    ).not.toBeInTheDocument();
     expect(submit).toBeEnabled();
   });
 
   it("collapses a reused mapping", async () => {
     renderView();
-    const tiktok = await screen.findByRole("region", { name: "TikTok Shop" });
-    expect(within(tiktok).getByText("Dùng lại cách nhận dạng lần trước")).toBeInTheDocument();
-    expect(within(tiktok).queryByRole("table")).not.toBeInTheDocument();
+    const lines = await screen.findByRole("region", { name: "Cửa hàng - DanhSachHoaDonChiTiet" });
+    expect(within(lines).getByText("Dùng lại cách nhận dạng lần trước")).toBeInTheDocument();
+    expect(within(lines).queryByRole("table")).not.toBeInTheDocument();
   });
 
   it("sends the chosen roles, then shows the report and the merge notice", async () => {
@@ -61,23 +63,18 @@ describe("Column confirmation (F04)", () => {
       if (request.url.endsWith("/confirm")) sent = await request.clone().json();
     });
     renderView();
-    fireEvent.change(
-      await screen.findByLabelText("Vai trò cho Tổng số tiền người mua thanh toán"),
-      {
-        target: { value: "__none__" },
-      },
-    );
+    fireEvent.change(await screen.findByLabelText("Vai trò cho Thời gian tạo"), {
+      target: { value: "__none__" },
+    });
     fireEvent.click(screen.getByRole("button", { name: "Xác nhận và nhập" }));
 
     expect(await screen.findByText("Nhập dữ liệu xong", {}, { timeout: 5000 })).toBeInTheDocument();
-    expect(screen.getByText("Có 3 nhóm sản phẩm có thể trùng")).toBeInTheDocument();
+    expect(screen.getByText("Có 12 nhóm sản phẩm có thể trùng")).toBeInTheDocument();
     expect(sent).toMatchObject({
       tables: expect.arrayContaining([
         expect.objectContaining({
-          stagedTableId: "st-shopee",
-          columns: expect.arrayContaining([
-            { name: "Tổng số tiền người mua thanh toán", role: null },
-          ]),
+          stagedTableId: "st-hoadon",
+          columns: expect.arrayContaining([{ name: "Thời gian tạo", role: null }]),
         }),
       ]),
     });
@@ -108,7 +105,7 @@ describe("Product merge dialog (F05)", () => {
         HttpResponse.json({
           id: DEMO_BATCH_ID,
           status: "completed",
-          createdAt: "2026-11-15T09:12:00+07:00",
+          createdAt: "2026-09-15T09:12:00+07:00",
           fileNames: [],
           files: [],
           tables: [],
@@ -121,18 +118,20 @@ describe("Product merge dialog (F05)", () => {
     renderView();
     fireEvent.click(await screen.findByRole("button", { name: "Xem và xác nhận" }));
     const dialog = await screen.findByRole("dialog", { name: "Ghép sản phẩm trùng tên" });
-    const group = (await within(dialog).findByText("Áo khoác dù đen XL")).closest("li");
+    const heading = await within(dialog).findByRole("heading", { name: "Hồng trà sữa (M)" });
+    const group = heading.closest("li");
     if (!group) throw new Error("group not found");
 
-    fireEvent.click(within(group).getByRole("button", { name: "Bỏ “áo dù đen XL” khỏi nhóm" }));
+    fireEvent.click(within(group).getByRole("button", { name: "Bỏ “Hong tra sua (M)” khỏi nhóm" }));
+    fireEvent.click(within(group).getByRole("button", { name: "Bỏ “Hồng Trà Sữa (m)” khỏi nhóm" }));
     // Two names are left, so they can no longer be removed.
     expect(
-      within(group).getByRole("button", { name: "Bỏ “AO KHOAC DU NAM DEN size XL” khỏi nhóm" }),
+      within(group).getByRole("button", { name: "Bỏ “HỒNG TRÀ SỮA (M)” khỏi nhóm" }),
     ).toBeDisabled();
     fireEvent.click(within(group).getByRole("button", { name: "Đồng ý" }));
 
     await waitFor(() =>
-      expect(accepted).toEqual({ groupId: "pg-1", body: { excludeMemberIds: ["m-3"] } }),
+      expect(accepted).toEqual({ groupId: "pg-2", body: { excludeMemberIds: ["m-6", "m-5"] } }),
     );
   });
 });
@@ -144,7 +143,7 @@ describe("Uploaded files (F03)", () => {
         HttpResponse.json({
           id: DEMO_BATCH_ID,
           status: "completed",
-          createdAt: "2026-11-15T09:12:00+07:00",
+          createdAt: "2026-09-15T09:12:00+07:00",
           fileNames: ["don-hang-shopee-T10.xlsx", "backup.sql"],
           files: [
             {

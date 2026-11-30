@@ -93,10 +93,15 @@ def build_trace(
     used: Mapping[str, set[str]],
     sql: list[str],
 ) -> dict[str, Any]:
-    counts: dict[tuple[str, str], int] = {}
+    # One count per view over all its conditions, so a row read for two periods counts once.
+    conditions: dict[str, list[str]] = {}
     for view, where in sources:
+        conditions.setdefault(view, []).append(f"({where})")
+    counts: dict[tuple[str, str], int] = {}
+    for view, wheres in conditions.items():
         query = validate_sql(
-            f"SELECT source_table, count(*) FROM {view} WHERE {where} GROUP BY source_table"
+            f"SELECT source_table, count(*) FROM {view} WHERE {' OR '.join(wheres)} "
+            "GROUP BY source_table"
         )
         for source_table, count in run_query(connection, query).rows:
             counts[(view, str(source_table))] = int(count) if isinstance(count, int) else 0

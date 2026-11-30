@@ -10,29 +10,23 @@ type Recommendation = Schemas["Recommendation"];
 type RecommendationList = Schemas["RecommendationList"];
 
 /** DESIGN.md → Screens 4, card 4: a low-confidence early signal without an impact. */
-const CHANNEL_SHIFT: Recommendation = {
+const SLOW_MOVER: Recommendation = {
   id: "rec-4",
   horizon: "month",
-  area: "channel",
-  signal: "channel_shift",
-  title: "TikTok Shop đang tăng tỷ trọng",
+  area: "product",
+  signal: "slow_mover",
+  title: "Bánh mì que pate không bán được 45 ngày",
   finding:
-    "Tín hiệu sớm, chưa đủ để kết luận — tỷ trọng doanh thu từ TikTok Shop tăng từ 24% lên 31% trong 60 ngày gần nhất.",
+    "Tín hiệu sớm, chưa đủ để kết luận — Bánh mì que pate không có đơn nào từ 01/08/2026 đến 14/09/2026.",
   evidence: [
     {
-      label: "08/2026",
-      value: 24,
-      format: "percent",
-      question: "Tỷ trọng doanh thu theo kênh tháng 8/2026?",
-    },
-    {
-      label: "10/2026",
-      value: 31,
-      format: "percent",
-      question: "Doanh thu theo kênh tháng 10?",
+      label: "Số ngày không bán",
+      value: 45,
+      format: "number",
+      question: "Bánh mì que pate bán lần cuối ngày nào?",
     },
   ],
-  action: "Theo dõi thêm 30 ngày và giữ ổn định lịch livestream hiện tại trên TikTok Shop.",
+  action: "Kiểm tra món này còn trên menu không; nếu còn, thử bán kèm combo với cà phê.",
   impactVnd: null,
   assumptions: [],
   confidence: "low",
@@ -43,21 +37,27 @@ const YEAR_ITEMS: Recommendation[] = [
   {
     id: "rec-y1",
     horizon: "year",
-    area: "restock",
-    signal: "seasonal_peak",
-    title: "Chuẩn bị hàng cho mùa cao điểm tháng 1",
-    finding: "Tháng 1/2026 doanh thu đạt 175.400.000đ, cao hơn 31% so với trung bình tháng.",
+    area: "product",
+    signal: "high_returns",
+    title: "Xem lại công thức Cà phê muối (M)",
+    finding: "Tỷ lệ trả lại của Cà phê muối (M) là 1,06%, trong khi trung bình các món là 0,4%.",
     evidence: [
       {
-        label: "01/2026",
-        value: 175_400_000,
-        format: "money",
-        question: "Doanh thu tháng 1/2026 là bao nhiêu?",
+        label: "Cà phê muối (M)",
+        value: 1.06,
+        format: "percent",
+        question: "Tỷ lệ trả hàng của Cà phê muối (M) là bao nhiêu?",
+      },
+      {
+        label: "Trung bình",
+        value: 0.4,
+        format: "percent",
+        question: "Tỷ lệ trả hàng trung bình là bao nhiêu?",
       },
     ],
-    action: "Lên kế hoạch nhập hàng Tết từ đầu tháng 12/2026.",
-    impactVnd: 28_000_000,
-    assumptions: ["Nhu cầu tháng 1/2027 tương tự tháng 1/2026."],
+    action: "Hỏi lại khách và nhân viên pha chế về vị của món, chuẩn hóa lượng muối mỗi ly.",
+    impactVnd: null,
+    assumptions: [],
     confidence: "medium",
     feedback: null,
   },
@@ -102,7 +102,7 @@ function listFor(horizon: Horizon): RecommendationList {
         available: true,
         unavailableReason: null,
         emptyReason: null,
-        items: [...TOP_RECOMMENDATIONS, CHANNEL_SHIFT],
+        items: [...TOP_RECOMMENDATIONS, SLOW_MOVER],
       };
     case "year":
       return {

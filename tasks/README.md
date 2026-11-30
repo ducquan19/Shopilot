@@ -108,7 +108,7 @@ Plan: 29/11 foundation · 30/11 data in · 01/12 answers and recommendations · 
 | SHP-016 | Overview service | F09 | ai-services | A | P0 | 010 | 01/12 | todo |
 | SHP-017 | Signals and recommendations engine | F10 | ai-services | A | P0 | 010 | 01/12 | todo |
 | SHP-013 | Chat page, charts, suggestions | F07 | frontend | B | P0 | 024 (MSW until 029) | 01/12 | done |
-| SHP-014 | Show calculation (trace + panel) | F08 | ai-services, frontend | B | P0 | 012, 013 | 01/12 | in_review |
+| SHP-014 | Show calculation (trace + panel) | F08 | ai-services, frontend | B | P0 | 012, 013 | 01/12 | done |
 | SHP-030 | Overview page | F09 | frontend | B | P0 | 024 (MSW until 016) | 01/12 | done |
 | SHP-019 | Evaluation set and runner | F13 | ai-services | B | P0 | 003, 012 | 01/12–02/12 | done |
 | SHP-018 | Recommendations page | F10 | frontend | B | P0 | 024 (MSW until 017) | 02/12 | done |
@@ -118,7 +118,8 @@ Plan: 29/11 foundation · 30/11 data in · 01/12 answers and recommendations · 
 | SHP-021 | Demo-flow E2E test and hardening | — | all | A | P0 | 011, 013, 014, 018, 030 | 02/12 | todo |
 | SHP-035 | Reader and normalizer fixes for POS exports | F03 | ai-services | A | P0 | 005 | 30/11 | done |
 | SHP-033 | Workspace rulebook (detectors, storage, API) | F04, F06, F08 | ai-services | A | P0 | 006, 009 | 01/12 | todo |
-| SHP-034 | Data questions in F04 and "Quy tắc dữ liệu" tab | F04, F06, F08 | frontend | B | P0 | 026, 031 (MSW until 033) | 01/12 | todo |
+| SHP-034 | Data questions in F04 and "Quy tắc dữ liệu" tab | F04, F06, F08 | frontend | B | P0 | 026, 031 (MSW until 033) | 01/12 | done |
+| SHP-036 | MSW mocks and landing on the POS sample numbers | F02, F09, F07, F10 | frontend | B | P0 | 003, 034 | 30/11 | in_review |
 | SHP-022 | Conversation history UI | F11 | frontend | B | P1 | 013, 029 | after P0 | done |
 | SHP-023 | Recommendation feedback | F12 | ai-services, frontend | B | P1 | 017, 018 | after P0 | todo |
 

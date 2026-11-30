@@ -43,43 +43,43 @@ import { StatusChip } from "@/components/ui/status-chip";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatMoney, formatNumber } from "@/lib/format";
 
-// Sample data from DESIGN.md → Screens ("Shop mẫu", data up to 15/11/2026).
+// Sample data from DESIGN.md → Screens ("Shop mẫu", data up to 14/09/2026).
 
-const MONTHLY_REVENUE = [120, 118, 175, 141, 130, 135, 128, 140, 152, 160, 162, 182].map(
+const MONTHLY_REVENUE = [271, 296, 265, 306, 295, 199, 309, 328, 334, 325, 360, 421].map(
   (million, index) => {
-    const month = ((10 + index) % 12) + 1;
-    const year = index < 2 ? 2025 : 2026;
+    const month = ((8 + index) % 12) + 1;
+    const year = index < 4 ? 2025 : 2026;
     return { label: `${String(month).padStart(2, "0")}/${year}`, value: million * 1_000_000 };
   },
 );
 
 const CHANNELS = [
-  { label: "Shopee", value: 94_874_000 },
-  { label: "TikTok Shop", value: 56_559_500 },
-  { label: "Facebook", value: 31_016_500 },
+  { label: "Cửa hàng", value: 315_329_500 },
+  { label: "GrabFood", value: 62_019_500 },
+  { label: "ShopeeFood", value: 43_946_000 },
 ];
 
 const TOP_PRODUCTS = [
-  { label: "Áo khoác dù nam chống nước", value: 24_600_000 },
-  { label: "Áo thun basic cotton", value: 19_850_000 },
-  { label: "Quần jean ống suông", value: 15_200_000 },
-  { label: "Váy hoa nhí", value: 12_900_000 },
-  { label: "Áo sơ mi linen", value: 11_400_000 },
+  { label: "Trà sữa trân châu (L)", value: 58_914_000 },
+  { label: "Cà phê sữa (M)", value: 15_745_000 },
+  { label: "Trà đào cam sả (M)", value: 15_668_000 },
+  { label: "Trà sữa trân châu (M)", value: 14_726_000 },
+  { label: "Bạc xỉu (M)", value: 12_150_500 },
 ];
 
 const COMPARISON = [
-  { label: "02/2026", value: 141_250_000 },
-  { label: "10/2026", value: 182_450_000 },
+  { label: "02/2026", value: 199_205_500 },
+  { label: "08/2026", value: 421_295_000 },
 ];
 
 type ProductRow = { name: string; revenue: number; quantity: number };
 
 const QUARTER_PRODUCTS: ProductRow[] = [
-  { name: "Áo khoác dù nam chống nước", revenue: 36_400_000, quantity: 140 },
-  { name: "Áo thun basic cotton", revenue: 28_950_000, quantity: 193 },
-  { name: "Quần jean ống suông", revenue: 22_100_000, quantity: 85 },
-  { name: "Váy hoa nhí", revenue: 18_600_000, quantity: 93 },
-  { name: "Áo sơ mi linen", revenue: 16_800_000, quantity: 70 },
+  { name: "Trà sữa trân châu (L)", revenue: 91_185_000, quantity: 1732 },
+  { name: "Cà phê sữa (M)", revenue: 39_919_000, quantity: 1377 },
+  { name: "Trà sữa trân châu (M)", revenue: 37_889_000, quantity: 862 },
+  { name: "Trà đào cam sả (M)", revenue: 37_521_000, quantity: 963 },
+  { name: "Bạc xỉu (M)", revenue: 30_454_000, quantity: 910 },
 ];
 
 const PRODUCT_COLUMNS: DataTableColumn<ProductRow>[] = [
@@ -93,13 +93,12 @@ const PRODUCT_COLUMNS: DataTableColumn<ProductRow>[] = [
   },
 ];
 
-const SQL = `SELECT
-  DATE_TRUNC('month', order_date) AS thang,
-  SUM(total_amount) AS doanh_thu
+const SQL = `SELECT coalesce(sum(order_amount) FILTER (WHERE status = 'completed'), 0) AS value
 FROM v_orders
-WHERE status = 'completed'
-  AND order_date BETWEEN '2026-02-01' AND '2026-10-31'
-GROUP BY 1;`;
+WHERE event_date BETWEEN DATE '2026-08-01' AND DATE '2026-08-31';
+SELECT coalesce(sum(order_amount) FILTER (WHERE status = 'completed'), 0) AS value
+FROM v_orders
+WHERE event_date BETWEEN DATE '2026-02-01' AND DATE '2026-02-28'`;
 
 const PERIODS = [
   { value: "last_month", label: "Tháng vừa rồi" },
@@ -135,7 +134,7 @@ export function Showcase() {
       <PageContainer className="gap-xl">
         <PageHeader
           title="Thư viện component"
-          caption="Dữ liệu đến 15/11/2026"
+          caption="Dữ liệu đến 14/09/2026"
           actions={
             <SegmentedControl
               label="Khoảng thời gian"
@@ -162,16 +161,16 @@ export function Showcase() {
 
         <Section title="Chỉ số (KPI)">
           <div className="grid grid-cols-4 gap-md">
-            <KpiCard label="Doanh thu" value={182_450_000} format="money" change={12.3} />
-            <KpiCard label="Số đơn" value={1186} change={8.1} />
-            <KpiCard label="Giá trị đơn trung bình" value={153_800} format="money" change={3.9} />
-            <KpiCard label="Số lượng bán" value={2457} change={-2.4} />
+            <KpiCard label="Doanh thu" value={421_295_000} format="money" change={17.0} />
+            <KpiCard label="Số đơn" value={5523} change={12.8} />
+            <KpiCard label="Giá trị đơn trung bình" value={76_280} format="money" change={3.7} />
+            <KpiCard label="Số lượng bán" value={10_470} change={12.3} />
             <KpiCard label="Doanh thu" value={null} format="money" />
             <KpiCard label="Số đơn" value={0} change={0} />
             <KpiCard label="Doanh thu" value={null} status="loading" />
             <KpiCard label="Số lượng bán" value={null} status="error" onRetry={() => undefined} />
           </div>
-          <Label>Tháng 10/2026, chỉ tính đơn đã hoàn thành</Label>
+          <Label>Tháng 08/2026, chỉ tính đơn đã hoàn thành</Label>
         </Section>
 
         <Section title="Biểu đồ">
@@ -179,28 +178,37 @@ export function Showcase() {
             <LineChartCard
               className="col-span-8"
               title="Doanh thu theo tháng"
-              caption="11/2025 – 10/2026"
+              caption="09/2025 – 08/2026"
               data={MONTHLY_REVENUE}
               labelPrefix="Tháng"
             />
             <DonutChartCard
               className="col-span-4"
               title="Doanh thu theo kênh"
-              caption="Tháng 10/2026"
+              caption="Tháng 08/2026"
               data={CHANNELS}
             />
             <BarListCard
               className="col-span-8"
               title="Top 10 sản phẩm"
-              caption="Tháng 10/2026"
+              caption="Tháng 08/2026"
               data={TOP_PRODUCTS}
             />
             <HighlightCard
               className="col-span-4"
               items={[
-                { title: "Nhập thêm áo khoác trước 10/12", detail: "+35 triệu doanh thu dự kiến" },
-                { title: "Xem lại giá Quần jean ống suông", detail: "Giảm 2 tháng liên tiếp" },
-                { title: "Thử combo cho đơn dưới 77.000đ", detail: "38% số đơn" },
+                {
+                  title: "Chuẩn bị thêm Trà sữa trân châu (L) cho tháng 9",
+                  detail: "+44 triệu doanh thu mỗi tháng nếu giữ mức tháng 8",
+                },
+                {
+                  title: "Giao hàng online đang tăng tỷ trọng",
+                  detail: "Cửa hàng giảm từ 90,6% xuống 74,8%",
+                },
+                {
+                  title: "Dồn khuyến mãi vào ngày bán chậm",
+                  detail: "Thứ Ba bán gấp 1,54 lần ngày chậm nhất",
+                },
               ]}
             />
             <BarChartCard
@@ -244,13 +252,13 @@ export function Showcase() {
             <div className="flex w-full max-w-[760px] flex-1 flex-col gap-md">
               <ChatUserBubble>Tháng vừa rồi doanh thu cao hơn tháng 2 bao nhiêu?</ChatUserBubble>
               <AnswerCard
-                meta="Dữ liệu đến 15/11/2026"
+                meta="Dữ liệu đến 14/09/2026"
                 onShowCalculation={() => setCalcOpen((open) => !open)}
                 calculationOpen={calcOpen}
                 followUps={[
                   "Sản phẩm nào đóng góp nhiều nhất vào phần tăng?",
                   "So với cùng kỳ năm ngoái?",
-                  "Doanh thu theo kênh tháng 10?",
+                  "Doanh thu theo kênh tháng 8?",
                 ]}
                 visual={
                   <div className="rounded-md border border-outline bg-background p-md">
@@ -258,12 +266,12 @@ export function Showcase() {
                   </div>
                 }
               >
-                Doanh thu tháng 10/2026 là <strong>182.450.000đ</strong>, cao hơn tháng 2/2026 là{" "}
-                <strong>41.200.000đ</strong> (<strong>+29,2%</strong>).
+                Doanh thu tháng 08/2026 là <strong>421.295.000đ</strong>, cao hơn tháng 2/2026 là{" "}
+                <strong>222.089.500đ</strong> (<strong>+111,5%</strong>).
               </AnswerCard>
               <ChatUserBubble>Top 5 sản phẩm bán chạy quý này?</ChatUserBubble>
               <AnswerCard
-                meta="Dữ liệu đến 15/11/2026"
+                meta="Dữ liệu đến 14/09/2026"
                 onShowCalculation={() => setCalcOpen(true)}
                 visual={
                   <DataTable
@@ -274,7 +282,7 @@ export function Showcase() {
                   />
                 }
               >
-                Quý 4/2026 (01/10–15/11, chưa trọn quý), <strong>5</strong> sản phẩm có doanh thu
+                Quý 3/2026 (01/07–14/09, chưa trọn quý), <strong>5</strong> sản phẩm có doanh thu
                 cao nhất:
               </AnswerCard>
               <AnswerLoading />
@@ -283,10 +291,9 @@ export function Showcase() {
                   <div className="flex flex-col gap-xs">
                     <Label>Dữ liệu hiện có:</Label>
                     <div className="flex flex-wrap gap-sm">
-                      <Chip>Shopee - Đơn hàng</Chip>
-                      <Chip>TikTok Shop</Chip>
-                      <Chip>Facebook - Sổ bán hàng</Chip>
-                      <Chip>Danh mục sản phẩm</Chip>
+                      <Chip>Đơn hàng từ 01/02/2025 đến 14/09/2026</Chip>
+                      <Chip>Kênh bán: Cửa hàng, GrabFood, ShopeeFood</Chip>
+                      <Chip>51 sản phẩm</Chip>
                     </div>
                   </div>
                 }
@@ -297,10 +304,10 @@ export function Showcase() {
             {calcOpen ? (
               <CalculationPanel
                 periods={[
-                  "tháng vừa rồi = 01/10/2026 – 31/10/2026",
+                  "tháng vừa rồi = 01/08/2026 – 31/08/2026",
                   "tháng 2 = 01/02/2026 – 28/02/2026",
                 ]}
-                anchor="15/11/2026 (ngày có dữ liệu mới nhất)"
+                anchor="14/09/2026 (ngày có dữ liệu mới nhất)"
                 metrics={["Doanh thu — tổng tiền các đơn đã hoàn thành"]}
                 sources={[
                   {
@@ -316,7 +323,7 @@ export function Showcase() {
                   "Khoản 15.000đ ngoài tiền món của đơn (DanhSachHoaDon): Phí thu hộ (ví dụ phí giao hàng), không tính vào doanh thu",
                 ]}
                 sql={SQL}
-                rowCount={2318}
+                rowCount={8566}
                 onShowRawData={() => undefined}
                 onClose={() => setCalcOpen(false)}
               />
@@ -341,23 +348,23 @@ export function Showcase() {
                 <RecommendationCard
                   area="Nhập hàng"
                   confidence="high"
-                  title="Nhập thêm áo khoác trước 10/12"
-                  finding="Tháng 12/2025, nhóm áo khoác bán gấp 2,4 lần trung bình tháng."
-                  evidence={["12/2025: 58.300.000đ", "Trung bình tháng: 24.100.000đ"]}
+                  title="Chuẩn bị thêm Trà sữa trân châu (L) cho tháng 9"
+                  finding="Tháng 8/2026, Trà sữa trân châu (L) bán gấp 4,1 lần tháng 7 và chiếm 14,0% doanh thu."
+                  evidence={["07/2026: 14.472.000đ", "08/2026: 58.914.000đ"]}
                   onAskChatbot={() => undefined}
-                  action="Nhập thêm khoảng 300 áo khoác, hoàn tất trước 10/12/2026."
-                  impact="+35.000.000đ doanh thu"
-                  assumptions={["Nhu cầu tháng 12/2026 tương tự tháng 12/2025."]}
+                  action="Tăng lượng trà sữa và trân châu chuẩn bị mỗi ngày trong tháng 9/2026."
+                  impact="+44.442.000đ doanh thu mỗi tháng nếu giữ mức tháng 8"
+                  assumptions={["Nhu cầu tháng 9/2026 giữ mức tháng 8/2026."]}
                   feedback={feedback}
                   onFeedback={setFeedback}
                 />
                 <RecommendationCard
-                  area="Kênh"
+                  area="Sản phẩm"
                   confidence="low"
-                  title="TikTok Shop đang tăng tỷ trọng"
-                  finding="Tỷ trọng doanh thu của TikTok Shop tăng 3 tháng gần đây."
+                  title="Bánh mì que pate không bán được 45 ngày"
+                  finding="Bánh mì que pate không có đơn nào từ 01/08/2026 đến 14/09/2026."
                   evidence={[]}
-                  action="Theo dõi thêm trước khi tăng ngân sách cho TikTok Shop."
+                  action="Kiểm tra món này còn trên menu không; nếu còn, thử bán kèm combo với cà phê."
                   note="Tín hiệu sớm, chưa đủ để kết luận"
                   onFeedback={() => undefined}
                 />

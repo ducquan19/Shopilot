@@ -45,7 +45,7 @@ describe("ChatView (F07, F08)", () => {
     });
     expect(screen.getAllByRole("button", { name: /\?$/ })).toHaveLength(4);
     fireEvent.click(suggestion);
-    expect(await screen.findByText("141.250.000đ")).toBeInTheDocument();
+    expect(await screen.findByText("199.205.500đ")).toBeInTheDocument();
   });
 
   it("answers with bold numbers, data date, follow-ups and the calculation panel", async () => {
@@ -53,20 +53,20 @@ describe("ChatView (F07, F08)", () => {
     ask("Thang vua roi doanh thu cao hon thang 2 bao nhieu?");
     expect(screen.getByRole("status")).toHaveTextContent("Đang phân tích…");
 
-    const amount = await screen.findByText("182.450.000đ");
+    const amount = await screen.findByText("421.295.000đ");
     expect(amount.tagName).toBe("STRONG");
-    expect(screen.getAllByText("Dữ liệu đến 15/11/2026").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Dữ liệu đến 14/09/2026").length).toBeGreaterThan(0);
     expect(screen.getByRole("button", { name: "So với cùng kỳ năm ngoái?" })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Xem cách tính" }));
     const panel = screen.getByRole("complementary", { name: "Cách tính" });
-    expect(within(panel).getByText("tháng vừa rồi = 01/10/2026 – 31/10/2026")).toBeInTheDocument();
-    expect(within(panel).getByText("15/11/2026 (ngày có dữ liệu mới nhất)")).toBeInTheDocument();
-    expect(within(panel).getByText("2.318 dòng dữ liệu tham gia tính toán")).toBeInTheDocument();
+    expect(within(panel).getByText("tháng vừa rồi = 01/08/2026 – 31/08/2026")).toBeInTheDocument();
+    expect(within(panel).getByText("14/09/2026 (ngày có dữ liệu mới nhất)")).toBeInTheDocument();
+    expect(within(panel).getByText("8.566 dòng dữ liệu tham gia tính toán")).toBeInTheDocument();
 
     fireEvent.click(within(panel).getByRole("button", { name: "Xem dữ liệu gốc" }));
     const dialog = await screen.findByRole("dialog", { name: "Dữ liệu gốc" });
-    expect(await within(dialog).findByText("SP261015001")).toBeInTheDocument();
+    expect(await within(dialog).findByText("HD208001")).toBeInTheDocument();
   });
 
   it("shows a table for a ranking and keeps the conversation for “Thế còn quý trước?”", async () => {
@@ -89,7 +89,7 @@ describe("ChatView (F07, F08)", () => {
 
   it("lists the available data when nothing is found", async () => {
     renderChat();
-    ask("Chi phí quảng cáo tháng 10 là bao nhiêu?");
+    ask("Chi phí quảng cáo tháng 8 là bao nhiêu?");
     expect(
       await screen.findByText("Không tìm thấy thông tin này trong dữ liệu."),
     ).toBeInTheDocument();
@@ -114,7 +114,7 @@ describe("ChatView (F07, F08)", () => {
     expect(alert).toHaveTextContent("Có lỗi, vui lòng thử lại");
     expect(alert).not.toHaveTextContent("boom");
     fireEvent.click(within(alert).getByRole("button", { name: "Thử lại" }));
-    expect(await screen.findByText("141.250.000đ")).toBeInTheDocument();
+    expect(await screen.findByText("199.205.500đ")).toBeInTheDocument();
   });
 
   it("prefills the question from ?q=", () => {

@@ -52,7 +52,7 @@ describe("Conversation history (F11)", () => {
   it("gives a new conversation its URL and lists it named after the first question", async () => {
     renderWithClient(<ChatView />);
     ask("Doanh thu tháng 2 là bao nhiêu?");
-    await screen.findByText("141.250.000đ");
+    await screen.findByText("199.205.500đ");
     expect(window.location.pathname).toBe("/chat/conv-1");
 
     fireEvent.click(screen.getByRole("button", { name: "Lịch sử" }));
@@ -80,7 +80,7 @@ describe("Conversation history (F11)", () => {
   it("deletes the current conversation after confirming, then starts a new one", async () => {
     const id = await seedConversation("Doanh thu tháng 2 là bao nhiêu?");
     renderWithClient(<ConversationView conversationId={id} />);
-    await screen.findByText("141.250.000đ");
+    await screen.findByText("199.205.500đ");
     fireEvent.click(screen.getByRole("button", { name: "Lịch sử" }));
     fireEvent.click(
       await screen.findByRole("button", { name: "Xóa “Doanh thu tháng 2 là bao nhiêu?”" }),
@@ -93,7 +93,7 @@ describe("Conversation history (F11)", () => {
   it("“Cuộc trò chuyện mới” clears the thread", async () => {
     renderWithClient(<ChatView />);
     ask("Doanh thu tháng 2 là bao nhiêu?");
-    await screen.findByText("141.250.000đ");
+    await screen.findByText("199.205.500đ");
     await waitFor(() =>
       expect(screen.getByRole("button", { name: "Cuộc trò chuyện mới" })).toBeEnabled(),
     );

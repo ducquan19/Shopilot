@@ -44,46 +44,52 @@ describe("RecommendationsView (F10)", () => {
   it("shows this month's cards with every component and the data date", async () => {
     renderView();
     expect(screen.getByRole("tab", { name: "Tháng này" })).toHaveAttribute("aria-selected", "true");
-    await screen.findByRole("heading", { name: "Nhập thêm áo khoác trước 10/12" });
-    expect(await screen.findByText("Dựa trên dữ liệu đến 15/11/2026")).toBeInTheDocument();
+    await screen.findByRole("heading", { name: "Chuẩn bị thêm Trà sữa trân châu (L) cho tháng 9" });
+    expect(await screen.findByText("Dựa trên dữ liệu đến 14/09/2026")).toBeInTheDocument();
 
-    const restock = card("Nhập thêm áo khoác trước 10/12");
+    const restock = card("Chuẩn bị thêm Trà sữa trân châu (L) cho tháng 9");
     expect(within(restock).getByText("Nhập hàng")).toBeInTheDocument();
     expect(within(restock).getByText("Độ tin cậy: Cao")).toBeInTheDocument();
     expect(
-      within(restock).getByText("Tháng 12/2025, nhóm áo khoác bán gấp 2,4 lần trung bình tháng."),
+      within(restock).getByText(
+        "Tháng 8/2026, Trà sữa trân châu (L) bán gấp 4,1 lần tháng 7 và chiếm 14,0% doanh thu.",
+      ),
     ).toBeInTheDocument();
-    expect(within(restock).getByText("12/2025: 58.300.000đ")).toBeInTheDocument();
-    expect(within(restock).getByText("Trung bình tháng: 24.100.000đ")).toBeInTheDocument();
+    expect(within(restock).getByText("07/2026: 14.472.000đ")).toBeInTheDocument();
+    expect(within(restock).getByText("08/2026: 58.914.000đ")).toBeInTheDocument();
     expect(
-      within(restock).getByText("Nhập thêm khoảng 300 áo khoác, hoàn tất trước 10/12/2026."),
+      within(restock).getByText(
+        "Tăng lượng trà sữa và trân châu chuẩn bị mỗi ngày trong tháng 9/2026.",
+      ),
     ).toBeInTheDocument();
-    expect(within(restock).getByText("+35.000.000đ doanh thu")).toBeInTheDocument();
+    expect(within(restock).getByText("+44.442.000đ doanh thu")).toBeInTheDocument();
 
     fireEvent.click(within(restock).getByRole("button", { name: "Giả định" }));
     expect(
-      within(restock).getByText("Nhu cầu tháng 12/2026 tương tự tháng 12/2025."),
+      within(restock).getByText("Nhu cầu tháng 9/2026 giữ mức tháng 8/2026."),
     ).toBeInTheDocument();
 
-    const channel = card("TikTok Shop đang tăng tỷ trọng");
-    expect(within(channel).getByText("Độ tin cậy: Thấp")).toBeInTheDocument();
-    expect(within(channel).getByText("Tín hiệu sớm, chưa đủ để kết luận")).toBeInTheDocument();
+    const slowMover = card("Bánh mì que pate không bán được 45 ngày");
+    expect(within(slowMover).getByText("Độ tin cậy: Thấp")).toBeInTheDocument();
+    expect(within(slowMover).getByText("Tín hiệu sớm, chưa đủ để kết luận")).toBeInTheDocument();
   });
 
   it("opens the chatbot with the evidence question prefilled", async () => {
     renderView();
-    await screen.findByRole("heading", { name: "Nhập thêm áo khoác trước 10/12" });
+    await screen.findByRole("heading", { name: "Chuẩn bị thêm Trà sữa trân châu (L) cho tháng 9" });
     fireEvent.click(
-      within(card("Nhập thêm áo khoác trước 10/12")).getByRole("button", { name: "Hỏi chatbot" }),
+      within(card("Chuẩn bị thêm Trà sữa trân châu (L) cho tháng 9")).getByRole("button", {
+        name: "Hỏi chatbot",
+      }),
     );
     expect(router.push).toHaveBeenCalledWith(
-      `/chat?q=${encodeURIComponent("Doanh thu áo khoác tháng 12/2025 là bao nhiêu?")}`,
+      `/chat?q=${encodeURIComponent("Doanh thu Trà sữa trân châu (L) tháng 7/2026 là bao nhiêu?")}`,
     );
   });
 
   it("explains an empty horizon and links back to this month", async () => {
     renderView();
-    await screen.findByRole("heading", { name: "Nhập thêm áo khoác trước 10/12" });
+    await screen.findByRole("heading", { name: "Chuẩn bị thêm Trà sữa trân châu (L) cho tháng 9" });
     openTab("Hôm nay");
     expect(await screen.findByText("Chưa phát hiện điểm cần chú ý")).toBeInTheDocument();
     expect(
@@ -93,7 +99,9 @@ describe("RecommendationsView (F10)", () => {
     ).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Xem đề xuất Tháng này" }));
     expect(
-      await screen.findByRole("heading", { name: "Nhập thêm áo khoác trước 10/12" }),
+      await screen.findByRole("heading", {
+        name: "Chuẩn bị thêm Trà sữa trân châu (L) cho tháng 9",
+      }),
     ).toBeInTheDocument();
   });
 
@@ -102,7 +110,7 @@ describe("RecommendationsView (F10)", () => {
       http.get("*/api/v1/recommendations", () =>
         HttpResponse.json({
           horizon: "year",
-          dataEndsAt: "2026-11-15",
+          dataEndsAt: "2026-09-14",
           available: false,
           unavailableReason: null,
           emptyReason: null,
@@ -138,7 +146,9 @@ describe("RecommendationsView (F10)", () => {
     expect(alert).not.toHaveTextContent("boom");
     fireEvent.click(within(alert).getByRole("button", { name: "Thử lại" }));
     expect(
-      await screen.findByRole("heading", { name: "Nhập thêm áo khoác trước 10/12" }),
+      await screen.findByRole("heading", {
+        name: "Chuẩn bị thêm Trà sữa trân châu (L) cho tháng 9",
+      }),
     ).toBeInTheDocument();
   });
 });

@@ -194,7 +194,7 @@ export function samplePosQuestions(): MockQuestion[] {
       rows: [
         {
           product: "Trân châu đen 1kg",
-          time: "2026-11-15T00:00:00+07:00",
+          time: "2026-09-14T00:00:00+07:00",
           stock: 14,
           value: 630_000,
         },

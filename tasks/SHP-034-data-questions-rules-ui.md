@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | in_review |
+| Status | done |
 | Priority | P0 |
 | Feature | F04, F06, F08 (`specs/features.md`) |
 | Area | frontend |
@@ -32,3 +32,4 @@ The user answers data questions while confirming columns, sees and edits the wor
 ## Log
 - 2026-11-30: created with ADR-0007.
 - 2026-11-30: implemented. "Câu hỏi về dữ liệu" in step 2 (`imports/components/data-questions.tsx`, answers kept across rounds, sent as `answers` with confirm), "Quy tắc dữ liệu" tab (`data/components/rules-tab.tsx`, PATCH/DELETE), `Trace.rules` already shown by `CalculationPanel` (SHP-014). MSW: `mocks/rules-handlers.ts` and the POS batch `/data/imports/batch-pos` with the 6 sample questions (assigning "Ghi chú" the status role raises a second round). Checked at 1440px with MSW.
+- 2026-11-30: merged into main; done.

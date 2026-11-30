@@ -47,7 +47,7 @@ const STEPS = [
   {
     n: 1,
     title: "Tải file Excel, CSV hoặc SQL",
-    text: "Xuất file đơn hàng từ Shopee, TikTok Shop hoặc sổ bán hàng và kéo thả trực tiếp vào Shopilot.",
+    text: "Xuất file từ máy bán hàng (POS), Shopee, TikTok Shop hoặc sổ bán hàng và kéo thả trực tiếp vào Shopilot.",
     scene: UploadScene,
   },
   {
@@ -70,8 +70,11 @@ function UploadScene() {
   return (
     <ul className="flex flex-col gap-sm">
       {[
-        { file: "don-hang-shopee-T10.xlsx", chip: <StatusChip status="success" label="Đã đọc" /> },
-        { file: "tiktok-orders.csv", chip: <StatusChip status="processing" label="Đang xử lý…" /> },
+        { file: "DanhSachHoaDon.xlsx", chip: <StatusChip status="success" label="Đã đọc" /> },
+        {
+          file: "don-hang-online.csv",
+          chip: <StatusChip status="processing" label="Đang xử lý…" />,
+        },
       ].map(({ file, chip }) => (
         <li key={file} className="flex items-center justify-between gap-sm">
           <span className="flex min-w-0 items-center gap-sm">
@@ -89,8 +92,8 @@ function ColumnsScene() {
   return (
     <ul className="flex flex-col gap-sm">
       {[
-        { column: "Ngày đặt hàng", role: "Thời điểm", confidence: 97 },
-        { column: "Tổng giá trị đơn hàng (VND)", role: "Số tiền", confidence: 62 },
+        { column: "Mã hóa đơn", role: "Mã đơn", confidence: 98 },
+        { column: "Tổng sau giảm giá", role: "Số tiền", confidence: 88 },
       ].map(({ column, role, confidence }) => (
         <li key={column} className="flex items-center justify-between gap-sm">
           <span className="flex min-w-0 items-center gap-xs text-label-md">
@@ -113,21 +116,21 @@ function AskScene() {
       </p>
       <p className="flex items-center gap-sm rounded-md border-l-4 border-accent bg-surface px-3 py-xs text-label-md">
         <LightbulbIcon className="size-4 shrink-0 text-primary" />
-        Nhập thêm áo khoác trước 10/12
+        Chuẩn bị thêm Trà sữa trân châu (L) cho tháng 9
       </p>
     </div>
   );
 }
 
 /** Where sellers export their files from, and the formats Shopilot reads (specs F03). */
-const SOURCES = ["Shopee", "TikTok Shop", "Facebook", "Excel", "CSV", "SQL"] as const;
+const SOURCES = ["Máy bán hàng (POS)", "Shopee", "TikTok Shop", "Excel", "CSV", "SQL"] as const;
 
-/** Sample-shop KPIs for the board band (DESIGN.md → Screens 2, Tháng 10/2026). */
+/** Sample-shop KPIs for the board band (DESIGN.md → Screens 2, Tháng 08/2026). */
 const BOARD = [
-  { label: "Doanh thu", value: formatMoney(182_450_000), change: 12.3 },
-  { label: "Số đơn", value: formatNumber(1_186), change: 8.1 },
-  { label: "Giá trị đơn trung bình", value: formatMoney(153_800), change: 3.9 },
-  { label: "Số lượng bán", value: formatNumber(2_457), change: -2.4 },
+  { label: "Doanh thu", value: formatMoney(421_295_000), change: 17.0 },
+  { label: "Số đơn", value: formatNumber(5_523), change: 12.8 },
+  { label: "Giá trị đơn trung bình", value: formatMoney(76_280), change: 3.7 },
+  { label: "Số lượng bán", value: formatNumber(10_470), change: 12.3 },
 ] as const;
 
 /** Product preview with the sample question and answer from DESIGN.md → Screens 1 (static). */
@@ -148,22 +151,22 @@ function Preview() {
       <div className="flex flex-col gap-md bg-background p-lg">
         <ChatUserBubble>Tháng vừa rồi doanh thu cao hơn tháng 2 bao nhiêu?</ChatUserBubble>
         <AnswerCard
-          meta="Dữ liệu đến 15/11/2026"
+          meta="Dữ liệu đến 14/09/2026"
           visual={
             <div className="rounded-md border border-outline bg-background p-md">
               <BarList
                 highlightIndex={1}
                 data={[
-                  { label: "02/2026", value: 141_250_000 },
-                  { label: "10/2026", value: 182_450_000 },
+                  { label: "02/2026", value: 199_205_500 },
+                  { label: "08/2026", value: 421_295_000 },
                 ]}
               />
             </div>
           }
           onShowCalculation={undefined}
         >
-          Doanh thu tháng 10/2026 là <strong>182.450.000đ</strong>, cao hơn tháng 2/2026 là{" "}
-          <strong>41.200.000đ</strong> (<strong>+29,2%</strong>).
+          Doanh thu tháng 08/2026 là <strong>421.295.000đ</strong>, cao hơn tháng 2/2026 là{" "}
+          <strong>222.089.500đ</strong> (<strong>+111,5%</strong>).
         </AnswerCard>
         <p className="self-end text-title-md text-primary">Xem cách tính</p>
       </div>
@@ -184,7 +187,7 @@ function Board() {
   return (
     <section aria-label="Ví dụ chỉ số của Shop mẫu" className="border-y border-outline bg-surface">
       <div className={cn(CONTAINER, "flex flex-col gap-md py-xl")}>
-        <Eyebrow>Shop mẫu · Tháng 10/2026</Eyebrow>
+        <Eyebrow>Shop mẫu · Tháng 08/2026</Eyebrow>
         <dl className="grid border-outline sm:grid-cols-2 lg:grid-cols-4">
           {BOARD.map(({ label, value, change }, i) => {
             const up = change > 0;

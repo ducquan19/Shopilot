@@ -11,32 +11,35 @@ type ErrorBody = Schemas["Error"];
 /** Sample batch from DESIGN.md → Screens 6, available at /data/imports/batch-demo. */
 export const DEMO_BATCH_ID = "batch-demo";
 
+const STORE_ORDERS_FILE = "DanhSachHoaDon.xlsx";
+const STORE_LINES_FILE = "DanhSachHoaDonChiTiet_1.xlsx";
+
 function demoBatch(): ImportBatch {
   return {
     id: DEMO_BATCH_ID,
     status: "needs_confirmation",
-    createdAt: "2026-11-15T09:12:00+07:00",
-    fileNames: ["don-hang-shopee-T10.xlsx", "tiktok-orders.csv"],
+    createdAt: "2026-09-15T09:12:00+07:00",
+    fileNames: [STORE_ORDERS_FILE, STORE_LINES_FILE],
     files: [
       {
-        fileName: "don-hang-shopee-T10.xlsx",
-        sourceName: "Shopee",
-        sizeBytes: 4_404_019,
+        fileName: STORE_ORDERS_FILE,
+        sourceName: "Cửa hàng",
+        sizeBytes: 4_508_877,
         status: "accepted",
       },
       {
-        fileName: "tiktok-orders.csv",
-        sourceName: "TikTok Shop",
-        sizeBytes: 2_936_013,
+        fileName: STORE_LINES_FILE,
+        sourceName: "Cửa hàng",
+        sizeBytes: 4_823_449,
         status: "accepted",
       },
     ],
     tables: [
       {
-        stagedTableId: "st-shopee",
-        fileName: "don-hang-shopee-T10.xlsx",
-        sheetName: "Orders",
-        name: "Shopee - Đơn hàng",
+        stagedTableId: "st-hoadon",
+        fileName: STORE_ORDERS_FILE,
+        sheetName: null,
+        name: "Cửa hàng - DanhSachHoaDon",
         kind: "transaction",
         appendToTableId: null,
         mappingReused: false,
@@ -44,65 +47,57 @@ function demoBatch(): ImportBatch {
         warnings: [],
         columns: [
           {
-            name: "Mã đơn hàng",
+            name: "Mã hóa đơn",
             dataType: "text",
-            samples: ["SP261015001", "SP261015002"],
+            samples: ["ORD078846", "ORD078847"],
             detectedRole: "record_id",
             confidence: 0.98,
             candidateFor: [],
           },
           {
-            name: "Ngày đặt hàng",
+            name: "Thời gian",
             dataType: "datetime",
-            samples: ["15/10/2026 14:22", "15/10/2026 15:03"],
+            samples: ["14/09/2026 21:40", "14/09/2026 21:52"],
             detectedRole: "event_time",
-            confidence: 0.97,
+            confidence: 0.72,
             candidateFor: [],
           },
           {
-            name: "Tên sản phẩm",
-            dataType: "text",
-            samples: ["Áo khoác dù nam chống nước - Đen - XL"],
-            detectedRole: "product",
-            confidence: 0.95,
-            candidateFor: [],
-          },
-          {
-            name: "Số lượng",
-            dataType: "integer",
-            samples: [1, 2],
-            detectedRole: "quantity",
-            confidence: 0.96,
-            candidateFor: [],
-          },
-          {
-            name: "Tổng giá trị đơn hàng (VND)",
-            dataType: "money",
-            samples: [398_000, 259_000],
-            detectedRole: "amount",
-            confidence: 0.62,
-            candidateFor: [],
-          },
-          {
-            name: "Tổng số tiền người mua thanh toán",
-            dataType: "money",
-            samples: [378_000, 249_000],
+            name: "Thời gian tạo",
+            dataType: "datetime",
+            samples: ["14/09/2026 21:41", "14/09/2026 21:53"],
             detectedRole: null,
-            confidence: 0.58,
-            candidateFor: ["amount"],
+            confidence: 0.7,
+            candidateFor: ["event_time"],
           },
           {
-            name: "Trạng thái đơn hàng",
+            name: "Mã KH",
             dataType: "text",
-            samples: ["Hoàn thành", "Đã hủy"],
+            samples: ["KH0043", "KH0117"],
+            detectedRole: "customer",
+            confidence: 0.9,
+            candidateFor: [],
+          },
+          {
+            name: "Tổng sau giảm giá",
+            dataType: "money",
+            samples: [90_000, 135_000],
+            detectedRole: "amount",
+            confidence: 0.88,
+            candidateFor: [],
+          },
+          {
+            name: "Trạng thái",
+            dataType: "text",
+            samples: ["xong", "hủy đơn"],
             detectedRole: "status",
-            confidence: 0.93,
+            confidence: 0.95,
             candidateFor: [],
           },
           {
             name: "Ghi chú",
             dataType: "text",
-            samples: ["Giao giờ hành chính"],
+            samples: ["Ít đá"],
             detectedRole: null,
             confidence: 0,
             candidateFor: [],
@@ -110,42 +105,34 @@ function demoBatch(): ImportBatch {
         ],
       },
       {
-        stagedTableId: "st-tiktok",
-        fileName: "tiktok-orders.csv",
+        stagedTableId: "st-hoadonchitiet",
+        fileName: STORE_LINES_FILE,
         sheetName: null,
-        name: "TikTok Shop",
+        name: "Cửa hàng - DanhSachHoaDonChiTiet",
         kind: "transaction",
-        appendToTableId: "tbl-tiktok",
+        appendToTableId: "tbl-pos-lines",
         mappingReused: true,
         requiresConfirmation: false,
         warnings: [],
         columns: [
           {
-            name: "Order ID",
+            name: "Mã hóa đơn",
             dataType: "text",
-            samples: ["5781234567"],
+            samples: ["ORD078847"],
             detectedRole: "record_id",
             confidence: 1,
             candidateFor: [],
           },
           {
-            name: "Created Time",
-            dataType: "datetime",
-            samples: ["2026-10-15 10:21"],
-            detectedRole: "event_time",
-            confidence: 1,
-            candidateFor: [],
-          },
-          {
-            name: "Product Name",
+            name: "Tên hàng",
             dataType: "text",
-            samples: ["AO KHOAC DU NAM DEN size XL"],
+            samples: ["Hồng trà sữa (L)"],
             detectedRole: "product",
             confidence: 1,
             candidateFor: [],
           },
           {
-            name: "Quantity",
+            name: "Số lượng",
             dataType: "integer",
             samples: [1],
             detectedRole: "quantity",
@@ -153,10 +140,18 @@ function demoBatch(): ImportBatch {
             candidateFor: [],
           },
           {
-            name: "Order Amount",
+            name: "Thành tiền",
             dataType: "money",
-            samples: [389_000],
+            samples: [45_000],
             detectedRole: "amount",
+            confidence: 1,
+            candidateFor: [],
+          },
+          {
+            name: "Giá vốn",
+            dataType: "money",
+            samples: [13_000],
+            detectedRole: "cost",
             confidence: 1,
             candidateFor: [],
           },
@@ -169,113 +164,83 @@ function demoBatch(): ImportBatch {
   };
 }
 
+const DATA_RANGE = { start: "2025-02-01", end: "2026-09-14" };
+
 function demoReport(): NonNullable<ImportBatch["report"]> {
   return {
     tables: [
       {
-        tableId: "tbl-shopee",
-        tableName: "Shopee - Đơn hàng",
-        rowsAdded: 1842,
+        tableId: "tbl-pos-orders",
+        tableName: "Cửa hàng - DanhSachHoaDon",
+        rowsAdded: 78_847,
         rowsOverwritten: 0,
-        rowsSkipped: 3,
-        skipReasons: [{ reason: "thiếu ngày đặt hàng", count: 3 }],
-        dateRange: { start: "2025-11-01", end: "2026-11-15" },
+        rowsSkipped: 0,
+        skipReasons: [],
+        dateRange: DATA_RANGE,
         unmappedStatusValues: [],
       },
       {
-        tableId: "tbl-tiktok",
-        tableName: "TikTok Shop",
-        rowsAdded: 1045,
-        rowsOverwritten: 72,
-        rowsSkipped: 0,
-        skipReasons: [],
-        dateRange: { start: "2025-11-01", end: "2026-11-15" },
+        tableId: "tbl-pos-lines",
+        tableName: "Cửa hàng - DanhSachHoaDonChiTiet",
+        rowsAdded: 126_186,
+        rowsOverwritten: 0,
+        rowsSkipped: 3230,
+        skipReasons: [{ reason: "dòng trùng đã bỏ theo quy tắc dữ liệu", count: 3230 }],
+        dateRange: DATA_RANGE,
         unmappedStatusValues: [],
       },
     ],
-    productGroupSuggestions: 3,
+    productGroupSuggestions: 12,
   };
 }
 
+/** Product names that differ between the POS and the online file (data/sample manifest). */
 function demoGroups(): ProductGroup[] {
+  const store = (id: string, name: string) => ({
+    id,
+    name,
+    sourceName: "Cửa hàng",
+    tableId: "tbl-pos-lines",
+  });
+  const online = (id: string, name: string) => ({
+    id,
+    name,
+    sourceName: "Giao hàng online",
+    tableId: "tbl-online",
+  });
   return [
     {
       id: "pg-0",
       status: "confirmed",
-      displayName: "Váy hoa nhí",
-      confidence: 0.97,
-      members: [
-        { id: "m-0a", name: "Váy hoa nhí cổ vuông", sourceName: "Shopee", tableId: "tbl-shopee" },
-        {
-          id: "m-0b",
-          name: "VAY HOA NHI CO VUONG",
-          sourceName: "TikTok Shop",
-          tableId: "tbl-tiktok",
-        },
-        { id: "m-0c", name: "váy hoa nhí", sourceName: "Facebook", tableId: "tbl-facebook" },
-      ],
+      displayName: "Trà sữa trân châu (L)",
+      confidence: 0.96,
+      members: [store("m-0a", "Trà sữa trân châu (L)"), online("m-0b", "tra sua tran chau size L")],
     },
     {
       id: "pg-1",
       status: "suggested",
-      displayName: "Áo khoác dù đen XL",
+      displayName: "Hồng trà sữa (L)",
       confidence: 0.94,
-      members: [
-        {
-          id: "m-1",
-          name: "Áo khoác dù nam chống nước - Đen - XL",
-          sourceName: "Shopee",
-          tableId: "tbl-shopee",
-        },
-        {
-          id: "m-2",
-          name: "AO KHOAC DU NAM DEN size XL",
-          sourceName: "TikTok Shop",
-          tableId: "tbl-tiktok",
-        },
-        { id: "m-3", name: "áo dù đen XL", sourceName: "Facebook", tableId: "tbl-facebook" },
-      ],
+      members: [store("m-1", "Hồng trà sữa (L)"), online("m-2", "hong tra sua size L")],
     },
     {
       id: "pg-2",
       status: "suggested",
-      displayName: "Áo thun basic cotton Trắng M",
+      displayName: "Hồng trà sữa (M)",
       confidence: 0.91,
       members: [
-        {
-          id: "m-4",
-          name: "Áo thun basic cotton 100% - Trắng - M",
-          sourceName: "Shopee",
-          tableId: "tbl-shopee",
-        },
-        {
-          id: "m-5",
-          name: "Ao thun cotton trang size M",
-          sourceName: "TikTok Shop",
-          tableId: "tbl-tiktok",
-        },
+        store("m-3", "Hồng trà sữa (M)"),
+        store("m-4", "HỒNG TRÀ SỮA (M)"),
+        store("m-5", "Hồng Trà Sữa (m)"),
+        online("m-6", "Hong tra sua (M)"),
       ],
     },
     {
       id: "pg-3",
       status: "suggested",
-      displayName: "Quần jean ống suông",
+      displayName: "Cà phê sữa (M)",
       confidence: 0.86,
-      members: [
-        {
-          id: "m-6",
-          name: "Quần jean ống suông xanh nhạt",
-          sourceName: "Shopee",
-          tableId: "tbl-shopee",
-        },
-        {
-          id: "m-7",
-          name: "QUAN JEAN ONG SUONG",
-          sourceName: "TikTok Shop",
-          tableId: "tbl-tiktok",
-        },
-        { id: "m-8", name: "jean suông", sourceName: "Facebook", tableId: "tbl-facebook" },
-      ],
+      members: [store("m-7", "Cà phê sữa (M)"), online("m-8", "ca phe sua size M")],
     },
   ];
 }
@@ -379,7 +344,7 @@ function posBatch(): ImportBatch {
 }
 
 function posReport(): NonNullable<ImportBatch["report"]> {
-  const range = { start: "2025-11-01", end: "2026-11-15" };
+  const range = DATA_RANGE;
   return {
     tables: [
       {

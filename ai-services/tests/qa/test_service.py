@@ -153,6 +153,8 @@ def test_last_month_compared_with_february(warehouse: Path) -> None:
         {"period": "tháng 2", "revenue": 150000.0},
         {"period": "tháng vừa rồi", "revenue": 510000.0},
     ]
+    # Rows of both periods are counted (4 in 08/2026 + 3 in 02/2026), not just the last one.
+    assert body["trace"]["rowCount"] == 7
 
 
 def _top5(label: str, kind: str) -> dict[str, Any]:
