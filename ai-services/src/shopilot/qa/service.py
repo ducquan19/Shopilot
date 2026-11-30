@@ -27,7 +27,7 @@ from shopilot.llm.prompts import load_prompt
 from shopilot.qa.answer_text import write_answer
 from shopilot.qa.execute import Executor, PlanResult
 from shopilot.qa.plan import InvalidPlanError, QueryPlan, validate_plan
-from shopilot.qa.profile import WorkspaceProfile, load_profile
+from shopilot.qa.profile import WorkspaceProfile, cached_profile
 from shopilot.qa.sql_guard import UnsafeSqlError, validate_sql
 from shopilot.qa.time import Anchor, TimeExprError, choose_anchor
 from shopilot.semantic.metrics import METRICS
@@ -233,7 +233,7 @@ def answer_question(
             raise LLMError("no model configured")
         connection = open_sandbox(warehouse)
         try:
-            profile = load_profile(connection)
+            profile = cached_profile(connection, warehouse)
             plan = _plan_from_llm(llm, question, profile, _previous_plan(request, store))
             if plan.intent == "out_of_scope":
                 outcome = "out_of_scope"

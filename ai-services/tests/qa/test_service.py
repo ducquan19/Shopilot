@@ -455,3 +455,27 @@ def test_template_names_the_top_item_only_for_rankings(warehouse: Path) -> None:
         [],
     )
     assert "đứng đầu" not in grouped["text"]
+
+
+def test_workspace_profile_is_cached_until_the_warehouse_changes(warehouse: Path) -> None:
+    from shopilot.db.sandbox import open_sandbox
+    from shopilot.qa.profile import cached_profile
+
+    connection = open_sandbox(warehouse)
+    try:
+        first = cached_profile(connection, warehouse)
+        assert cached_profile(connection, warehouse) is first
+    finally:
+        connection.close()
+    writer = connect(warehouse)
+    writer.execute(
+        "INSERT INTO t_sales VALUES "
+        "(13, 'S13', '2026-09-06', 'Cửa hàng', 'Bánh', 1, 1, 'completed')"
+    )
+    writer.execute("CHECKPOINT")
+    writer.close()
+    connection = open_sandbox(warehouse)
+    try:
+        assert cached_profile(connection, warehouse).order_count == first.order_count + 1
+    finally:
+        connection.close()

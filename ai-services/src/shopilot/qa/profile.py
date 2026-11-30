@@ -11,6 +11,7 @@ import unicodedata
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import date
+from pathlib import Path
 from typing import Any
 
 import duckdb
@@ -138,6 +139,22 @@ def load_profile(connection: duckdb.DuckDBPyConnection) -> WorkspaceProfile:
             "customer": customers,
         },
     )
+
+
+_CACHE: dict[str, tuple[tuple[int, int], WorkspaceProfile]] = {}
+
+
+def cached_profile(connection: duckdb.DuckDBPyConnection, warehouse: Path) -> WorkspaceProfile:
+    """`load_profile`, recomputed only when the warehouse file changes (size or mtime)."""
+    stat = warehouse.stat()
+    version = (stat.st_mtime_ns, stat.st_size)
+    key = str(warehouse.resolve())
+    hit = _CACHE.get(key)
+    if hit is not None and hit[0] == version:
+        return hit[1]
+    profile = load_profile(connection)
+    _CACHE[key] = (version, profile)
+    return profile
 
 
 def fold(text: str) -> str:

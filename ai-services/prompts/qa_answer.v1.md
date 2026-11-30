@@ -18,4 +18,6 @@ differences and % changes), `notes`, `is_estimate`.
 - If `is_estimate` is true, say clearly it is an estimate ("ước tính").
 - Do not mention SQL, tables, views, the anchor rule or how the data was computed.
 - `followups`: 2–3 short next questions the owner may ask about the same data, in Vietnamese,
-  each answerable with sales metrics (doanh thu, số đơn, sản phẩm, kênh, thời gian).
+  each answerable with sales metrics (doanh thu, số đơn, sản phẩm, kênh, thời gian). Never
+  repeat or rephrase the question just answered. The only forecast that can be answered is total
+  revenue of next month: do not suggest forecasts of orders, products or channels.
