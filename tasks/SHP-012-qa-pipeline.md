@@ -35,7 +35,7 @@ A Vietnamese question about the shop's data gets an exact, verifiable answer: te
 - [x] Out-of-range periods are `no_data` with "Dữ liệu chỉ có từ … đến …", never 0; missing roles are `no_data`; unknown products and stock questions are `not_found`; unrelated questions are `out_of_scope`.
 - [x] Unsafe SQL (file functions, ATTACH, COPY, SET, INSTALL, several statements, other tables) is rejected by the guard and by the sandbox; queries stop after 10 s.
 - [x] The endpoint has integration tests, validates against the contract, and never answers 5xx.
-- [ ] p90 < 10 s and the answer wording with the real models: **not measured**, the OpenAI key in `.env` has expired (401 `expired_secret_key`). To run with the eval set (SHP-019).
+- [x] Real models (`gpt-6.1-terra` plan, `gpt-6-luna` wording) on the real sample: 12/12 smoke questions right (the five F07 ones, "So với cùng kỳ năm ngoái?", weekday, channels without diacritics, gross profit, stock → `not_found`, forecast, product name variant), every text passed the number check on the first draft; 2,5–8,4 s per question (p90 ≈ 8 s on 12 questions). The full ≥ 50-question accuracy run is SHP-019.
 
 ## Test plan
 - Unit/integration: `tests/qa/test_service.py`, `tests/qa/test_time.py`, `tests/db/test_sandbox.py`, `tests/api/test_answers.py` (LLM mocked with `tests/qa/fake_llm.py`).
@@ -44,3 +44,4 @@ A Vietnamese question about the shop's data gets an exact, verifiable answer: te
 ## Log
 - 2026-11-30: added the `openai` dependency (approved). Added to `specs/domains.md`: "bán chạy" ranks by revenue and shows units sold; the out-of-scope reply text. Answer traces are JSON files next to the warehouse (`docs/architecture.md` §3).
 - 2026-11-30: real-model run blocked by the expired OpenAI key; pipeline verified on the real sample with scripted plans.
+- 2026-11-30: with the new key: 12/12 right, 5,5–11,6 s. Profile now cached per warehouse version (−0,6 s) and `qa_answer.v1` follow-up rules tightened (no repeats, no unsupported forecasts): 12/12 right, 2,5–8,4 s. No eval set yet (SHP-019) for a before/after accuracy figure.
