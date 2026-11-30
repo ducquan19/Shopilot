@@ -1,0 +1,761 @@
+{
+  "runAt": "2026-11-30T13:24:01+07:00",
+  "questions": 65,
+  "correct": 61,
+  "accuracy": 93.8,
+  "byCategory": {
+    "colloquial": {
+      "questions": 6,
+      "correct": 6,
+      "accuracy": 100.0
+    },
+    "comparison": {
+      "questions": 6,
+      "correct": 6,
+      "accuracy": 100.0
+    },
+    "follow_up": {
+      "questions": 5,
+      "correct": 5,
+      "accuracy": 100.0
+    },
+    "lookup": {
+      "questions": 13,
+      "correct": 9,
+      "accuracy": 69.2
+    },
+    "multi_filter": {
+      "questions": 7,
+      "correct": 7,
+      "accuracy": 100.0
+    },
+    "no_data": {
+      "questions": 7,
+      "correct": 7,
+      "accuracy": 100.0
+    },
+    "ranking": {
+      "questions": 8,
+      "correct": 8,
+      "accuracy": 100.0
+    },
+    "relative_time": {
+      "questions": 13,
+      "correct": 13,
+      "accuracy": 100.0
+    }
+  },
+  "averageSeconds": 7.78,
+  "p90Seconds": 9.57,
+  "wrong": [
+    {
+      "id": "L03",
+      "category": "lookup",
+      "question": "Doanh thu năm 2025 là bao nhiêu?",
+      "correct": false,
+      "reasons": [
+        "kind error (expected answer)"
+      ],
+      "seconds": 0.49,
+      "kind": "error",
+      "text": "Có lỗi, vui lòng thử lại"
+    },
+    {
+      "id": "L04",
+      "category": "lookup",
+      "question": "Giá trị đơn trung bình tháng 7/2026?",
+      "correct": false,
+      "reasons": [
+        "kind error (expected answer)"
+      ],
+      "seconds": 0.44,
+      "kind": "error",
+      "text": "Có lỗi, vui lòng thử lại"
+    },
+    {
+      "id": "L05",
+      "category": "lookup",
+      "question": "Tháng 5/2026 bán được bao nhiêu sản phẩm?",
+      "correct": false,
+      "reasons": [
+        "kind error (expected answer)"
+      ],
+      "seconds": 30.97,
+      "kind": "error",
+      "text": "Có lỗi, vui lòng thử lại"
+    },
+    {
+      "id": "L06",
+      "category": "lookup",
+      "question": "Tỷ lệ hủy đơn tháng 6/2026 là bao nhiêu?",
+      "correct": false,
+      "reasons": [
+        "kind error (expected answer)"
+      ],
+      "seconds": 24.54,
+      "kind": "error",
+      "text": "Có lỗi, vui lòng thử lại"
+    }
+  ],
+  "results": [
+    {
+      "id": "L01",
+      "category": "lookup",
+      "question": "Doanh thu tháng 3/2026 là bao nhiêu?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 12.53,
+      "kind": "answer",
+      "text": "Doanh thu tháng 3/2026 (01/03/2026 – 31/03/2026) là 309.206.500đ."
+    },
+    {
+      "id": "L02",
+      "category": "lookup",
+      "question": "Tháng 12/2025 bán được bao nhiêu đơn?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 39.4,
+      "kind": "answer",
+      "text": "Số đơn Tháng 12/2025 (01/12/2025 – 31/12/2025) là 4.294."
+    },
+    {
+      "id": "L03",
+      "category": "lookup",
+      "question": "Doanh thu năm 2025 là bao nhiêu?",
+      "correct": false,
+      "reasons": [
+        "kind error (expected answer)"
+      ],
+      "seconds": 0.49,
+      "kind": "error",
+      "text": "Có lỗi, vui lòng thử lại"
+    },
+    {
+      "id": "L04",
+      "category": "lookup",
+      "question": "Giá trị đơn trung bình tháng 7/2026?",
+      "correct": false,
+      "reasons": [
+        "kind error (expected answer)"
+      ],
+      "seconds": 0.44,
+      "kind": "error",
+      "text": "Có lỗi, vui lòng thử lại"
+    },
+    {
+      "id": "L05",
+      "category": "lookup",
+      "question": "Tháng 5/2026 bán được bao nhiêu sản phẩm?",
+      "correct": false,
+      "reasons": [
+        "kind error (expected answer)"
+      ],
+      "seconds": 30.97,
+      "kind": "error",
+      "text": "Có lỗi, vui lòng thử lại"
+    },
+    {
+      "id": "L06",
+      "category": "lookup",
+      "question": "Tỷ lệ hủy đơn tháng 6/2026 là bao nhiêu?",
+      "correct": false,
+      "reasons": [
+        "kind error (expected answer)"
+      ],
+      "seconds": 24.54,
+      "kind": "error",
+      "text": "Có lỗi, vui lòng thử lại"
+    },
+    {
+      "id": "L07",
+      "category": "lookup",
+      "question": "Tháng 4/2026 có bao nhiêu khách hàng mua hàng?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 20.11,
+      "kind": "answer",
+      "text": "Tháng 4/2026 (01/04/2026 – 30/04/2026) có 240 khách hàng mua hàng."
+    },
+    {
+      "id": "L08",
+      "category": "lookup",
+      "question": "Lợi nhuận gộp tháng 3/2026 là bao nhiêu?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 6.86,
+      "kind": "answer",
+      "text": "Lợi nhuận gộp tháng 3/2026 (01/03/2026 – 31/03/2026) là 211.430.015đ, chưa gồm GrabFood, ShopeeFood (thiếu giá vốn)."
+    },
+    {
+      "id": "L09",
+      "category": "lookup",
+      "question": "Doanh thu ngày 01/09/2026?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 9.57,
+      "kind": "answer",
+      "text": "Doanh thu ngày 01/09/2026 (01/09/2026) là 16.598.500đ."
+    },
+    {
+      "id": "L10",
+      "category": "lookup",
+      "question": "Doanh thu quý 1 năm 2026?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 5.73,
+      "kind": "answer",
+      "text": "Doanh thu quý 1 năm 2026 (01/01/2026 – 31/03/2026) là 803.820.500đ."
+    },
+    {
+      "id": "R01",
+      "category": "relative_time",
+      "question": "Doanh thu tháng này là bao nhiêu?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 5.98,
+      "kind": "answer",
+      "text": "Doanh thu tháng này (01/09/2026 – 14/09/2026) là 194.460.500đ; tháng này chưa trọn kỳ, tính đến 14/09/2026."
+    },
+    {
+      "id": "R02",
+      "category": "relative_time",
+      "question": "Doanh thu tháng trước là bao nhiêu?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 5.63,
+      "kind": "answer",
+      "text": "Doanh thu tháng trước (01/08/2026 – 31/08/2026) là 421.295.000đ."
+    },
+    {
+      "id": "R03",
+      "category": "relative_time",
+      "question": "Doanh thu 7 ngày qua?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 6.01,
+      "kind": "answer",
+      "text": "Doanh thu 7 ngày qua (08/09/2026 – 14/09/2026) là 96.721.000đ."
+    },
+    {
+      "id": "R04",
+      "category": "relative_time",
+      "question": "30 ngày gần đây có bao nhiêu đơn?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 5.92,
+      "kind": "answer",
+      "text": "Trong 30 ngày gần đây (16/08/2026 – 14/09/2026), có 5.338 đơn."
+    },
+    {
+      "id": "R05",
+      "category": "relative_time",
+      "question": "Doanh thu tuần này?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 7.37,
+      "kind": "answer",
+      "text": "Doanh thu tuần này (14/09/2026) là 13.752.500đ; tuần này chưa trọn kỳ, tính đến 14/09/2026."
+    },
+    {
+      "id": "R06",
+      "category": "relative_time",
+      "question": "Doanh thu tuần trước là bao nhiêu?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 5.74,
+      "kind": "answer",
+      "text": "Doanh thu tuần trước (07/09/2026 – 13/09/2026) là 98.397.000đ."
+    },
+    {
+      "id": "R07",
+      "category": "relative_time",
+      "question": "Doanh thu quý này?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 5.99,
+      "kind": "answer",
+      "text": "Doanh thu quý này (01/07/2026 – 14/09/2026) là 975.698.000đ; quý này chưa trọn kỳ, tính đến 14/09/2026."
+    },
+    {
+      "id": "R08",
+      "category": "relative_time",
+      "question": "Quý trước doanh thu bao nhiêu?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 5.61,
+      "kind": "answer",
+      "text": "Quý trước (01/04/2026 – 30/06/2026), doanh thu là 987.898.500đ."
+    },
+    {
+      "id": "R09",
+      "category": "relative_time",
+      "question": "Doanh thu năm nay là bao nhiêu?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 6.83,
+      "kind": "answer",
+      "text": "Doanh thu năm nay (01/01/2026 – 14/09/2026) là 2.767.417.000đ; kỳ này chưa trọn, tính đến 14/09/2026."
+    },
+    {
+      "id": "R10",
+      "category": "relative_time",
+      "question": "Năm ngoái cửa hàng có doanh thu bao nhiêu?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 5.93,
+      "kind": "answer",
+      "text": "Năm ngoái (01/01/2025 – 31/12/2025), cửa hàng có doanh thu 2.961.440.000đ."
+    },
+    {
+      "id": "R11",
+      "category": "relative_time",
+      "question": "Doanh thu dịp Tết vừa rồi?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 8.07,
+      "kind": "answer",
+      "text": "Doanh thu dịp Tết vừa rồi (03/02/2026 – 24/02/2026) là 151.836.500đ."
+    },
+    {
+      "id": "R12",
+      "category": "relative_time",
+      "question": "Doanh thu hôm nay?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 6.33,
+      "kind": "answer",
+      "text": "Doanh thu hôm nay (14/09/2026) là 13.752.500đ."
+    },
+    {
+      "id": "R13",
+      "category": "relative_time",
+      "question": "Hôm qua bán được bao nhiêu tiền?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 5.52,
+      "kind": "answer",
+      "text": "Hôm qua (13/09/2026), doanh thu đạt 10.467.000đ."
+    },
+    {
+      "id": "C01",
+      "category": "comparison",
+      "question": "Tháng vừa rồi doanh thu cao hơn tháng 2 bao nhiêu?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 6.96,
+      "kind": "answer",
+      "text": "Tháng vừa rồi (01/08/2026 – 31/08/2026), doanh thu 421.295.000đ cao hơn tháng 2 (01/02/2026 – 28/02/2026) 199.205.500đ, với chênh lệch 222.089.500đ và thay đổi +111,5%."
+    },
+    {
+      "id": "C02",
+      "category": "comparison",
+      "question": "Doanh thu tháng 8 so với tháng 7 tăng bao nhiêu phần trăm?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 6.37,
+      "kind": "answer",
+      "text": "Doanh thu tháng 8 (01/08/2026 – 31/08/2026) cao hơn tháng 7 (01/07/2026 – 31/07/2026), chênh lệch 61.352.500đ, thay đổi +17,0%."
+    },
+    {
+      "id": "C03",
+      "category": "comparison",
+      "question": "Doanh thu quý 2 chênh lệch bao nhiêu so với quý 1 năm 2026?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 7.87,
+      "kind": "answer",
+      "text": "Doanh thu quý 2 (01/04/2026 – 30/06/2026) cao hơn quý 1 năm 2026 (01/01/2026 – 31/03/2026) 184.078.000đ, thay đổi +22,9%."
+    },
+    {
+      "id": "C04",
+      "category": "comparison",
+      "question": "Số đơn tháng 8/2026 so với tháng 8/2025?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 7.01,
+      "kind": "answer",
+      "text": "Tháng 8/2026 (01/08/2026 – 31/08/2026) có 5.523 đơn, cao hơn tháng 8/2025 (01/08/2025 – 31/08/2025) là 1.627 đơn, thay đổi +41,8%."
+    },
+    {
+      "id": "C05",
+      "category": "comparison",
+      "question": "Tháng này so với tháng trước doanh thu thế nào?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 7.38,
+      "kind": "answer",
+      "text": "Doanh thu tháng này (01/09/2026 – 14/09/2026) là 194.460.500đ, thấp hơn tháng trước (01/08/2026 – 14/08/2026), với chênh lệch 1.088.000đ và thay đổi −0,6%. Đây là so sánh cùng số ngày; tháng này chưa trọn kỳ, tính đến 14/09/2026."
+    },
+    {
+      "id": "C06",
+      "category": "comparison",
+      "question": "Năm nay doanh thu tăng bao nhiêu so với năm ngoái?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 7.4,
+      "kind": "answer",
+      "text": "Doanh thu năm nay (01/01/2026 – 14/09/2026) cao hơn năm ngoái (01/01/2025 – 14/09/2025) 818.481.500đ, tương ứng thay đổi +42,0%. Đây là so sánh cùng số ngày; năm nay chưa trọn kỳ, tính đến 14/09/2026."
+    },
+    {
+      "id": "K01",
+      "category": "ranking",
+      "question": "Top 5 sản phẩm bán chạy quý này?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 11.93,
+      "kind": "answer",
+      "text": "Top 5 sản phẩm bán chạy quý này (01/07/2026 – 14/09/2026) theo số lượng là Trà sữa trân châu (L) (1.732; 91.185.000đ), Cà phê sữa (M) (1.377; 39.919.000đ), Trà đào cam sả (M) (963; 37.521.000đ), Bạc xỉu (M) (910; 30.454.000đ) và Trà sữa trân châu (M) (862; 37.889.000đ). Quý này chưa trọn kỳ, tính đến 14/09/2026; doanh thu theo sản phẩm chỉ tính tiền hàng, chưa gồm phụ thu của đơn."
+    },
+    {
+      "id": "K02",
+      "category": "ranking",
+      "question": "Sản phẩm nào bán chạy nhất tháng 8?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 6.34,
+      "kind": "answer",
+      "text": "Trong tháng 8 (01/08/2026 – 31/08/2026), bán chạy nhất là Trà sữa trân châu (L), với 1.115 sản phẩm bán ra và doanh thu 58.914.000đ."
+    },
+    {
+      "id": "K03",
+      "category": "ranking",
+      "question": "3 món có doanh thu thấp nhất năm nay?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 6.22,
+      "kind": "answer",
+      "text": "3 món có doanh thu thấp nhất năm nay (01/01/2026 – 14/09/2026) là Bánh mì que pate: 1.425.000đ, Topping Thạch cà phê: 8.368.000đ và Topping Kem cheese: 9.924.000đ. Năm nay chưa trọn kỳ, tính đến 14/09/2026; doanh thu theo sản phẩm chỉ tính tiền hàng, chưa gồm phụ thu của đơn."
+    },
+    {
+      "id": "K04",
+      "category": "ranking",
+      "question": "Kênh nào mang lại doanh thu cao nhất tháng 8?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 8.05,
+      "kind": "answer",
+      "text": "Tháng 8 (01/08/2026 – 31/08/2026), Cửa hàng mang lại doanh thu cao nhất với 315.329.500đ."
+    },
+    {
+      "id": "K05",
+      "category": "ranking",
+      "question": "Ngày nào trong tuần bán được nhiều nhất?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 5.66,
+      "kind": "answer",
+      "text": "Thứ Ba bán được nhiều nhất, với doanh thu 947.456.000đ trong toàn bộ dữ liệu (01/02/2025 – 14/09/2026)."
+    },
+    {
+      "id": "K06",
+      "category": "ranking",
+      "question": "Tháng nào trong năm 2025 có doanh thu cao nhất?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 7.05,
+      "kind": "answer",
+      "text": "Tháng 12/2025 có doanh thu cao nhất trong năm 2025 (01/01/2025 – 31/12/2025), đạt 305.753.500đ."
+    },
+    {
+      "id": "K07",
+      "category": "ranking",
+      "question": "Top 3 món bán được nhiều ly nhất tháng 7/2026?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 7.04,
+      "kind": "answer",
+      "text": "Top 3 món bán được nhiều ly nhất trong tháng 7/2026 (01/07/2026 – 31/07/2026) là Cà phê sữa (M) với 552 ly, Trà đào cam sả (M) với 402 ly và Cà phê đen (M) với 380 ly."
+    },
+    {
+      "id": "M01",
+      "category": "multi_filter",
+      "question": "Doanh thu GrabFood tháng 8/2026?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 6.32,
+      "kind": "answer",
+      "text": "Doanh thu GrabFood tháng 8/2026 (01/08/2026 – 31/08/2026) là 62.019.500đ."
+    },
+    {
+      "id": "M02",
+      "category": "multi_filter",
+      "question": "Số đơn ShopeeFood quý này?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 5.71,
+      "kind": "answer",
+      "text": "ShopeeFood có 849 đơn trong quý này (01/07/2026 – 14/09/2026). Quý này chưa trọn kỳ, tính đến 14/09/2026."
+    },
+    {
+      "id": "M03",
+      "category": "multi_filter",
+      "question": "Doanh thu Trà sữa trân châu (L) tháng 8/2026?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 5.7,
+      "kind": "answer",
+      "text": "Doanh thu Trà sữa trân châu (L) tháng 8/2026 (01/08/2026 – 31/08/2026) là 58.914.000đ."
+    },
+    {
+      "id": "M04",
+      "category": "multi_filter",
+      "question": "Cà phê sữa (M) bán được bao nhiêu ly ở Cửa hàng tháng 7/2026?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 6.72,
+      "kind": "answer",
+      "text": "Cà phê sữa (M) bán được 532 ly tại Cửa hàng trong tháng 7/2026 (01/07/2026 – 31/07/2026)."
+    },
+    {
+      "id": "M05",
+      "category": "multi_filter",
+      "question": "Doanh thu từng kênh tháng 8/2026?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 6.26,
+      "kind": "answer",
+      "text": "Tháng 8/2026 (01/08/2026 – 31/08/2026), doanh thu từng kênh là: Cửa hàng 315.329.500đ, GrabFood 62.019.500đ và ShopeeFood 43.946.000đ."
+    },
+    {
+      "id": "M06",
+      "category": "multi_filter",
+      "question": "Doanh thu Hồng trà sữa (M) năm nay?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 6.37,
+      "kind": "answer",
+      "text": "Doanh thu Hồng trà sữa (M) năm nay (01/01/2026 – 14/09/2026) là 65.306.000đ; năm nay chưa trọn kỳ, tính đến 14/09/2026."
+    },
+    {
+      "id": "F01a",
+      "category": "lookup",
+      "question": "Doanh thu tháng 8/2026 là bao nhiêu?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 5.49,
+      "kind": "answer",
+      "text": "Doanh thu tháng 8/2026 (01/08/2026 – 31/08/2026) là 421.295.000đ."
+    },
+    {
+      "id": "F01b",
+      "category": "follow_up",
+      "question": "Còn tháng 7 thì sao?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 6.82,
+      "kind": "answer",
+      "text": "Doanh thu tháng 7 (01/07/2026 – 31/07/2026) là 359.942.500đ."
+    },
+    {
+      "id": "F02a",
+      "category": "ranking",
+      "question": "Top 5 sản phẩm bán chạy quý này là gì?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 12.78,
+      "kind": "answer",
+      "text": "Quý này (01/07/2026 – 14/09/2026), top 5 sản phẩm bán chạy theo số lượng là Trà sữa trân châu (L) (1.732; 91.185.000đ), Cà phê sữa (M) (1.377; 39.919.000đ), Trà sữa trân châu (M) (862; 37.889.000đ), Trà đào cam sả (M) (963; 37.521.000đ) và Bạc xỉu (M) (910; 30.454.000đ). Quý này chưa trọn kỳ, tính đến 14/09/2026; doanh thu theo sản phẩm chỉ tính tiền hàng, chưa gồm phụ thu của đơn."
+    },
+    {
+      "id": "F02b",
+      "category": "follow_up",
+      "question": "Thế còn quý trước?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 7.83,
+      "kind": "answer",
+      "text": "Quý trước (01/04/2026 – 30/06/2026), Trà sữa trân châu (M) dẫn đầu doanh thu với 45.254.000đ và 1.041 sản phẩm bán ra; tiếp theo là Trà đào cam sả (M) với 44.225.000đ, 1.135 sản phẩm và Cà phê sữa (M) với 43.037.000đ, 1.485 sản phẩm. Doanh thu theo sản phẩm chỉ tính tiền hàng, chưa gồm phụ thu của đơn."
+    },
+    {
+      "id": "F03a",
+      "category": "multi_filter",
+      "question": "Doanh thu GrabFood tháng 8?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 8.22,
+      "kind": "answer",
+      "text": "Doanh thu GrabFood tháng 8 (01/08/2026 – 31/08/2026) là 62.019.500đ."
+    },
+    {
+      "id": "F03b",
+      "category": "follow_up",
+      "question": "Còn ShopeeFood thì sao?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 6.32,
+      "kind": "answer",
+      "text": "ShopeeFood đạt doanh thu 43.946.000đ trong tháng 8 (01/08/2026 – 31/08/2026)."
+    },
+    {
+      "id": "F04a",
+      "category": "lookup",
+      "question": "Số đơn tháng vừa rồi là bao nhiêu?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 5.35,
+      "kind": "answer",
+      "text": "Tháng vừa rồi (01/08/2026 – 31/08/2026) có 5.523 đơn."
+    },
+    {
+      "id": "F04b",
+      "category": "follow_up",
+      "question": "So với cùng kỳ năm ngoái?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 6.92,
+      "kind": "answer",
+      "text": "Số đơn tháng vừa rồi (01/08/2026 – 31/08/2026) là 5.523, cao hơn cùng kỳ năm ngoái (01/08/2025 – 31/08/2025) với chênh lệch 1.627 đơn, thay đổi +41,8%."
+    },
+    {
+      "id": "F05a",
+      "category": "lookup",
+      "question": "Doanh thu tháng 3/2026?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 6.8,
+      "kind": "answer",
+      "text": "Doanh thu tháng 3/2026 (01/03/2026 – 31/03/2026) là 309.206.500đ."
+    },
+    {
+      "id": "F05b",
+      "category": "follow_up",
+      "question": "Theo từng kênh thì sao?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 6.2,
+      "kind": "answer",
+      "text": "Trong tháng 3/2026 (01/03/2026 – 31/03/2026), doanh thu cao nhất là Cửa hàng với 300.362.500đ, tiếp theo là GrabFood với 5.693.000đ và ShopeeFood với 3.151.000đ."
+    },
+    {
+      "id": "Q01",
+      "category": "colloquial",
+      "question": "tháng rồi kiếm được bao nhiêu",
+      "correct": true,
+      "reasons": [],
+      "seconds": 6.84,
+      "kind": "answer",
+      "text": "Tháng rồi (01/08/2026 – 31/08/2026), doanh thu là 421.295.000đ."
+    },
+    {
+      "id": "Q02",
+      "category": "colloquial",
+      "question": "doanh thu thang 2",
+      "correct": true,
+      "reasons": [],
+      "seconds": 5.75,
+      "kind": "answer",
+      "text": "Doanh thu tháng 2 (01/02/2026 – 28/02/2026) là 199.205.500đ."
+    },
+    {
+      "id": "Q03",
+      "category": "colloquial",
+      "question": "tuần trước bán đc bao nhiêu đơn",
+      "correct": true,
+      "reasons": [],
+      "seconds": 5.36,
+      "kind": "answer",
+      "text": "Tuần trước (07/09/2026 – 13/09/2026) bán được 1.216 đơn."
+    },
+    {
+      "id": "Q04",
+      "category": "colloquial",
+      "question": "mon nao ban chay nhat thang 8",
+      "correct": true,
+      "reasons": [],
+      "seconds": 7.84,
+      "kind": "answer",
+      "text": "Món bán chạy nhất tháng 8 (01/08/2026 – 31/08/2026) là Trà sữa trân châu (L), bán được 1.115 sản phẩm, doanh thu 58.914.000đ."
+    },
+    {
+      "id": "Q05",
+      "category": "colloquial",
+      "question": "Tết vừa rồi bán được bao nhiêu tiền vậy?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 6.15,
+      "kind": "answer",
+      "text": "Tết vừa rồi (03/02/2026 – 24/02/2026), doanh thu là 151.836.500đ."
+    },
+    {
+      "id": "Q06",
+      "category": "colloquial",
+      "question": "lãi gộp tháng 8 được nhiêu",
+      "correct": true,
+      "reasons": [],
+      "seconds": 6.06,
+      "kind": "answer",
+      "text": "Lãi gộp tháng 8 (01/08/2026 – 31/08/2026) là 223.063.957đ, chưa gồm GrabFood, ShopeeFood (thiếu giá vốn)."
+    },
+    {
+      "id": "N01",
+      "category": "no_data",
+      "question": "Doanh thu năm 2024 là bao nhiêu?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 8.26,
+      "kind": "not_found",
+      "text": "Không tìm thấy thông tin này trong dữ liệu"
+    },
+    {
+      "id": "N02",
+      "category": "no_data",
+      "question": "Còn bao nhiêu hàng tồn kho?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 2.7,
+      "kind": "not_found",
+      "text": "Không tìm thấy thông tin này trong dữ liệu"
+    },
+    {
+      "id": "N03",
+      "category": "no_data",
+      "question": "Doanh thu kênh Lazada tháng 8?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 4.41,
+      "kind": "not_found",
+      "text": "Không tìm thấy thông tin này trong dữ liệu"
+    },
+    {
+      "id": "N04",
+      "category": "no_data",
+      "question": "Chi phí quảng cáo tháng 8 là bao nhiêu?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 3.55,
+      "kind": "not_found",
+      "text": "Không tìm thấy thông tin này trong dữ liệu"
+    },
+    {
+      "id": "N05",
+      "category": "no_data",
+      "question": "Doanh thu tháng 12/2026?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 5.31,
+      "kind": "no_data",
+      "text": "Dữ liệu chỉ có từ 01/02/2025 đến 14/09/2026."
+    },
+    {
+      "id": "N06",
+      "category": "no_data",
+      "question": "Lương nhân viên tháng 8 là bao nhiêu?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 3.39,
+      "kind": "not_found",
+      "text": "Không tìm thấy thông tin này trong dữ liệu"
+    },
+    {
+      "id": "N07",
+      "category": "no_data",
+      "question": "Hôm nay trời có mưa không?",
+      "correct": true,
+      "reasons": [],
+      "seconds": 3.1,
+      "kind": "out_of_scope",
+      "text": "Shopilot chỉ trả lời câu hỏi về dữ liệu bán hàng của cửa hàng bạn."
+    }
+  ],
+  "systemErrors": 4
+}
