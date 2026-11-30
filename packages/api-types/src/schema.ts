@@ -1110,13 +1110,14 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description Saved. */
+                /** @description Saved. A `not_relevant` recommendation is hidden until its signal changes (`specs/domains.md` §9). */
                 204: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content?: never;
                 };
+                400: components["responses"]["ValidationError"];
                 404: components["responses"]["NotFound"];
             };
         };
