@@ -40,18 +40,19 @@ The "Shop mẫu" sample workspace is built from a synthetic POS export of a drin
 - `specs/domains.md` §2–7, §9 · `specs/features.md` F02, F13 · ADR-0005 · ADR-0006 · `DESIGN.md` → Screens (sample numbers)
 
 ## Acceptance criteria
-- [ ] Running `build_sample.py` twice produces byte-identical `don-hang-online.csv`; `build_expected.py` twice produces byte-identical `expected.json`.
-- [ ] `expected.json` revenue for a month equals, over completed POS orders in that month, "Tổng sau giảm giá" minus 15.000đ for the orders whose gap is exactly 15.000đ (manifest rule `exclude`), plus the completed online "Thành tiền"; the test re-derives it.
-- [ ] Duplicated lines are counted once: for every POS order, the deduplicated line total equals "Tổng tiền hàng".
-- [ ] ≥ 5 signal types from `specs/domains.md` §9 fire, each listed in `expected.json` with its proving numbers.
-- [ ] ≥ 4 products have different names in the two sources, listed in `expected.json` under their group.
+- [x] Running `build_sample.py` twice produces byte-identical `don-hang-online.csv`; `build_expected.py` twice produces byte-identical `expected.json`.
+- [x] `expected.json` revenue for a month equals, over completed POS orders in that month, "Tổng sau giảm giá" minus 15.000đ for the orders whose gap is exactly 15.000đ (manifest rule `exclude`), plus the completed online "Thành tiền"; the test re-derives it.
+- [x] Duplicated lines are counted once: for every POS order, the deduplicated line total equals "Tổng tiền hàng".
+- [x] ≥ 5 signal types from `specs/domains.md` §9 fire, each listed in `expected.json` with its proving numbers.
+- [x] ≥ 4 products have different names in the two sources, listed in `expected.json` under their group.
 - [ ] `DESIGN.md` → Screens sample numbers (shop type, "Dữ liệu đến …", KPIs, channels) are updated to the generated values in the same PR, after review by the frontend owner.
-- [ ] No data file other than `README.md` and `manifest.json` under `data/sample/` is tracked by git.
+- [x] No data file other than `README.md` and `manifest.json` under `data/sample/` is tracked by git.
 
 ## Test plan
-- Unit: `tests/scripts/test_build_expected.py` on a small fixture (2 orders, one with a duplicated line, one with a fee, one cancelled) checks each §6 rule; `test_build_sample.py` checks determinism and the planted name variants.
+- Unit: `tests/sample_data/test_build_expected.py` on a small fixture (2 orders, one with a duplicated line, one with a fee, one cancelled) checks each §6 rule; `tests/sample_data/test_build_sample.py` checks determinism and the planted name variants.
 - Manual: open `don-hang-online.csv` in Excel/LibreOffice; check Vietnamese text and dates display correctly.
 
 ## Log
 - 2026-11-29: created; owner B (AI & Frontend).
 - 2026-11-30: switched from three generated marketplace files to the POS export (direction B). Specs updated: `specs/domains.md` §2, §4, §6 and `specs/features.md` F02; ADR-0006 proposed. Data files stay out of git.
+- 2026-11-30: scripts, tests and `docs/sample-data.md` done. 5 signal types fire (rising product, channel shift, slow mover, strong weekday, high returns). Open: `DESIGN.md` → Screens numbers (drinks shop, data to 14/09/2026, 08/2026 revenue 421.295.000đ) need the frontend owner; gross profit when a sales set has no cost is not defined in `specs/domains.md` §6.
