@@ -223,3 +223,45 @@ def orders_with_extra_amount_query(where: str = "TRUE", *, line_filter: bool = F
     return (
         f"SELECT count(*) FROM {ORDERS_VIEW} WHERE ({where}) AND {COMPLETED} AND extra_amount > 0"
     )
+
+
+# ── signal inputs (§9). Same definitions as the metrics above. ──
+
+
+def last_sale_query() -> str:
+    """Last completed sale date per product (slow mover)."""
+    return (
+        f"SELECT product, max(event_date) AS value FROM {LINES_VIEW} "
+        f"WHERE {COMPLETED} AND product IS NOT NULL GROUP BY product ORDER BY product"
+    )
+
+
+def product_return_counts_query(where: str = "TRUE") -> str:
+    """Per product: completed orders and returned orders containing it (high returns)."""
+    order = "(sales_set || '|' || record_id)"
+    return (
+        f"SELECT product, count(DISTINCT {order}) FILTER (WHERE {COMPLETED}) AS completed, "
+        f"count(DISTINCT {order}) FILTER (WHERE status = 'returned') AS returned "
+        f"FROM {LINES_VIEW} WHERE ({where}) AND product IS NOT NULL GROUP BY product "
+        "ORDER BY product"
+    )
+
+
+def small_orders_query(where: str = "TRUE") -> str:
+    """Completed orders below half the AOV, all completed orders, and the AOV (small orders)."""
+    return (
+        f"WITH done AS (SELECT order_amount FROM {ORDERS_VIEW} WHERE ({where}) AND {COMPLETED}), "
+        "aov AS (SELECT coalesce(sum(order_amount), 0) / nullif(count(*), 0) AS value FROM done) "
+        "SELECT count(*) FILTER (WHERE order_amount < 0.5 * (SELECT value FROM aov)), count(*), "
+        "(SELECT value FROM aov) FROM done"
+    )
+
+
+def returning_customers_query(where: str = "TRUE") -> str:
+    """Revenue from customers with ≥ 2 completed orders, and all revenue with a customer."""
+    return (
+        "SELECT coalesce(sum(revenue) FILTER (WHERE n >= 2), 0), coalesce(sum(revenue), 0) "
+        "FROM (SELECT customer, count(*) AS n, coalesce(sum(order_amount), 0) AS revenue "
+        f"FROM {ORDERS_VIEW} WHERE ({where}) AND {COMPLETED} AND customer IS NOT NULL "
+        "GROUP BY customer)"
+    )

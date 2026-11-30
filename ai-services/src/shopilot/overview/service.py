@@ -14,7 +14,7 @@ import duckdb
 
 from shopilot.db.sandbox import open_sandbox, run_query
 from shopilot.qa.execute import change
-from shopilot.qa.profile import WorkspaceProfile, cached_profile
+from shopilot.qa.profile import WorkspaceProfile, cached_profile, has_semantic_views
 from shopilot.qa.time import (
     Anchor,
     Period,
@@ -25,8 +25,8 @@ from shopilot.qa.time import (
     range_status,
     resolve_period,
 )
+from shopilot.recommendations.service import recommendations
 from shopilot.semantic.metrics import METRICS, MetricCode, metric_query, period_filter
-from shopilot.semantic.views import LINES_VIEW, ORDERS_VIEW
 
 OverviewPeriod = Literal["last_month", "this_quarter", "this_year", "all"]
 OVERVIEW_PERIODS: tuple[OverviewPeriod, ...] = ("last_month", "this_quarter", "this_year", "all")
@@ -34,6 +34,7 @@ OVERVIEW_PERIODS: tuple[OverviewPeriod, ...] = ("last_month", "this_quarter", "t
 KPI_METRICS: tuple[MetricCode, ...] = ("revenue", "order_count", "aov", "units_sold")
 MONEY_METRICS: frozenset[MetricCode] = frozenset({"revenue", "aov"})
 TOP_PRODUCTS = 10
+TOP_RECOMMENDATIONS = 3
 
 PERIOD_LABELS: dict[OverviewPeriod, str] = {
     "last_month": "tháng vừa rồi",
@@ -178,15 +179,6 @@ def _months(rows: list[tuple[str, int]], start: date, end: date) -> list[tuple[s
     return months
 
 
-def _has_views(connection: duckdb.DuckDBPyConnection) -> bool:
-    rows = run_query(
-        connection,
-        "SELECT count(*) FROM information_schema.tables "
-        f"WHERE table_schema = 'main' AND table_name IN ('{ORDERS_VIEW}', '{LINES_VIEW}')",
-    ).rows
-    return bool(rows) and rows[0][0] == 2
-
-
 def _empty(today: date) -> dict[str, Any]:
     period = resolve_period(TimeExpr(kind="last_month", label=PERIOD_LABELS["last_month"]), today)
     return {
@@ -245,7 +237,6 @@ def build_overview(
             }
             for channel, revenue in channels
         ],
-        # SHP-017 fills this with the 3 highest-impact recommendations.
         "topRecommendations": [],
     }
 
@@ -256,9 +247,12 @@ def overview(warehouse: Path, key: OverviewPeriod, today: date) -> dict[str, Any
         return _empty(today)
     connection = open_sandbox(warehouse)
     try:
-        if not _has_views(connection):
+        if not has_semantic_views(connection):
             # A new workspace: the warehouse exists, nothing has been imported yet.
             return _empty(today)
-        return build_overview(connection, cached_profile(connection, warehouse), key, today)
+        body = build_overview(connection, cached_profile(connection, warehouse), key, today)
     finally:
         connection.close()
+    # F09: the 3 highest-impact recommendations of "Tháng này" (sorted by `rank`).
+    body["topRecommendations"] = recommendations(warehouse, "month")["items"][:TOP_RECOMMENDATIONS]
+    return body

@@ -16,6 +16,7 @@ from shopilot.api.schemas import AnswerRequest
 from shopilot.db.connection import connect
 from shopilot.overview.service import overview, parse_period
 from shopilot.qa.service import AnswerStore, answer_question
+from shopilot.recommendations.service import recommendations
 from shopilot.semantic.model import SemanticModel
 from tests.qa.fake_llm import FakeLLM, plan, time
 from tests.qa.test_service import NOW, SALES, SALES_MODEL, build_warehouse
@@ -95,7 +96,10 @@ def test_charts_cover_the_full_range_top_products_and_channels(warehouse: Path) 
         {"channel": "GrabFood", "revenue": 300_000, "sharePct": 58.8},
         {"channel": "Cửa hàng", "revenue": 210_000, "sharePct": 41.2},
     ]
-    assert body["topRecommendations"] == []
+    # F09: the 3 highest-impact recommendations of "Tháng này".
+    top = recommendations(warehouse, "month")["items"]
+    assert len(top) > 3
+    assert body["topRecommendations"] == top[:3]
 
 
 def test_overview_equals_the_chatbot_answer_for_the_same_period(warehouse: Path) -> None:

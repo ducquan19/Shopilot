@@ -16,12 +16,19 @@ from pydantic import BaseModel
 from starlette.responses import Response
 
 from shopilot.api.imports import create_import_router
-from shopilot.api.schemas import AnswerRequest, Overview, RowSet, WorkspaceStatus
+from shopilot.api.schemas import (
+    AnswerRequest,
+    Overview,
+    RecommendationList,
+    RowSet,
+    WorkspaceStatus,
+)
 from shopilot.db.connection import connect
 from shopilot.jobs.clean_staged import clean_staged_files
 from shopilot.llm.client import LLMError, OpenAIStructuredLLM, StructuredLLM
 from shopilot.overview.service import overview, parse_period
 from shopilot.qa.service import TIMEZONE, AnswerStore, answer_question, answer_source_rows
+from shopilot.recommendations.service import parse_horizon, recommendations
 
 logger = logging.getLogger(__name__)
 
@@ -203,6 +210,25 @@ def create_app(
             )
         body = overview(workspace_database_path(workspace_id), key, datetime.now(TIMEZONE).date())
         return JSONResponse(Overview.model_validate(body).model_dump(by_alias=True, mode="json"))
+
+    @app.get(
+        "/internal/v1/workspaces/{workspaceId}/recommendations",
+        dependencies=[Depends(require_internal_token)],
+    )
+    def workspace_recommendations(
+        workspace_id: Annotated[UUID, ApiPath(alias="workspaceId")],
+        horizon: str | None = None,
+    ) -> JSONResponse:
+        key = parse_horizon(horizon)
+        if key is None:
+            return JSONResponse(
+                status_code=400,
+                content={"code": "VALIDATION_ERROR", "message": "Khoảng đề xuất không hợp lệ."},
+            )
+        body = recommendations(workspace_database_path(workspace_id), key)
+        return JSONResponse(
+            RecommendationList.model_validate(body).model_dump(by_alias=True, mode="json")
+        )
 
     return app
 

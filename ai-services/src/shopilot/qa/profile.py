@@ -19,6 +19,7 @@ import duckdb
 from shopilot.db.sandbox import run_query
 from shopilot.formatting import format_date
 from shopilot.semantic.metrics import METRICS, MetricCode
+from shopilot.semantic.views import LINES_VIEW, ORDERS_VIEW
 
 SAMPLE_VALUES = 5
 MATCH_CUTOFF = 0.8
@@ -91,6 +92,16 @@ def _scalar(connection: duckdb.DuckDBPyConnection, sql: str) -> object:
 
 def _values(connection: duckdb.DuckDBPyConnection, sql: str) -> tuple[str, ...]:
     return tuple(str(row[0]) for row in run_query(connection, sql, max_rows=5_000).rows)
+
+
+def has_semantic_views(connection: duckdb.DuckDBPyConnection) -> bool:
+    """False for a new workspace: the warehouse exists but nothing has been imported yet."""
+    rows = run_query(
+        connection,
+        "SELECT count(*) FROM information_schema.tables "
+        f"WHERE table_schema = 'main' AND table_name IN ('{ORDERS_VIEW}', '{LINES_VIEW}')",
+    ).rows
+    return bool(rows) and rows[0][0] == 2
 
 
 def load_profile(connection: duckdb.DuckDBPyConnection) -> WorkspaceProfile:
