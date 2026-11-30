@@ -45,6 +45,24 @@
       "sourceName": "Giao hàng online"
     }
   ],
+  "roles": {
+    "DanhSachHoaDon.xlsx": {
+      "Mã hóa đơn": "record_id",
+      "Thời gian": "event_time",
+      "Mã KH": "customer",
+      "Tổng sau giảm giá": "amount",
+      "Trạng thái": "status"
+    }
+  },
+  "notSales": [
+    "DanhSachSanPham.xlsx",
+    "DanhSachKhachHang.xlsx",
+    "DanhSachDonViTinh.xlsx",
+    "BaoCaoTonKho.xlsx",
+    "DanhSachNhapHang.xlsx",
+    "DanhSachChiTietNhapHang.xlsx",
+    "SoQuy.xlsx"
+  ],
   "rules": [
     {
       "type": "order_amount_gap",
@@ -76,6 +94,11 @@
       "type": "table_purpose",
       "file": "BaoCaoTonKho.xlsx",
       "option": "not_sales"
+    },
+    {
+      "type": "duplicate_rows",
+      "file": "don-hang-online.csv",
+      "option": "keep"
     }
   ],
   "productGroups": [
