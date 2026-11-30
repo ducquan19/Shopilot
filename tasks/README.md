@@ -88,7 +88,7 @@ Plan: 29/11 foundation · 30/11 data in · 01/12 answers and recommendations · 
 |---|---|---|---|---|---|---|---|---|
 | SHP-032 | Frontend scaffold and shared repo configs | — | frontend, root | B | P0 | — | 29/11 AM | done |
 | SHP-001 | Backend, ai-services and infra scaffold | — | backend, ai-services, infra | A | P0 | 032 | 29/11 AM | done |
-| SHP-003 | Sample dataset and ground truth | F02 | ai-services, data | B | P0 | — | 29/11 AM | in_review |
+| SHP-003 | Sample dataset and ground truth | F02 | ai-services, data | B | P0 | — | 29/11 AM | done |
 | SHP-027 | Backend data proxy (mirroring rule) | F03–F10 | backend | A | P0 | 001 | 29/11 | done |
 | SHP-024 | Design tokens, app shell, shared components | — | frontend | B | P0 | 032 | 29/11 | done |
 | SHP-004 | Auth and sessions (API) | F01 | backend, ai-services | A | P0 | 001 | 29/11 | done |

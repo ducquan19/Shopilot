@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | in_review |
+| Status | done |
 | Priority | P0 |
 | Feature | F02 (also used by F13, demo video) |
 | Area | ai-services, data |
@@ -57,3 +57,4 @@ The "Shop mẫu" sample workspace is built from a synthetic POS export of a drin
 - 2026-11-30: switched from three generated marketplace files to the POS export (direction B). Specs updated: `specs/domains.md` §2, §4, §6 and `specs/features.md` F02; ADR-0006 proposed. Data files stay out of git.
 - 2026-11-30: scripts, tests and `docs/sample-data.md` done. 5 signal types fire (rising product, channel shift, slow mover, strong weekday, high returns). Open: `DESIGN.md` → Screens numbers (drinks shop, data to 14/09/2026, 08/2026 revenue 421.295.000đ) need the frontend owner (gross profit rule added to `specs/domains.md` §6 on 2026-11-30).
 - 2026-11-30: `DESIGN.md` → Screens rewritten with the drinks-shop numbers from `expected.json` (08/2026 = "tháng vừa rồi", data to 14/09/2026). MSW mocks and the landing page still show the old fashion-shop numbers; follow-up task to switch them.
+- 2026-11-30: merged (PRs #16, #19); done.
