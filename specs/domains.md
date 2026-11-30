@@ -126,6 +126,7 @@ Computed over **all sales sets** in the workspace, unless the question filters b
 - `units_sold` and `gross_profit` always use the line tables.
 - Order totals may include amounts that no line carries (for example a delivery fee). The workspace's `order_amount_gap` rule (section 4.1) decides whether each such amount is part of revenue. Order amounts are **never split across products**: when included gaps remain, revenue by product can add up to less than total revenue, and product-level answers add the note "Doanh thu theo sản phẩm chỉ tính tiền hàng, chưa gồm phụ thu của đơn" when the period has such orders.
 - If the order table has no `amount`, revenue is the sum of the line amounts.
+- When some sales sets have no `cost`, `gross_profit` covers only the others and the answer names the channels left out: "chưa gồm <kênh> (thiếu giá vốn)".
 
 | Metric | Definition | Required roles |
 |---|---|---|
@@ -137,7 +138,7 @@ Computed over **all sales sets** in the workspace, unless the question filters b
 | Return rate `return_rate` | returned orders / (completed + returned) | status |
 | Customer count `customer_count` | Number of distinct `customer`s with completed orders | customer |
 | Repeat rate `repeat_rate` | Customers with ≥ 2 orders in the period / customer count | customer |
-| Gross profit `gross_profit` | `revenue − Σ(quantity × cost)`, with revenue at line level (see above) | quantity, cost |
+| Gross profit `gross_profit` | `Σ line amount − Σ(quantity × cost)` over completed lines **that have a cost**; sales sets without a `cost` column are left out | quantity, cost |
 
 - "Doanh thu", "doanh số", "tiền bán được", "kiếm được" (all mean revenue / money earned) map to `revenue`.
 - If a required role is missing, answer "chưa có dữ liệu …" (no data yet for …) and suggest which kind of file to upload.

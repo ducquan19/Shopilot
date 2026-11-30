@@ -55,4 +55,4 @@ The "Shop mẫu" sample workspace is built from a synthetic POS export of a drin
 ## Log
 - 2026-11-29: created; owner B (AI & Frontend).
 - 2026-11-30: switched from three generated marketplace files to the POS export (direction B). Specs updated: `specs/domains.md` §2, §4, §6 and `specs/features.md` F02; ADR-0006 proposed. Data files stay out of git.
-- 2026-11-30: scripts, tests and `docs/sample-data.md` done. 5 signal types fire (rising product, channel shift, slow mover, strong weekday, high returns). Open: `DESIGN.md` → Screens numbers (drinks shop, data to 14/09/2026, 08/2026 revenue 421.295.000đ) need the frontend owner; gross profit when a sales set has no cost is not defined in `specs/domains.md` §6.
+- 2026-11-30: scripts, tests and `docs/sample-data.md` done. 5 signal types fire (rising product, channel shift, slow mover, strong weekday, high returns). Open: `DESIGN.md` → Screens numbers (drinks shop, data to 14/09/2026, 08/2026 revenue 421.295.000đ) need the frontend owner (gross profit rule added to `specs/domains.md` §6 on 2026-11-30).

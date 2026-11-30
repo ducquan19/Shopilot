@@ -43,7 +43,7 @@ Not firing: few-product dependence (top 3 = 15,9%), many small orders (18,4%).
 
 Revenue **421.295.000đ** (Cửa hàng 315.329.500đ, GrabFood 62.019.500đ, ShopeeFood 43.946.000đ), 5.523 orders, AOV 76.280đ, cancellation rate 2,26%, return rate 0,40%.
 
-`grossProfit` in `expected.json` counts only lines that have a cost. Online lines have no "Giá vốn", so gross profit covers the POS only (223.063.957đ in 08/2026). `specs/domains.md` §6 does not yet say what gross profit does when some sales sets have no cost.
+`grossProfit` in `expected.json` counts only lines that have a cost. Online lines have no "Giá vốn", so gross profit covers the POS only (223.063.957đ in 08/2026). This follows `specs/domains.md` §6: answers add "chưa gồm GrabFood, ShopeeFood (thiếu giá vốn)".
 
 ## Regenerate
 

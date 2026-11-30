@@ -1,7 +1,7 @@
 ---
 id: ADR-0007
 title: "Ask the user about shop-specific data conventions and keep the answers as a workspace rulebook"
-status: proposed
+status: accepted
 date: 2026-11-30
 deciders: [Quan]
 supersedes: []
@@ -88,3 +88,4 @@ sql = llm.write_sql(question, extra_instructions=rule)
 
 ## Changelog
 - 2026-11-30: Proposed by Quan
+- 2026-11-30: Accepted by Quan
