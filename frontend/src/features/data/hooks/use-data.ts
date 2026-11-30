@@ -75,3 +75,35 @@ export function useDeleteWorkspace() {
     },
   });
 }
+
+export const rulesKey = ["rules"] as const;
+
+/** Workspace rulebook, newest first ("Quy tắc dữ liệu", F06, domains §4.1). */
+export function useRules() {
+  return useQuery({ queryKey: rulesKey, queryFn: () => unwrap(api.GET("/api/v1/rules")) });
+}
+
+/** Change a rule's option. View rules change the numbers at once, so every data view refreshes. */
+export function useUpdateRule() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ ruleId, option }: { ruleId: string; option: string }) =>
+      unwrap(api.PATCH("/api/v1/rules/{ruleId}", { params: { path: { ruleId } }, body: { option } })),
+    onSuccess: () => queryClient.invalidateQueries(),
+  });
+}
+
+/** Delete a rule; its question is asked again at the next import that needs it (F06). */
+export function useDeleteRule() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (ruleId: string) => {
+      const { response } = await api.DELETE("/api/v1/rules/{ruleId}", {
+        params: { path: { ruleId } },
+      });
+      if (!response.ok && response.status !== 404)
+        throw new Error(`Delete failed: ${response.status}`);
+    },
+    onSuccess: () => queryClient.invalidateQueries(),
+  });
+}

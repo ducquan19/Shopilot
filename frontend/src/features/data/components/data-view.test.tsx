@@ -1,10 +1,12 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { http, HttpResponse } from "msw";
 import { vi } from "vitest";
 
 import { resetDataMocks } from "@/mocks/data-handlers";
 import { resetImportMocks } from "@/mocks/imports-handlers";
 import { server } from "@/mocks/node";
+import { resetRulesMocks } from "@/mocks/rules-handlers";
 import { currentSession, demoMe, resetMockSession, startSession } from "@/mocks/session";
 
 import { DataView } from "./data-view";
@@ -35,6 +37,7 @@ afterEach(() => {
   resetMockSession();
   resetDataMocks();
   resetImportMocks();
+  resetRulesMocks();
   vi.clearAllMocks();
 });
 afterAll(() => server.close());
@@ -107,5 +110,92 @@ describe("Dữ liệu (F06)", () => {
       "href",
       "/data/upload",
     );
+  });
+});
+
+describe("Quy tắc dữ liệu (F06, domains §4.1)", () => {
+  async function openRules() {
+    renderData();
+    await screen.findByRole("table", { name: "Bảng dữ liệu" });
+    openTab("Quy tắc dữ liệu");
+    return screen.findByRole("table", { name: "Quy tắc dữ liệu" });
+  }
+
+  function ruleRow(table: HTMLElement, subject: string) {
+    const row = within(table).getByText(subject).closest("tr");
+    if (!row) throw new Error("rule row not found");
+    return row;
+  }
+
+  it("lists every rule with its option, when it applies, and where it came from", async () => {
+    const table = await openRules();
+    const gap = ruleRow(table, "Khoản 15.000đ ngoài tiền món của đơn (DanhSachHoaDon)");
+    expect(
+      within(gap).getByLabelText("Lựa chọn cho Khoản 15.000đ ngoài tiền món của đơn (DanhSachHoaDon)"),
+    ).toHaveValue("exclude");
+    expect(within(gap).getByText("Áp dụng ngay")).toBeInTheDocument();
+    expect(within(gap).getByText("02/11/2026 08:05")).toBeInTheDocument();
+    const duplicates = ruleRow(table, "Dòng trùng hoàn toàn trong bảng DanhSachHoaDonChiTiet");
+    expect(within(duplicates).getByText("Áp dụng cho lần nhập sau")).toBeInTheDocument();
+    expect(within(table).getAllByRole("row")).toHaveLength(7);
+  });
+
+  it("changes a rule's option with PATCH", async () => {
+    let sent: unknown = null;
+    server.events.on("request:start", async ({ request }) => {
+      if (request.method === "PATCH") sent = await request.clone().json();
+    });
+    const table = await openRules();
+    const select = within(table).getByLabelText("Lựa chọn cho Bảng SoQuy");
+    expect(select).toHaveValue("not_sales");
+    fireEvent.change(select, { target: { value: "sales" } });
+    await waitFor(() => expect(sent).toEqual({ option: "sales" }));
+    await waitFor(() =>
+      expect(screen.getByLabelText("Lựa chọn cho Bảng SoQuy")).toHaveValue("sales"),
+    );
+  });
+
+  it("shows the error message when a change is refused", async () => {
+    server.use(
+      http.patch("*/api/v1/rules/:ruleId", () =>
+        HttpResponse.json(
+          { code: "INVALID_ANSWER", message: "Lựa chọn không hợp lệ" },
+          { status: 400 },
+        ),
+      ),
+    );
+    const table = await openRules();
+    fireEvent.change(within(table).getByLabelText("Lựa chọn cho Bảng SoQuy"), {
+      target: { value: "sales" },
+    });
+    expect(await screen.findByRole("alert")).toHaveTextContent("Lựa chọn không hợp lệ");
+  });
+
+  it("deletes a rule after confirming", async () => {
+    const table = await openRules();
+    fireEvent.click(within(table).getByRole("button", { name: "Xóa quy tắc Bảng BaoCaoTonKho" }));
+    const dialog = await screen.findByRole("dialog", { name: "Xóa quy tắc?" });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Xóa" }));
+    await waitFor(() => expect(screen.queryByText("Bảng BaoCaoTonKho")).not.toBeInTheDocument());
+  });
+
+  it("shows the empty state", async () => {
+    server.use(http.get("*/api/v1/rules", () => HttpResponse.json([])));
+    renderData();
+    await screen.findByRole("table", { name: "Bảng dữ liệu" });
+    openTab("Quy tắc dữ liệu");
+    expect(await screen.findByText("Chưa có quy tắc nào")).toBeInTheDocument();
+  });
+
+  it("shows the error state with a retry", async () => {
+    server.use(
+      http.get("*/api/v1/rules", () =>
+        HttpResponse.json({ code: "INTERNAL_ERROR", message: "x" }, { status: 500 }),
+      ),
+    );
+    renderData();
+    await screen.findByRole("table", { name: "Bảng dữ liệu" });
+    openTab("Quy tắc dữ liệu");
+    expect(await screen.findByRole("button", { name: "Thử lại" })).toBeInTheDocument();
   });
 });
