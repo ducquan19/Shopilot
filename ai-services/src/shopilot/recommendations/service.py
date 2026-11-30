@@ -219,7 +219,8 @@ def _ratio(value: float, digits: int = 1) -> str:
 
 
 def _evidence(label: str, value: float, fmt: str, question: str) -> dict[str, Any]:
-    number: float | int = round(value) if fmt != "percent" else round(value, 2)
+    # Percentages at display precision (one decimal), so the card shows the finding's number.
+    number: float | int = round(value) if fmt != "percent" else round(value, 1)
     return {"label": label, "value": number, "format": fmt, "question": question}
 
 
@@ -583,8 +584,8 @@ def high_returns(ctx: Context, window: Window) -> list[dict[str, Any]]:
                 area="product",
                 title=f"Xem lại chất lượng {product}",
                 finding=(
-                    f"Tỷ lệ trả lại của {product} là {_pct(rate, 2)}, trong khi trung bình các "
-                    f"món là {_pct(average, 2)} ({window.label})."
+                    f"Tỷ lệ trả lại của {product} là {_pct(rate)}, trong khi trung bình các "
+                    f"món là {_pct(average)} ({window.label})."
                 ),
                 evidence=[
                     _evidence(product, rate, "percent", question),

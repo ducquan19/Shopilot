@@ -218,6 +218,18 @@ def test_channel_shift(tmp_path: Path, grab: int, fires: bool) -> None:
     assert titles == expected
 
 
+def test_percent_evidence_matches_the_finding(tmp_path: Path) -> None:
+    # Cửa hàng 08/2026: 18.600.000 / 21.921.700 = 84,8474% → "84,8%", not 84,85 → "84,9%".
+    data = Data().add(date(2026, 8, 15), "Món 1", 3_321_700, channel="GrabFood")
+    store = next(
+        item
+        for item in fired(run(tmp_path, data), "channel_shift")
+        if item["title"] == "Tỷ trọng Cửa hàng đang giảm"
+    )
+    assert "xuống 84,8% (08/2026)" in store["finding"]
+    assert [e["value"] for e in store["evidence"]] == [100.0, 84.8]
+
+
 # High returns: a product's return rate ≥ 2× the average, with ≥ 20 orders.
 @pytest.mark.parametrize(
     ("product", "returns", "fires"),
