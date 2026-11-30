@@ -27,6 +27,7 @@ const config: AppConfig = {
 /** Workspaces holding data in the fake ai-services. */
 let filled = new Set<string>();
 let cloneFails = false;
+let deleted: string[] = [];
 const createdUsers: string[] = [];
 
 const appPromise = (async () => {
@@ -41,6 +42,10 @@ const appPromise = (async () => {
         if (filled.has(workspaceId)) return "not_empty";
         filled.add(workspaceId);
         return "cloned";
+      },
+      deleteWorkspace: async (workspaceId) => {
+        deleted.push(workspaceId);
+        filled.delete(workspaceId);
       },
     },
   });
@@ -57,6 +62,7 @@ function cookieOf(response: { headers: { "set-cookie"?: string | string[] } }): 
 afterEach(async () => {
   filled = new Set();
   cloneFails = false;
+  deleted = [];
   if (createdUsers.length > 0) {
     await pool.query("DELETE FROM users WHERE id = ANY($1::uuid[])", [createdUsers.splice(0)]);
   }
@@ -163,5 +169,66 @@ describe("demo workspace (F02)", () => {
 
     const anonymous = await app.inject({ method: "POST", url: "/api/v1/workspace/sample-data" });
     expect(anonymous.statusCode).toBe(401);
+  });
+});
+
+describe("delete workspace (F06)", () => {
+  it("needs the exact workspace name, then recreates an owner's workspace empty", async () => {
+    const app = await appPromise;
+    const signup = await app.inject({
+      method: "POST",
+      url: "/api/v1/auth/signup",
+      payload: {
+        email: `owner-${Date.now()}@example.com`,
+        password: "correct horse battery staple",
+      },
+    });
+    const me = signup.json();
+    createdUsers.push(me.user.id);
+    const cookie = cookieOf(signup);
+    await app.inject({ method: "POST", url: "/api/v1/workspace/sample-data", headers: { cookie } });
+
+    const mismatch = await app.inject({
+      method: "DELETE",
+      url: "/api/v1/workspace",
+      headers: { cookie },
+      payload: { confirmName: "sai tên" },
+    });
+    expect(mismatch.statusCode).toBe(400);
+    expect(mismatch.json().code).toBe("CONFIRM_NAME_MISMATCH");
+    expect(deleted).toEqual([]);
+
+    const removed = await app.inject({
+      method: "DELETE",
+      url: "/api/v1/workspace",
+      headers: { cookie },
+      payload: { confirmName: me.workspace.name },
+    });
+    expect(removed.statusCode).toBe(204);
+    expect(deleted).toEqual([me.workspace.id]);
+    const after = await app.inject({ method: "GET", url: "/api/v1/me", headers: { cookie } });
+    expect(after.json().workspace).toMatchObject({ id: me.workspace.id, isEmpty: true });
+  });
+
+  it("deletes a demo user and signs them out", async () => {
+    const app = await appPromise;
+    const demo = await app.inject({ method: "POST", url: "/api/v1/auth/demo" });
+    const me = demo.json();
+    createdUsers.push(me.user.id);
+    const cookie = cookieOf(demo);
+    const removed = await app.inject({
+      method: "DELETE",
+      url: "/api/v1/workspace",
+      headers: { cookie },
+      payload: { confirmName: "Shop mẫu" },
+    });
+    expect(removed.statusCode).toBe(204);
+    expect(String(removed.headers["set-cookie"])).toContain("shopilot_session=;");
+    const after = await app.inject({ method: "GET", url: "/api/v1/me", headers: { cookie } });
+    expect(after.statusCode).toBe(401);
+    const user = await pool.query("SELECT count(*)::int AS n FROM users WHERE id = $1", [
+      me.user.id,
+    ]);
+    expect(user.rows[0].n).toBe(0);
   });
 });

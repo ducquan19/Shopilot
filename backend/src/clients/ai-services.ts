@@ -11,6 +11,8 @@ export interface AiServicesWorkspaceClient extends AiServicesHealthClient {
   workspaceIsEmpty(workspaceId: string): Promise<boolean>;
   /** Copies the pre-built sample workspace (F02); "not_empty" when it already has data. */
   cloneSample(workspaceId: string): Promise<"cloned" | "not_empty">;
+  /** Deletes all data, files, catalog, groups and rules of the workspace (F06). */
+  deleteWorkspace(workspaceId: string): Promise<void>;
 }
 
 export interface AiServicesProxyClient {
@@ -56,6 +58,18 @@ export function createAiServicesClient(
         if (!response.ok) throw new Error("AI_SERVICES_WORKSPACE_INIT_FAILED");
       } catch {
         throw new Error("AI_SERVICES_WORKSPACE_INIT_FAILED");
+      }
+    },
+    async deleteWorkspace(workspaceId) {
+      try {
+        const response = await fetch(new URL(`/internal/v1/workspaces/${workspaceId}`, baseUrl), {
+          method: "DELETE",
+          headers: { "X-Internal-Token": internalToken },
+          signal: AbortSignal.timeout(30_000),
+        });
+        if (response.status !== 204) throw new Error("AI_SERVICES_WORKSPACE_DELETE_FAILED");
+      } catch {
+        throw new Error("AI_SERVICES_WORKSPACE_DELETE_FAILED");
       }
     },
     async cloneSample(workspaceId) {

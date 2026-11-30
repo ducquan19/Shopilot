@@ -83,7 +83,11 @@ export async function buildApp(
   registerErrorHandler(app);
   await registerHealthRoutes(app, { database, aiServices });
   await registerAuthRoutes(app, { pool: database, aiServices, config });
-  await registerWorkspaceRoutes(app, { pool: database, aiServices });
+  await registerWorkspaceRoutes(app, {
+    pool: database,
+    aiServices,
+    secureCookies: config.NODE_ENV === "production",
+  });
   await registerDataProxyRoutes(app, {
     aiServices: createAiServicesProxyClient(config.AI_SERVICES_URL, config.INTERNAL_TOKEN),
   });

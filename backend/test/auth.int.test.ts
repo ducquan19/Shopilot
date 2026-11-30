@@ -38,6 +38,7 @@ const appPromise = (async () => {
       },
       workspaceIsEmpty: async () => !workspaceHasTables,
       cloneSample: async () => "cloned",
+      deleteWorkspace: async () => undefined,
     },
   });
 })();
