@@ -29,4 +29,4 @@ The demo shows the same "Shop mẫu" as `DESIGN.md` → Screens (drinks shop, PO
 
 ## Log
 - 2026-11-30: created and implemented. Found and fixed an SHP-014 bug on the way: trace `rowCount` for a comparison counted only the last period (now 8.566 rows for 08/2026 vs 02/2026; `DESIGN.md` Screens 3 said 8.354, updated to 8.566).
-- 2026-11-30: decided to follow the contract: `monthlyRevenue` keeps the full data range, so the overview line chart ends with the partial month 09/2026 (01–14/09). `DESIGN.md` Screens 2 still pictures 12 full months.
+- 2026-11-30: decided to follow the contract: `monthlyRevenue` keeps the full data range, so the overview line chart ends with the partial month 09/2026 (01–14/09). `DESIGN.md` Screens 2 updated to match (02/2025–09/2026).
