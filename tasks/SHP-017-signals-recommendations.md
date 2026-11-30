@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | in_review |
+| Status | done |
 | Priority | P0 |
 | Feature | F10, F09 (`specs/features.md`) |
 | Area | ai-services |
@@ -40,3 +40,4 @@
 ## Log
 - 2026-11-30: created; owner changed from A to B. Implemented. Contract: `400 ValidationError` added to `/api/v1/recommendations` (required `horizon`).
 - 2026-11-30: `DESIGN.md` Screens 2 and 4, the MSW fixtures (`frontend/src/mocks/sample-recommendations.ts`, exported from this service on the sample warehouse) and the `/dev` showcase now show exactly what the service returns. Percent evidence is rounded once to one decimal so it matches the finding (74,8%, not 74,85 → 74,9%).
+- 2026-11-30: merged into main; done.

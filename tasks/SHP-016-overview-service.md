@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | in_review |
+| Status | done |
 | Priority | P0 |
 | Feature | F09 (`specs/features.md`) |
 | Area | ai-services |
@@ -32,3 +32,4 @@
 ## Log
 - 2026-11-30: created; owner changed from A to B.
 - 2026-11-30: implemented. `overview/service.py` (`overview`, `build_overview`, `previous_period`, `parse_period`) and `GET /internal/v1/workspaces/{workspaceId}/overview` (400 `VALIDATION_ERROR` for an unknown `period`). KPIs through `metric_query`, periods through `resolve_period` + `align_to_partial` + `range_status`, % change through the Q&A `change()`. Months without sales are 0 in `monthlyRevenue`; a freshly initialized workspace (DuckDB file, no views) gets the empty overview. On the sample warehouse every period equals `expected.json` and the SHP-036 mocks (08/2026: 421.295.000đ +17,0%, 5.523 +12,8%, 76.280đ +3,7%, 10.470 +12,3%; channels 74,8 / 14,7 / 10,4%). `topRecommendations` stays `[]` until SHP-017.
+- 2026-11-30: merged into main; done.
