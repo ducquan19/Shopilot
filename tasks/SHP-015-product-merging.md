@@ -29,3 +29,4 @@ After an import the user sees "Có N nhóm sản phẩm có thể trùng", confi
 
 ## Log
 - 2026-12-01: created; owner changed from A to B. Implemented.
+- 2026-12-01: sample workspace rebuilt with `build_sample_workspace.py`: 12/12 manifest groups confirmed; top products and recommendations use the merged names ("Trà sữa trân châu (L)").
