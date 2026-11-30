@@ -141,6 +141,7 @@ Computed over **all sales sets** in the workspace, unless the question filters b
 | Gross profit `gross_profit` | `Σ line amount − Σ(quantity × cost)` over completed lines **that have a cost**; sales sets without a `cost` column are left out | quantity, cost |
 
 - "Doanh thu", "doanh số", "tiền bán được", "kiếm được" (all mean revenue / money earned) map to `revenue`.
+- "Bán chạy", "bán nhiều nhất" (best-selling) ranks products by `revenue`, highest first, and also shows `units_sold`.
 - If a required role is missing, answer "chưa có dữ liệu …" (no data yet for …) and suggest which kind of file to upload.
 - Difference = A − B; % change = (A − B) / |B|. If B = 0, do not compute %.
 - Display: money as `182.450.000đ` (or `182,5 triệu` in summaries), percentages rounded to 1 decimal place, comma as decimal separator.
@@ -175,7 +176,7 @@ Every answer states the anchor used. If rule 1 applies but data only goes up to 
 - Every number in an answer must come from the query result. If the check fails, retry once; if it still fails, show only the result table.
 - Follow-up questions inherit the metric, period, and filters of the previous question unless stated otherwise.
 - Questions about the future are answered with the forecast in section 9 and marked as an estimate.
-- Questions unrelated to the business's data are declined briefly, with suggested relevant questions.
+- Questions unrelated to the business's data are declined briefly with "Shopilot chỉ trả lời câu hỏi về dữ liệu bán hàng của cửa hàng bạn." and suggested relevant questions.
 - Read-only queries (SELECT) only, 10-second timeout, at most 1,000 rows displayed.
 - Sent to the LLM: the data catalog, at most 5 sample values per column, and query results up to 200 rows. **Never send whole tables.**
 

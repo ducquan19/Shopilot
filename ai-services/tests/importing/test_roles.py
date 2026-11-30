@@ -4,7 +4,6 @@ from datetime import date, datetime
 from typing import cast
 
 import pytest
-from openai.types.responses import ResponseInputItemParam
 from pydantic import BaseModel
 
 from shopilot.importing import roles
@@ -202,14 +201,25 @@ def test_llm_fallback_sends_only_names_and_at_most_five_samples(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setenv("OPENAI_MODEL_FAST", "test-fast-model")
+    monkeypatch.setenv("OPENAI_API_KEY", "test-api-key")
+    monkeypatch.setenv("INTERNAL_TOKEN", "test-internal-token")
     captured: dict[str, object] = {}
 
     def fake_structured[Model: BaseModel](
-        *, model: str, schema: type[Model], messages: list[ResponseInputItemParam]
+        self: object,
+        *,
+        tier: str,
+        schema: type[Model],
+        instructions: str,
+        input: str,
+        purpose: str,
     ) -> Model:
-        captured["model"] = model
+        del self
+        captured["tier"] = tier
         captured["schema"] = schema
-        captured["messages"] = messages
+        captured["instructions"] = instructions
+        captured["input"] = input
+        captured["purpose"] = purpose
         return cast(
             Model,
             RoleDetectionResponse(
@@ -230,17 +240,17 @@ def test_llm_fallback_sends_only_names_and_at_most_five_samples(
             ),
         )
 
-    monkeypatch.setattr(roles.llm_client, "structured", fake_structured)
+    monkeypatch.setattr(roles.OpenAIStructuredLLM, "structured", fake_structured)
     rows = [[f"sample-{index}", f"private-{index}"] for index in range(8)]
     table = _raw_table([("mystery", "text"), ("Notes", "text")], rows)
 
     staged = stage_table(table, staged_table_id="staged-1")
 
-    messages = cast(list[ResponseInputItemParam], captured["messages"])
-    user_message = cast(dict[str, object], messages[1])
-    payload = json.loads(cast(str, user_message["content"]))
-    assert captured["model"] == "test-fast-model"
+    payload = json.loads(cast(str, captured["input"]))
+    assert captured["tier"] == "fast"
     assert captured["schema"] is RoleDetectionResponse
+    assert captured["instructions"] == roles.load_prompt("column-role-detection-v1")
+    assert captured["purpose"] == "column_role_detection"
     assert payload == {
         "columns": [
             {

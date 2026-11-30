@@ -1,48 +1,70 @@
-"""Shared OpenAI Responses API client with structured output."""
+"""The only OpenAI entry point (ADR-0002): timeout 20 s, 1 retry, token usage logged."""
+
+from __future__ import annotations
 
 import logging
-import os
-from functools import lru_cache
+import time
+from typing import Literal, Protocol, TypeVar
 
 from openai import OpenAI, OpenAIError
-from openai.types.responses import ResponseInputItemParam
 from pydantic import BaseModel
 
-logger = logging.getLogger(__name__)
+from shopilot.config import Settings
+
+LOGGER = logging.getLogger("shopilot.llm")
+TIMEOUT_SECONDS = 20.0
+MAX_RETRIES = 1
+
+Tier = Literal["strong", "fast"]
+SchemaT = TypeVar("SchemaT", bound=BaseModel)
 
 
-class LLMConfigurationError(RuntimeError):
-    """Raised when the shared LLM client is not configured."""
+class LLMError(RuntimeError):
+    """The model call failed or returned nothing usable."""
 
 
-LLMCallError = OpenAIError
+class StructuredLLM(Protocol):
+    def structured(
+        self, *, tier: Tier, schema: type[SchemaT], instructions: str, input: str, purpose: str
+    ) -> SchemaT: ...
 
 
-@lru_cache(maxsize=1)
-def _client() -> OpenAI:
-    api_key = os.getenv("OPENAI_API_KEY")
-    if not api_key:
-        raise LLMConfigurationError("OPENAI_API_KEY must be configured")
-    return OpenAI(api_key=api_key, timeout=20.0, max_retries=1)
-
-
-def structured[StructuredModel: BaseModel](
-    *,
-    model: str,
-    schema: type[StructuredModel],
-    messages: list[ResponseInputItemParam],
-) -> StructuredModel:
-    """Call the Responses API and return its schema-validated parsed result."""
-    response = _client().responses.parse(model=model, input=messages, text_format=schema)
-    if response.output_parsed is None:
-        raise ValueError("The LLM response did not contain structured output")
-    if response.usage is not None:
-        logger.info(
-            "LLM call completed",
-            extra={
-                "model": model,
-                "input_tokens": response.usage.input_tokens,
-                "output_tokens": response.usage.output_tokens,
-            },
+class OpenAIStructuredLLM:
+    def __init__(self, settings: Settings) -> None:
+        if not settings.openai_api_key:
+            raise LLMError("OPENAI_API_KEY is not configured")
+        self._client = OpenAI(
+            api_key=settings.openai_api_key, timeout=TIMEOUT_SECONDS, max_retries=MAX_RETRIES
         )
-    return response.output_parsed
+        self._models: dict[Tier, str] = {
+            "strong": settings.openai_model_strong,
+            "fast": settings.openai_model_fast,
+        }
+
+    def structured(
+        self, *, tier: Tier, schema: type[SchemaT], instructions: str, input: str, purpose: str
+    ) -> SchemaT:
+        model = self._models[tier]
+        if not model:
+            raise LLMError(f"model for tier {tier} is not configured")
+        started = time.perf_counter()
+        try:
+            response = self._client.responses.parse(
+                model=model, instructions=instructions, input=input, text_format=schema
+            )
+        except OpenAIError as error:
+            LOGGER.warning("llm call failed purpose=%s model=%s", purpose, model)
+            raise LLMError("model call failed") from error
+        usage = response.usage
+        LOGGER.info(
+            "llm call purpose=%s model=%s ms=%d input_tokens=%s output_tokens=%s",
+            purpose,
+            model,
+            (time.perf_counter() - started) * 1000,
+            usage.input_tokens if usage else None,
+            usage.output_tokens if usage else None,
+        )
+        parsed = response.output_parsed
+        if parsed is None:
+            raise LLMError("model returned no parsed output")
+        return parsed

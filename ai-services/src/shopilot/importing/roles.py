@@ -5,7 +5,6 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
-import os
 import re
 import unicodedata
 from collections import defaultdict
@@ -15,11 +14,11 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Literal, TypedDict
 
-from openai.types.responses import ResponseInputItemParam
 from pydantic import BaseModel, ConfigDict, Field
 
+from shopilot.config import get_settings
 from shopilot.importing.models import RawTable
-from shopilot.llm import client as llm_client
+from shopilot.llm.client import LLMError, OpenAIStructuredLLM
 from shopilot.llm.prompts import load_prompt
 from shopilot.semantic.metrics import METRICS
 
@@ -359,16 +358,16 @@ def _rule_detection(column_name: str, inferred_type: str) -> _ColumnDetection:
 
 
 def _role_response(columns: list[PromptColumn]) -> RoleDetectionResponse:
-    prompt = load_prompt("column-role-detection-v1.md")
+    prompt = load_prompt("column-role-detection-v1")
     payload = json.dumps({"columns": columns}, ensure_ascii=False, separators=(",", ":"))
-    messages: list[ResponseInputItemParam] = [
-        {"role": "system", "content": prompt},
-        {"role": "user", "content": payload},
-    ]
-    model = os.getenv("OPENAI_MODEL_FAST")
-    if not model:
-        raise llm_client.LLMConfigurationError("OPENAI_MODEL_FAST must be configured")
-    return llm_client.structured(model=model, schema=RoleDetectionResponse, messages=messages)
+    client = OpenAIStructuredLLM(get_settings())
+    return client.structured(
+        tier="fast",
+        schema=RoleDetectionResponse,
+        instructions=prompt,
+        input=payload,
+        purpose="column_role_detection",
+    )
 
 
 def _apply_llm_fallback(
@@ -413,8 +412,7 @@ def _apply_llm_fallback(
         if set(suggestions) != requested_names:
             raise ValueError("LLM returned an incomplete column set")
     except (
-        llm_client.LLMCallError,
-        llm_client.LLMConfigurationError,
+        LLMError,
         ValueError,
         TimeoutError,
     ) as error:
