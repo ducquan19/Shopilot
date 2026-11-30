@@ -10,69 +10,86 @@ type ErrorBody = Schemas["Error"];
 
 /** Tables and batches of "Shop mẫu" (DESIGN.md → Screens 7). */
 function demoTables(): DataTable[] {
-  const range = { start: "2025-11-01", end: "2026-11-15" };
-  const orderColumns = (names: [string, Schemas["SemanticRole"] | null, Schemas["DataType"]][]) =>
+  const range = { start: "2025-02-01", end: "2026-09-14" };
+  const columns = (names: [string, Schemas["SemanticRole"] | null, Schemas["DataType"]][]) =>
     names.map(([name, role, dataType]) => ({ name, role, dataType, description: null }));
   return [
     {
-      id: "tbl-shopee",
-      name: "Shopee - Đơn hàng",
-      sourceName: "Shopee",
+      id: "tbl-pos-orders",
+      name: "Cửa hàng - DanhSachHoaDon",
+      sourceName: "Cửa hàng",
       kind: "transaction",
-      rowCount: 1842,
+      rowCount: 78_847,
       dateRange: range,
-      columns: orderColumns([
-        ["Mã đơn hàng", "record_id", "text"],
-        ["Ngày đặt hàng", "event_time", "datetime"],
-        ["Tên sản phẩm", "product", "text"],
-        ["Số lượng", "quantity", "integer"],
-        ["Tổng giá trị đơn hàng (VND)", "amount", "money"],
-        ["Trạng thái đơn hàng", "status", "text"],
+      columns: columns([
+        ["Mã hóa đơn", "record_id", "text"],
+        ["Thời gian", "event_time", "datetime"],
+        ["Mã KH", "customer", "text"],
+        ["Tổng sau giảm giá", "amount", "money"],
+        ["Trạng thái", "status", "text"],
         ["Ghi chú", null, "text"],
       ]),
     },
     {
-      id: "tbl-tiktok",
-      name: "TikTok Shop",
-      sourceName: "TikTok Shop",
+      id: "tbl-pos-lines",
+      name: "Cửa hàng - DanhSachHoaDonChiTiet",
+      sourceName: "Cửa hàng",
       kind: "transaction",
-      rowCount: 1117,
+      rowCount: 126_186,
       dateRange: range,
-      columns: orderColumns([
-        ["Order ID", "record_id", "text"],
-        ["Created Time", "event_time", "datetime"],
-        ["Product Name", "product", "text"],
-        ["Quantity", "quantity", "integer"],
-        ["Order Amount", "amount", "money"],
-        ["Order Status", "status", "text"],
-      ]),
-    },
-    {
-      id: "tbl-facebook",
-      name: "Facebook - Sổ bán hàng",
-      sourceName: "Facebook",
-      kind: "transaction",
-      rowCount: 604,
-      dateRange: range,
-      columns: orderColumns([
-        ["Mã đơn", "record_id", "text"],
-        ["Ngày bán", "event_time", "date"],
-        ["Sản phẩm", "product", "text"],
-        ["SL", "quantity", "integer"],
+      columns: columns([
+        ["Mã hóa đơn", "record_id", "text"],
+        ["Tên hàng", "product", "text"],
+        ["Số lượng", "quantity", "integer"],
         ["Thành tiền", "amount", "money"],
+        ["Giá vốn", "cost", "money"],
       ]),
     },
     {
-      id: "tbl-products",
-      name: "Danh mục sản phẩm",
-      sourceName: "Nội bộ",
+      id: "tbl-online",
+      name: "Giao hàng online - don-hang-online",
+      sourceName: "Giao hàng online",
+      kind: "transaction",
+      rowCount: 4994,
+      dateRange: { start: "2026-03-15", end: "2026-09-14" },
+      columns: columns([
+        ["Mã đơn", "record_id", "text"],
+        ["Ngày giờ", "event_time", "datetime"],
+        ["Kênh", "channel", "text"],
+        ["Món", "product", "text"],
+        ["Số lượng", "quantity", "integer"],
+        ["Thành tiền", "amount", "money"],
+        ["Trạng thái", "status", "text"],
+      ]),
+    },
+    {
+      id: "tbl-pos-products",
+      name: "Cửa hàng - DanhSachSanPham",
+      sourceName: "Cửa hàng",
       kind: "reference",
-      rowCount: 86,
+      rowCount: 50,
       dateRange: null,
-      columns: orderColumns([
-        ["Tên SP", "product", "text"],
-        ["Danh mục", "category", "text"],
-        ["Giá nhập", "cost", "money"],
+      columns: columns([
+        ["Mã hàng", null, "text"],
+        ["Tên hàng", "product", "text"],
+        ["Nhóm hàng(3 Cấp)", "category", "text"],
+        ["Giá bán", "unit_price", "money"],
+        ["Giá vốn", "cost", "money"],
+      ]),
+    },
+    {
+      id: "tbl-pos-cashbook",
+      name: "Cửa hàng - SoQuy",
+      sourceName: "Cửa hàng",
+      kind: "reference",
+      rowCount: 78_673,
+      dateRange: range,
+      columns: columns([
+        ["Mã phiếu", null, "text"],
+        ["Thời gian", null, "datetime"],
+        ["Mã hóa đơn", null, "text"],
+        ["Phương thức thanh toán", null, "text"],
+        ["Giá trị", null, "money"],
       ]),
     },
   ];
@@ -89,20 +106,20 @@ function demoBatches(): ImportBatchSummary[] {
     {
       id: "batch-demo",
       status: "needs_confirmation",
-      createdAt: "2026-11-15T09:40:00+07:00",
-      fileNames: ["don-hang-shopee-T10.xlsx", "tiktok-orders.csv"],
+      createdAt: "2026-09-15T09:12:00+07:00",
+      fileNames: ["DanhSachHoaDon.xlsx", "DanhSachHoaDonChiTiet_1.xlsx"],
     },
     {
       id: "batch-failed",
       status: "failed",
-      createdAt: "2026-11-14T17:12:00+07:00",
+      createdAt: "2026-09-14T17:12:00+07:00",
       fileNames: ["backup.sql"],
     },
     {
       id: "batch-1",
       status: "completed",
-      createdAt: "2026-11-02T08:05:00+07:00",
-      fileNames: ["so-ban-hang-facebook.xlsx", "danh-muc-san-pham.csv"],
+      createdAt: "2026-09-14T08:05:00+07:00",
+      fileNames: ["don-hang-online.csv", "DanhSachSanPham.xlsx"],
     },
   ];
 }
@@ -143,13 +160,13 @@ export const dataHandlers = [
         table.columns.map((column, columnIndex) => {
           const value =
             column.dataType === "money"
-              ? 120_000 + ((index * 37_000 + columnIndex) % 400_000)
+              ? 29_000 + ((index * 17_000 + columnIndex) % 120_000)
               : column.dataType === "integer"
                 ? 1 + (index % 3)
                 : column.dataType === "datetime"
-                  ? `2026-10-${String((index % 28) + 1).padStart(2, "0")}T10:${String(index % 60).padStart(2, "0")}:00+07:00`
+                  ? `2026-08-${String((index % 28) + 1).padStart(2, "0")}T10:${String(index % 60).padStart(2, "0")}:00+07:00`
                   : column.dataType === "date"
-                    ? `2026-10-${String((index % 28) + 1).padStart(2, "0")}`
+                    ? `2026-08-${String((index % 28) + 1).padStart(2, "0")}`
                     : `${column.name} ${index + 1}`;
           return [`c${columnIndex}`, value];
         }),

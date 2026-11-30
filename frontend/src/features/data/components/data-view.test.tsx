@@ -46,18 +46,18 @@ describe("Dữ liệu (F06)", () => {
   it("lists tables with source, kind, rows, time range and roles; a click shows the first rows", async () => {
     renderData();
     const table = await screen.findByRole("table", { name: "Bảng dữ liệu" });
-    const shopee = within(table).getByText("Shopee - Đơn hàng").closest("tr");
-    if (!shopee) throw new Error("row not found");
-    expect(within(shopee).getByText("1.842")).toBeInTheDocument();
-    expect(within(shopee).getByText("01/11/2025 – 15/11/2026")).toBeInTheDocument();
-    expect(within(shopee).getByText("Số tiền")).toBeInTheDocument();
-    expect(within(table).getByText("Tham chiếu")).toBeInTheDocument();
-    expect(screen.getByText("Dữ liệu đến 15/11/2026")).toBeInTheDocument();
+    const orders = within(table).getByText("Cửa hàng - DanhSachHoaDon").closest("tr");
+    if (!orders) throw new Error("row not found");
+    expect(within(orders).getByText("78.847")).toBeInTheDocument();
+    expect(within(orders).getByText("01/02/2025 – 14/09/2026")).toBeInTheDocument();
+    expect(within(orders).getByText("Số tiền")).toBeInTheDocument();
+    expect(within(table).getAllByText("Tham chiếu")).toHaveLength(2);
+    expect(screen.getByText("Dữ liệu đến 14/09/2026")).toBeInTheDocument();
 
-    fireEvent.click(shopee);
-    const dialog = await screen.findByRole("dialog", { name: "Shopee - Đơn hàng" });
+    fireEvent.click(orders);
+    const dialog = await screen.findByRole("dialog", { name: "Cửa hàng - DanhSachHoaDon" });
     expect(within(dialog).getByText("Xem 50 dòng đầu")).toBeInTheDocument();
-    expect(await within(dialog).findByText("Mã đơn hàng 1")).toBeInTheDocument();
+    expect(await within(dialog).findByText("Mã hóa đơn 1")).toBeInTheDocument();
     expect(within(dialog).getAllByRole("row")).toHaveLength(51);
   });
 
@@ -78,7 +78,7 @@ describe("Dữ liệu (F06)", () => {
     await screen.findByRole("table", { name: "Bảng dữ liệu" });
     openTab("Sản phẩm đã ghép");
     expect(
-      await screen.findByText("3 tên biến thể (Shopee, TikTok Shop, Facebook)"),
+      await screen.findByText("2 tên biến thể (Cửa hàng, Giao hàng online)"),
     ).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Bỏ ghép" }));
     const dialog = await screen.findByRole("dialog", { name: "Bỏ ghép nhóm sản phẩm?" });
@@ -131,7 +131,9 @@ describe("Quy tắc dữ liệu (F06, domains §4.1)", () => {
     const table = await openRules();
     const gap = ruleRow(table, "Khoản 15.000đ ngoài tiền món của đơn (DanhSachHoaDon)");
     expect(
-      within(gap).getByLabelText("Lựa chọn cho Khoản 15.000đ ngoài tiền món của đơn (DanhSachHoaDon)"),
+      within(gap).getByLabelText(
+        "Lựa chọn cho Khoản 15.000đ ngoài tiền món của đơn (DanhSachHoaDon)",
+      ),
     ).toHaveValue("exclude");
     expect(within(gap).getByText("Áp dụng ngay")).toBeInTheDocument();
     expect(within(gap).getByText("02/11/2026 08:05")).toBeInTheDocument();
