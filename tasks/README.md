@@ -108,7 +108,7 @@ Plan: 29/11 foundation · 30/11 data in · 01/12 answers and recommendations · 
 | SHP-016 | Overview service | F09 | ai-services | A | P0 | 010 | 01/12 | todo |
 | SHP-017 | Signals and recommendations engine | F10 | ai-services | A | P0 | 010 | 01/12 | todo |
 | SHP-013 | Chat page, charts, suggestions | F07 | frontend | B | P0 | 024 (MSW until 029) | 01/12 | done |
-| SHP-014 | Show calculation (trace + panel) | F08 | ai-services, frontend | B | P0 | 012, 013 | 01/12 | todo |
+| SHP-014 | Show calculation (trace + panel) | F08 | ai-services, frontend | B | P0 | 012, 013 | 01/12 | in_review |
 | SHP-030 | Overview page | F09 | frontend | B | P0 | 024 (MSW until 016) | 01/12 | done |
 | SHP-019 | Evaluation set and runner | F13 | ai-services | B | P0 | 003, 012 | 01/12–02/12 | done |
 | SHP-018 | Recommendations page | F10 | frontend | B | P0 | 024 (MSW until 017) | 02/12 | done |
