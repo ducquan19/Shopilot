@@ -743,6 +743,7 @@ export interface paths {
                         "application/json": components["schemas"]["ProductGroup"][];
                     };
                 };
+                400: components["responses"]["ValidationError"];
             };
         };
         put?: never;
@@ -791,6 +792,7 @@ export interface paths {
                         "application/json": components["schemas"]["ProductGroup"];
                     };
                 };
+                400: components["responses"]["ValidationError"];
                 404: components["responses"]["NotFound"];
                 /** @description `INVALID_GROUP_STATUS` — only `suggested` groups can be accepted */
                 409: {

@@ -364,6 +364,7 @@ paths:
               schema:
                 type: array
                 items: { $ref: '#/components/schemas/ProductGroup' }
+        '400': { $ref: '#/components/responses/ValidationError' }
 
   /api/v1/product-groups/{groupId}/accept:
     parameters:
@@ -386,6 +387,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ProductGroup' }
+        '400': { $ref: '#/components/responses/ValidationError' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409':
           description: '`INVALID_GROUP_STATUS` — only `suggested` groups can be accepted'
