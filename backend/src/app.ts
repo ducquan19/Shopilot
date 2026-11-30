@@ -11,6 +11,7 @@ import { createPool } from "./db/client.ts";
 import { registerAuthRoutes } from "./routes/auth.ts";
 import { registerHealthRoutes } from "./routes/health.ts";
 import { registerDataProxyRoutes } from "./routes/data-proxy.ts";
+import { registerWorkspaceRoutes } from "./routes/workspace.ts";
 import { requireSession } from "./services/sessions.ts";
 
 export function registerErrorHandler(app: FastifyInstance): void {
@@ -82,6 +83,7 @@ export async function buildApp(
   registerErrorHandler(app);
   await registerHealthRoutes(app, { database, aiServices });
   await registerAuthRoutes(app, { pool: database, aiServices, config });
+  await registerWorkspaceRoutes(app, { pool: database, aiServices });
   await registerDataProxyRoutes(app, {
     aiServices: createAiServicesProxyClient(config.AI_SERVICES_URL, config.INTERNAL_TOKEN),
   });

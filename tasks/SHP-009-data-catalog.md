@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | in_review |
+| Status | done |
 | Priority | P0 |
 | Feature | F04, F07–F10 (`specs/features.md`) |
 | Area | ai-services |
@@ -32,3 +32,4 @@ A committed import is queryable at once: the catalog of committed tables becomes
   1. SHP-006 role detection on the sample: `DanhSachHoaDon` is detected as a reference table ("Thời gian", "Tổng sau giảm giá" get no role), every table is named "Cửa hàng - Sheet1", `SoQuy` is detected as a transaction table, and the `table_purpose` questions are not raised.
   2. SHP-007 commit overwrites rows with the same (record id, product) **inside one batch**: 66 rows of `don-hang-online.csv` are lost, so online revenue 08/2026 is 102.181.500đ instead of 105.965.500đ.
   3. SHP-007 commit is slow on the sample: about 12 minutes for ~200.000 rows (one `INSERT` and one `max(_row_id)` query per row); upload/parse about 75–90 s.
+- 2026-12-01: merged into main; done.
