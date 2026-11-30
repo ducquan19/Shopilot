@@ -31,3 +31,4 @@
 ## Log
 - 2026-12-01: created; owner changed from A to B. ai-services and backend implemented.
 - Deploy (SHP-002): run `cd ai-services && uv run python scripts/build_sample_workspace.py` once with the production `DATA_ROOT`; set `DEMO_EMAIL` / `DEMO_PASSWORD` to enable the fixed demo account.
+- 2026-12-01: sample workspace built from `data/sample` (286.123 + 4.928 rows, 13 min, 120 MB). Clone 0,07 s; first overview 1,2 s. Store 08/2026 equals `expected.json` (315.329.500đ, 5.523 orders); revenue 08/2026 417.511.000đ vs 421.295.000đ and all-time 5.723.433.000đ vs 5.728.857.000đ because of the SHP-007 in-batch overwrite (66 online rows); product names are not merged until SHP-015. Rebuild the sample once both land.
