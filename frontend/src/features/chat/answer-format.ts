@@ -51,7 +51,8 @@ export function calculationDetails(trace: Trace, anchor: Anchor | null | undefin
     ),
     anchor: anchor ? `${formatDate(anchor.date)} (${ANCHOR_RULE[anchor.rule]})` : "—",
     metrics: trace.metrics.map((metric) => `${metric.label} — ${metric.definition}`),
-    sources: trace.tables.map((table) => table.name),
+    sources: trace.tables.map((table) => ({ name: table.name, columns: table.columns })),
+    rules: (trace.rules ?? []).map((rule) => `${rule.subject}: ${rule.optionLabel}`),
     sql: trace.sql,
     rowCount: trace.rowCount,
   };
