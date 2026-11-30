@@ -1,5 +1,7 @@
 import type { components } from "@shopilot/api-types";
 
+import { SAMPLE_RECOMMENDATIONS } from "./sample-recommendations";
+
 type Schemas = components["schemas"];
 
 /**
@@ -177,88 +179,6 @@ export function sharePct(revenue: number, total: number): number {
   return Math.round((revenue / total) * 1000) / 10;
 }
 
-/** DESIGN.md → Screens 4, cards 1–3 (the overview shows these three). */
-export const TOP_RECOMMENDATIONS: Schemas["Recommendation"][] = [
-  {
-    id: "rec-1",
-    horizon: "month",
-    area: "restock",
-    signal: "product_rising",
-    title: "Chuẩn bị thêm Trà sữa trân châu (L) cho tháng 9",
-    finding:
-      "Tháng 8/2026, Trà sữa trân châu (L) bán gấp 4,1 lần tháng 7 và chiếm 14,0% doanh thu.",
-    evidence: [
-      {
-        label: "07/2026",
-        value: 14_472_000,
-        format: "money",
-        question: "Doanh thu Trà sữa trân châu (L) tháng 7/2026 là bao nhiêu?",
-      },
-      {
-        label: "08/2026",
-        value: 58_914_000,
-        format: "money",
-        question: "Doanh thu Trà sữa trân châu (L) tháng 8/2026 là bao nhiêu?",
-      },
-    ],
-    action: "Tăng lượng trà sữa và trân châu chuẩn bị mỗi ngày trong tháng 9/2026.",
-    impactVnd: 44_442_000,
-    assumptions: ["Nhu cầu tháng 9/2026 giữ mức tháng 8/2026."],
-    confidence: "high",
-    feedback: null,
-  },
-  {
-    id: "rec-2",
-    horizon: "month",
-    area: "channel",
-    signal: "channel_shift",
-    title: "Giao hàng online đang tăng tỷ trọng",
-    finding: "Tỷ trọng doanh thu của Cửa hàng giảm từ 90,6% (07/2026) xuống 74,8% (08/2026).",
-    evidence: [
-      {
-        label: "Cửa hàng 07/2026",
-        value: 90.6,
-        format: "percent",
-        question: "Doanh thu theo kênh tháng 7/2026?",
-      },
-      {
-        label: "Cửa hàng 08/2026",
-        value: 74.8,
-        format: "percent",
-        question: "Doanh thu theo kênh tháng 8/2026?",
-      },
-    ],
-    action: "Rà lại menu, giá và thời gian chuẩn bị đơn trên GrabFood và ShopeeFood.",
-    impactVnd: null,
-    assumptions: [],
-    confidence: "high",
-    feedback: null,
-  },
-  {
-    id: "rec-3",
-    horizon: "month",
-    area: "promotion",
-    signal: "strong_weekday",
-    title: "Dồn khuyến mãi vào ngày bán chậm",
-    finding: "Thứ Ba có doanh thu cao gấp 1,54 lần ngày bán chậm nhất trong tuần (06–08/2026).",
-    evidence: [
-      {
-        label: "Thứ Ba",
-        value: 181_121_500,
-        format: "money",
-        question: "Doanh thu theo ngày trong tuần từ tháng 6 đến tháng 8/2026?",
-      },
-      {
-        label: "Chủ nhật",
-        value: 117_578_500,
-        format: "money",
-        question: "Doanh thu Chủ nhật từ tháng 6 đến tháng 8/2026 là bao nhiêu?",
-      },
-    ],
-    action: "Chạy khuyến mãi vào Chủ nhật, ngày bán chậm nhất, thay vì dàn đều cả tuần.",
-    impactVnd: null,
-    assumptions: [],
-    confidence: "medium",
-    feedback: null,
-  },
-];
+/** The overview shows the first 3 recommendations of "Tháng này" (F09). */
+export const TOP_RECOMMENDATIONS: Schemas["Recommendation"][] =
+  SAMPLE_RECOMMENDATIONS.month.items.slice(0, 3);

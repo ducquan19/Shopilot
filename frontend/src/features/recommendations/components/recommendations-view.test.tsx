@@ -59,7 +59,7 @@ describe("RecommendationsView (F10)", () => {
     expect(within(restock).getByText("08/2026: 58.914.000đ")).toBeInTheDocument();
     expect(
       within(restock).getByText(
-        "Tăng lượng trà sữa và trân châu chuẩn bị mỗi ngày trong tháng 9/2026.",
+        "Tăng lượng Trà sữa trân châu (L) chuẩn bị mỗi ngày trong tháng 9/2026.",
       ),
     ).toBeInTheDocument();
     expect(within(restock).getByText("+44.442.000đ doanh thu")).toBeInTheDocument();
@@ -70,8 +70,51 @@ describe("RecommendationsView (F10)", () => {
     ).toBeInTheDocument();
 
     const slowMover = card("Bánh mì que pate không bán được 45 ngày");
-    expect(within(slowMover).getByText("Độ tin cậy: Thấp")).toBeInTheDocument();
-    expect(within(slowMover).getByText("Tín hiệu sớm, chưa đủ để kết luận")).toBeInTheDocument();
+    expect(within(slowMover).getByText("Độ tin cậy: Trung bình")).toBeInTheDocument();
+    expect(within(slowMover).queryByText("Tín hiệu sớm, chưa đủ để kết luận")).toBeNull();
+  });
+
+  it("marks a low-confidence card without impact as an early signal", async () => {
+    server.use(
+      http.get("*/api/v1/recommendations", () =>
+        HttpResponse.json({
+          horizon: "month",
+          dataEndsAt: "2026-09-14",
+          available: true,
+          unavailableReason: null,
+          emptyReason: null,
+          items: [
+            {
+              id: "month-slow_mover-1",
+              horizon: "month",
+              area: "product",
+              signal: "slow_mover",
+              title: "Bánh croissant không bán được 31 ngày",
+              finding:
+                "Tín hiệu sớm, chưa đủ để kết luận — Bánh croissant không có đơn nào từ 15/08/2026 đến 14/09/2026.",
+              evidence: [
+                {
+                  label: "Số ngày không bán",
+                  value: 31,
+                  format: "number",
+                  question: "Doanh thu Bánh croissant theo tháng?",
+                },
+              ],
+              action: "Kiểm tra món này còn trên menu không.",
+              impactVnd: null,
+              assumptions: [],
+              confidence: "low",
+              feedback: null,
+            },
+          ],
+        }),
+      ),
+    );
+    renderView();
+    await screen.findByRole("heading", { name: "Bánh croissant không bán được 31 ngày" });
+    const early = card("Bánh croissant không bán được 31 ngày");
+    expect(within(early).getByText("Độ tin cậy: Thấp")).toBeInTheDocument();
+    expect(within(early).getByText("Tín hiệu sớm, chưa đủ để kết luận")).toBeInTheDocument();
   });
 
   it("opens the chatbot with the evidence question prefilled", async () => {
@@ -93,9 +136,7 @@ describe("RecommendationsView (F10)", () => {
     openTab("Hôm nay");
     expect(await screen.findByText("Chưa phát hiện điểm cần chú ý")).toBeInTheDocument();
     expect(
-      screen.getByText(
-        "Các chỉ số doanh thu và đơn hàng hôm nay đang ổn định so với mức trung bình gần đây.",
-      ),
+      screen.getByText("Doanh thu và đơn hàng 7 ngày gần nhất chưa có thay đổi đáng chú ý."),
     ).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Xem đề xuất Tháng này" }));
     expect(
