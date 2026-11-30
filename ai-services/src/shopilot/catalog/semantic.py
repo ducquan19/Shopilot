@@ -17,7 +17,7 @@ from __future__ import annotations
 import hashlib
 import json
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import PurePath
 from typing import cast
 
@@ -362,12 +362,20 @@ def write_relationships(connection: DuckDBConnection, links: Sequence[Relationsh
         )
 
 
-def refresh_catalog(connection: DuckDBConnection) -> SemanticModel:
-    """Detect relationships, store them and rebuild `v_orders` / `v_tx` from the catalog."""
+def refresh_catalog(
+    connection: DuckDBConnection, product_aliases_table: str | None = None
+) -> SemanticModel:
+    """Detect relationships, store them and rebuild `v_orders` / `v_tx` from the catalog.
+
+    `product_aliases_table` maps confirmed product-group names to the group name (SHP-015).
+    """
     ensure_import_schema(connection)
     tables = load_catalog(connection)
     links = detect_relationships(connection, tables)
     write_relationships(connection, links)
-    model = build_semantic_model(connection, tables, links)
+    model = replace(
+        build_semantic_model(connection, tables, links),
+        product_aliases_table=product_aliases_table,
+    )
     build_views(connection, model)
     return model

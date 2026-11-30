@@ -13,7 +13,7 @@ from shopilot.api.schemas import (
 from shopilot.api.schemas import (
     StagedTable as ApiStagedTable,
 )
-from shopilot.catalog.semantic import refresh_catalog
+from shopilot.catalog.refresh import refresh_workspace
 from shopilot.db.connection import DuckDBConnection, connect
 from shopilot.importing.commit import COMMIT_FAILURE_MESSAGE, ImportCommitError, commit_import
 from shopilot.importing.limits import ImportFileError
@@ -65,12 +65,16 @@ def _set_failed(
 
 
 def _refresh_catalog(connection: DuckDBConnection, workspace_id: str, batch_id: str) -> None:
-    """RefreshCatalog after ImportCompleted: relationships and semantic views (SHP-009).
+    """RefreshCatalog → SuggestProductGroups after ImportCompleted (SHP-009, SHP-015).
 
     The import is already committed; a failure here is logged and retried on the next refresh.
     """
     try:
-        model = refresh_catalog(connection)
+        result = refresh_workspace(connection)
+        batch = load_batch(connection, batch_id)
+        if batch is not None and batch.report is not None:
+            batch.report.product_group_suggestions = result.suggested_groups
+            save_batch(connection, batch, load_source_paths(connection, batch_id), reserved_rows=0)
     except Exception as error:
         logger.error(
             "CatalogRefreshFailed",
@@ -86,7 +90,8 @@ def _refresh_catalog(connection: DuckDBConnection, workspace_id: str, batch_id: 
         extra={
             "workspace_id": workspace_id,
             "batch_id": batch_id,
-            "sales_sets": len(model.sales_sets),
+            "sales_sets": len(result.model.sales_sets),
+            "suggested_groups": result.suggested_groups,
         },
     )
 
