@@ -247,3 +247,11 @@ def test_every_metric_has_a_vietnamese_label_and_definition() -> None:
 def test_sales_set_needs_exactly_one_kind() -> None:
     with pytest.raises(ValueError):
         SalesSet(id="x", default_channel="x")
+
+
+def test_extra_amount_note_with_a_product_filter(db: DuckDBConnection) -> None:
+    where = f"{SEPTEMBER} AND product = 'Trà sữa (M)'"
+    query = orders_with_extra_amount_query(where, line_filter=True)
+    assert db.execute(query).fetchone() == (1,)
+    other = orders_with_extra_amount_query(f"{SEPTEMBER} AND product = 'X'", line_filter=True)
+    assert db.execute(other).fetchone() == (0,)

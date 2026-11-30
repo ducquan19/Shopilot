@@ -10,16 +10,33 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from starlette.responses import Response
 
-from shopilot.api.schemas import WorkspaceStatus
+from shopilot.api.schemas import AnswerRequest, WorkspaceStatus
 from shopilot.db.connection import connect
+from shopilot.llm.client import LLMError, OpenAIStructuredLLM, StructuredLLM
+from shopilot.qa.service import AnswerStore, answer_question
 
 
 class HealthStatus(BaseModel):
     status: str
 
 
-def create_app(internal_token: str | None = None, data_root: Path | None = None) -> FastAPI:
+def create_app(
+    internal_token: str | None = None,
+    data_root: Path | None = None,
+    llm: StructuredLLM | None = None,
+) -> FastAPI:
     app = FastAPI(title="Shopilot ai-services", version="1.0.0")
+    llm_holder: list[StructuredLLM | None] = [llm]
+
+    def get_llm() -> StructuredLLM | None:
+        if llm_holder[0] is None:
+            from shopilot.config import get_settings
+
+            try:
+                llm_holder[0] = OpenAIStructuredLLM(get_settings())
+            except LLMError:
+                return None
+        return llm_holder[0]
 
     @app.exception_handler(HTTPException)
     async def handle_http_error(request: Request, exc: HTTPException) -> Response:
@@ -91,6 +108,23 @@ def create_app(internal_token: str | None = None, data_root: Path | None = None)
             return WorkspaceStatus.model_validate({"isEmpty": result[0] == 0})
         finally:
             connection.close()
+
+    @app.post(
+        "/internal/v1/workspaces/{workspaceId}/answers",
+        dependencies=[Depends(require_internal_token)],
+    )
+    def answer(
+        workspace_id: Annotated[UUID, ApiPath(alias="workspaceId")],
+        request: AnswerRequest,
+    ) -> JSONResponse:
+        warehouse = workspace_database_path(workspace_id)
+        body = answer_question(
+            warehouse=warehouse,
+            store=AnswerStore(warehouse.parent / "answers"),
+            request=request,
+            llm=get_llm(),
+        )
+        return JSONResponse(body)
 
     return app
 

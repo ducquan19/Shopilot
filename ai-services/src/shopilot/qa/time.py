@@ -32,6 +32,7 @@ TimeExprKind = Literal[
     "date",
     "range",
     "all",
+    "same_period_last_year",
 ]
 AnchorRule = Literal["today", "explicit", "latest_data"]
 RangeStatus = Literal["inside", "partly_outside", "outside"]
@@ -139,8 +140,24 @@ def _double_day_window(year: int, month: int) -> tuple[date, date]:
     return center - margin, center + margin
 
 
-def resolve_period(expr: TimeExpr, anchor: date, *, data_start: date | None = None) -> Period:
-    """Resolve a time expression against the anchor date (§7 table)."""
+def _years_back(value: date, years: int = 1) -> date:
+    try:
+        return value.replace(year=value.year - years)
+    except ValueError:  # 29/02 → 28/02
+        return value.replace(year=value.year - years, day=28)
+
+
+def resolve_period(
+    expr: TimeExpr,
+    anchor: date,
+    *,
+    data_start: date | None = None,
+    reference: Period | None = None,
+) -> Period:
+    """Resolve a time expression against the anchor date (§7 table).
+
+    `same_period_last_year` ("cùng kỳ năm ngoái") is the `reference` period moved back one year.
+    """
     label = expr.label
     year = anchor.year
     match expr.kind:
@@ -240,6 +257,12 @@ def resolve_period(expr: TimeExpr, anchor: date, *, data_start: date | None = No
             if data_start is None:
                 raise TimeExprError("all needs data_start")
             return Period(label, data_start, anchor, False)
+        case "same_period_last_year":
+            if reference is None:
+                raise TimeExprError("same_period_last_year needs a reference period")
+            return Period(
+                label, _years_back(reference.start), _years_back(reference.end), reference.partial
+            )
 
 
 def align_to_partial(current: Period, previous: Period) -> Period:
