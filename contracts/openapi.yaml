@@ -483,6 +483,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Overview' }
+        '400': { $ref: '#/components/responses/ValidationError' }
 
   /api/v1/recommendations:
     get:

@@ -2,6 +2,7 @@ import asyncio
 import logging
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
+from datetime import datetime
 from hmac import compare_digest
 from pathlib import Path
 from typing import Annotated
@@ -15,11 +16,12 @@ from pydantic import BaseModel
 from starlette.responses import Response
 
 from shopilot.api.imports import create_import_router
-from shopilot.api.schemas import AnswerRequest, RowSet, WorkspaceStatus
+from shopilot.api.schemas import AnswerRequest, Overview, RowSet, WorkspaceStatus
 from shopilot.db.connection import connect
 from shopilot.jobs.clean_staged import clean_staged_files
 from shopilot.llm.client import LLMError, OpenAIStructuredLLM, StructuredLLM
-from shopilot.qa.service import AnswerStore, answer_question, answer_source_rows
+from shopilot.overview.service import overview, parse_period
+from shopilot.qa.service import TIMEZONE, AnswerStore, answer_question, answer_source_rows
 
 logger = logging.getLogger(__name__)
 
@@ -184,6 +186,23 @@ def create_app(
                 content={"code": "NOT_FOUND", "message": "Không tìm thấy câu trả lời này"},
             )
         return JSONResponse(RowSet.model_validate(body).model_dump(by_alias=True, mode="json"))
+
+    @app.get(
+        "/internal/v1/workspaces/{workspaceId}/overview",
+        dependencies=[Depends(require_internal_token)],
+    )
+    def workspace_overview(
+        workspace_id: Annotated[UUID, ApiPath(alias="workspaceId")],
+        period: str = "last_month",
+    ) -> JSONResponse:
+        key = parse_period(period)
+        if key is None:
+            return JSONResponse(
+                status_code=400,
+                content={"code": "VALIDATION_ERROR", "message": "Khoảng thời gian không hợp lệ."},
+            )
+        body = overview(workspace_database_path(workspace_id), key, datetime.now(TIMEZONE).date())
+        return JSONResponse(Overview.model_validate(body).model_dump(by_alias=True, mode="json"))
 
     return app
 
