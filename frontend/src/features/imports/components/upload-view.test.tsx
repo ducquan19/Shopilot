@@ -35,6 +35,7 @@ const acceptedBatch: ImportBatch = {
   fileNames: ["don-hang-shopee-T10.xlsx", "tiktok-orders.csv"],
   files: [],
   tables: [],
+  questions: [],
   report: null,
   error: null,
 };

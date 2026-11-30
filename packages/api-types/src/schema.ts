@@ -573,11 +573,14 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Confirm column roles for every pending table and commit the batch (F04).
+         * Confirm column roles, answer data questions, and commit the batch (F04).
          * @description Only allowed when `ImportBatch.status = needs_confirmation`.
          *     Must include every table in `ImportBatch.tables` whose `requiresConfirmation = true`;
          *     tables omitted are committed with their detected roles.
          *     Each role may appear at most once per table.
+         *     Must answer every question in `ImportBatch.questions` (`specs/domains.md` §4.1); each answer is stored as a
+         *     `WorkspaceRule`. If the confirmed roles raise new questions, the batch stays `needs_confirmation` with the
+         *     new questions added (answers already given are kept) and the response is still `202`.
          */
         post: {
             parameters: {
@@ -603,7 +606,7 @@ export interface paths {
                         "application/json": components["schemas"]["ImportBatch"];
                     };
                 };
-                /** @description `DUPLICATE_ROLE` | `MISSING_CONFIRMATION` */
+                /** @description `DUPLICATE_ROLE` | `MISSING_CONFIRMATION` | `MISSING_ANSWER` | `INVALID_ANSWER` */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -880,6 +883,120 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Workspace rulebook, newest first (F06, `specs/domains.md` §4.1). */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WorkspaceRule"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rules/{ruleId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ruleId: components["parameters"]["RuleId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a rule (F06); the question is asked again at the next import that needs it. */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    ruleId: components["parameters"]["RuleId"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Deleted. Emits `RulesChanged`. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                404: components["responses"]["NotFound"];
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Change the chosen option of a rule (F06). */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    ruleId: components["parameters"]["RuleId"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @description One of the rule's `options[].value`. */
+                        option: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Updated. Emits `RulesChanged`. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WorkspaceRule"];
+                    };
+                };
+                /** @description `INVALID_ANSWER` — option not allowed for this rule type */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                404: components["responses"]["NotFound"];
+            };
+        };
         trace?: never;
     };
     "/api/v1/overview": {
@@ -1500,7 +1617,7 @@ export interface components {
         };
         Error: {
             /** @enum {string} */
-            code: "VALIDATION_ERROR" | "UNAUTHORIZED" | "NOT_FOUND" | "EMAIL_TAKEN" | "INVALID_CREDENTIALS" | "CONFIRM_NAME_MISMATCH" | "WORKSPACE_NOT_EMPTY" | "NO_FILES" | "TOO_MANY_FILES" | "WORKSPACE_ROW_LIMIT" | "DUPLICATE_ROLE" | "MISSING_CONFIRMATION" | "INVALID_BATCH_STATUS" | "INVALID_GROUP_STATUS" | "INTERNAL_ERROR";
+            code: "VALIDATION_ERROR" | "UNAUTHORIZED" | "NOT_FOUND" | "EMAIL_TAKEN" | "INVALID_CREDENTIALS" | "CONFIRM_NAME_MISMATCH" | "WORKSPACE_NOT_EMPTY" | "NO_FILES" | "TOO_MANY_FILES" | "WORKSPACE_ROW_LIMIT" | "DUPLICATE_ROLE" | "MISSING_CONFIRMATION" | "INVALID_BATCH_STATUS" | "MISSING_ANSWER" | "INVALID_ANSWER" | "INVALID_GROUP_STATUS" | "INTERNAL_ERROR";
             /** @description Vietnamese, user-facing. */
             message: string;
             details?: {
@@ -1575,6 +1692,11 @@ export interface components {
             files: components["schemas"]["ImportFile"][];
             /** @description Detected tables. Empty while `processing`. */
             tables: components["schemas"]["StagedTable"][];
+            /**
+             * @description Data questions not yet covered by a workspace rule (`specs/domains.md` §4.1). Empty while `processing`.
+             *     Any question puts the batch in `needs_confirmation`.
+             */
+            questions: components["schemas"]["DataQuestion"][];
             /** @description Present when `completed`. */
             report?: components["schemas"]["ImportReport"] | null;
             /** @description Vietnamese message when `failed`. */
@@ -1625,6 +1747,58 @@ export interface components {
                     role: components["schemas"]["SemanticRole"] | null;
                 }[];
             }[];
+            /** @description One per question in `ImportBatch.questions`. */
+            answers?: {
+                questionId: string;
+                /** @description One of the question's `options[].value`. */
+                option: string;
+            }[];
+        };
+        /**
+         * @description `specs/domains.md` §4.1.
+         * @enum {string}
+         */
+        DataQuestionType: "order_amount_gap" | "unknown_status" | "table_purpose" | "duplicate_rows" | "date_order";
+        DataQuestionOption: {
+            /** @description Stored value, e.g. `exclude`, `completed`, `not_sales`, `drop`, `dmy`. */
+            value: string;
+            /** @description Vietnamese, from `specs/domains.md` §4.1. */
+            label: string;
+        };
+        DataQuestion: {
+            id: string;
+            type: components["schemas"]["DataQuestionType"];
+            /** @description Vietnamese, from a fixed template, e.g. "7.947 đơn có thêm 15.000đ không thuộc món nào. Khoản này là gì?" */
+            prompt: string;
+            stagedTableIds: string[];
+            /** @description Original column name, when the question is about one column. */
+            column?: string | null;
+            /** @description The value asked about: the status text, the gap amount in VND as a string, or null. */
+            value?: string | null;
+            affectedRows: number;
+            /** @description Up to 5 example rows. */
+            examples: components["schemas"]["RowSet"];
+            options: components["schemas"]["DataQuestionOption"][];
+        };
+        WorkspaceRule: {
+            id: string;
+            type: components["schemas"]["DataQuestionType"];
+            /** @description Vietnamese, what the rule is about, e.g. "Khoản 15.000đ ngoài tiền món của đơn (DanhSachHoaDon)". */
+            subject: string;
+            /** @description Chosen `options[].value`. */
+            option: string;
+            options: components["schemas"]["DataQuestionOption"][];
+            /**
+             * @description When a change takes effect (`specs/domains.md` §4.1).
+             * @enum {string}
+             */
+            appliesTo: "immediately" | "next_import";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt?: string | null;
+            /** @description File whose import asked the question; null for the demo workspace. */
+            sourceFileName?: string | null;
         };
         ImportReport: {
             tables: {
@@ -1639,7 +1813,7 @@ export interface components {
                     count: number;
                 }[];
                 dateRange?: components["schemas"]["DateRange"] | null;
-                /** @description Status values treated as `completed` (domains §4). */
+                /** @description Deprecated; always empty. Unknown status values are now asked as `unknown_status` questions (domains §4.1). */
                 unmappedStatusValues: string[];
             }[];
             /** @description Number of new `suggested` product groups (drives the F05 notice). */
@@ -1872,6 +2046,12 @@ export interface components {
                 name: string;
                 columns: string[];
             }[];
+            /** @description Workspace rules that affected the numbers (F08, domains §4.1). */
+            rules?: {
+                id: string;
+                subject: string;
+                optionLabel: string;
+            }[];
             sql: string;
             /** @description Number of source rows involved. */
             rowCount: number;
@@ -1909,6 +2089,7 @@ export interface components {
     parameters: {
         BatchId: string;
         GroupId: string;
+        RuleId: string;
         ConversationId: string;
         WorkspaceId: string;
     };

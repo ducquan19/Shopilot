@@ -161,6 +161,7 @@ function demoBatch(): ImportBatch {
         ],
       },
     ],
+    questions: [],
     report: null,
     error: null,
   };
@@ -320,6 +321,7 @@ function uploadedBatch(files: File[], sourceNames: string[]): ImportBatch {
     fileNames: results.map((file) => file.fileName),
     files: results,
     tables: [],
+    questions: [],
     error: accepted.length === 0 ? "Không có file nào đọc được" : null,
   };
 }
