@@ -1,0 +1,1494 @@
+[
+  {
+    "id": "L01",
+    "category": "lookup",
+    "question": "Doanh thu tháng 3/2026 là bao nhiêu?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-03-01",
+        "end": "2026-03-31"
+      },
+      "comparePeriod": null,
+      "values": [
+        309206500
+      ],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "L02",
+    "category": "lookup",
+    "question": "Tháng 12/2025 bán được bao nhiêu đơn?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2025-12-01",
+        "end": "2025-12-31"
+      },
+      "comparePeriod": null,
+      "values": [
+        4294
+      ],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "L03",
+    "category": "lookup",
+    "question": "Doanh thu năm 2025 là bao nhiêu?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2025-01-01",
+        "end": "2025-12-31"
+      },
+      "comparePeriod": null,
+      "values": [
+        2961440000
+      ],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "L04",
+    "category": "lookup",
+    "question": "Giá trị đơn trung bình tháng 7/2026?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-07-01",
+        "end": "2026-07-31"
+      },
+      "comparePeriod": null,
+      "values": [
+        73532.6864
+      ],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "L05",
+    "category": "lookup",
+    "question": "Tháng 5/2026 bán được bao nhiêu sản phẩm?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-05-01",
+        "end": "2026-05-31"
+      },
+      "comparePeriod": null,
+      "values": [
+        8704
+      ],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "L06",
+    "category": "lookup",
+    "question": "Tỷ lệ hủy đơn tháng 6/2026 là bao nhiêu?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-06-01",
+        "end": "2026-06-30"
+      },
+      "comparePeriod": null,
+      "values": [
+        2.3995
+      ],
+      "valueKind": "percent",
+      "top": null
+    }
+  },
+  {
+    "id": "L07",
+    "category": "lookup",
+    "question": "Tháng 4/2026 có bao nhiêu khách hàng mua hàng?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-04-01",
+        "end": "2026-04-30"
+      },
+      "comparePeriod": null,
+      "values": [
+        240
+      ],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "L08",
+    "category": "lookup",
+    "question": "Lợi nhuận gộp tháng 3/2026 là bao nhiêu?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-03-01",
+        "end": "2026-03-31"
+      },
+      "comparePeriod": null,
+      "values": [
+        211430015
+      ],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "L09",
+    "category": "lookup",
+    "question": "Doanh thu ngày 01/09/2026?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-09-01",
+        "end": "2026-09-01"
+      },
+      "comparePeriod": null,
+      "values": [
+        16598500
+      ],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "L10",
+    "category": "lookup",
+    "question": "Doanh thu quý 1 năm 2026?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "comparePeriod": null,
+      "values": [
+        803820500
+      ],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "R01",
+    "category": "relative_time",
+    "question": "Doanh thu tháng này là bao nhiêu?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-09-01",
+        "end": "2026-09-14"
+      },
+      "comparePeriod": null,
+      "values": [
+        194460500
+      ],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "R02",
+    "category": "relative_time",
+    "question": "Doanh thu tháng trước là bao nhiêu?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-08-01",
+        "end": "2026-08-31"
+      },
+      "comparePeriod": null,
+      "values": [
+        421295000
+      ],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "R03",
+    "category": "relative_time",
+    "question": "Doanh thu 7 ngày qua?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-09-08",
+        "end": "2026-09-14"
+      },
+      "comparePeriod": null,
+      "values": [
+        96721000
+      ],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "R04",
+    "category": "relative_time",
+    "question": "30 ngày gần đây có bao nhiêu đơn?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-08-16",
+        "end": "2026-09-14"
+      },
+      "comparePeriod": null,
+      "values": [
+        5338
+      ],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "R05",
+    "category": "relative_time",
+    "question": "Doanh thu tuần này?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-09-14",
+        "end": "2026-09-14"
+      },
+      "comparePeriod": null,
+      "values": [
+        13752500
+      ],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "R06",
+    "category": "relative_time",
+    "question": "Doanh thu tuần trước là bao nhiêu?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-09-07",
+        "end": "2026-09-13"
+      },
+      "comparePeriod": null,
+      "values": [
+        98397000
+      ],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "R07",
+    "category": "relative_time",
+    "question": "Doanh thu quý này?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-07-01",
+        "end": "2026-09-14"
+      },
+      "comparePeriod": null,
+      "values": [
+        975698000
+      ],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "R08",
+    "category": "relative_time",
+    "question": "Quý trước doanh thu bao nhiêu?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-04-01",
+        "end": "2026-06-30"
+      },
+      "comparePeriod": null,
+      "values": [
+        987898500
+      ],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "R09",
+    "category": "relative_time",
+    "question": "Doanh thu năm nay là bao nhiêu?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-01-01",
+        "end": "2026-09-14"
+      },
+      "comparePeriod": null,
+      "values": [
+        2767417000
+      ],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "R10",
+    "category": "relative_time",
+    "question": "Năm ngoái cửa hàng có doanh thu bao nhiêu?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2025-01-01",
+        "end": "2025-12-31"
+      },
+      "comparePeriod": null,
+      "values": [
+        2961440000
+      ],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "R11",
+    "category": "relative_time",
+    "question": "Doanh thu dịp Tết vừa rồi?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-02-03",
+        "end": "2026-02-24"
+      },
+      "comparePeriod": null,
+      "values": [
+        151836500
+      ],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "R12",
+    "category": "relative_time",
+    "question": "Doanh thu hôm nay?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-09-14",
+        "end": "2026-09-14"
+      },
+      "comparePeriod": null,
+      "values": [
+        13752500
+      ],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "R13",
+    "category": "relative_time",
+    "question": "Hôm qua bán được bao nhiêu tiền?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-09-13",
+        "end": "2026-09-13"
+      },
+      "comparePeriod": null,
+      "values": [
+        10467000
+      ],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "C01",
+    "category": "comparison",
+    "question": "Tháng vừa rồi doanh thu cao hơn tháng 2 bao nhiêu?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-08-01",
+        "end": "2026-08-31"
+      },
+      "comparePeriod": {
+        "start": "2026-02-01",
+        "end": "2026-02-28"
+      },
+      "values": [
+        222089500
+      ],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "C02",
+    "category": "comparison",
+    "question": "Doanh thu tháng 8 so với tháng 7 tăng bao nhiêu phần trăm?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-08-01",
+        "end": "2026-08-31"
+      },
+      "comparePeriod": {
+        "start": "2026-07-01",
+        "end": "2026-07-31"
+      },
+      "values": [
+        17.0451
+      ],
+      "valueKind": "percent",
+      "top": null
+    }
+  },
+  {
+    "id": "C03",
+    "category": "comparison",
+    "question": "Doanh thu quý 2 chênh lệch bao nhiêu so với quý 1 năm 2026?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-04-01",
+        "end": "2026-06-30"
+      },
+      "comparePeriod": {
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "values": [
+        184078000
+      ],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "C04",
+    "category": "comparison",
+    "question": "Số đơn tháng 8/2026 so với tháng 8/2025?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-08-01",
+        "end": "2026-08-31"
+      },
+      "comparePeriod": {
+        "start": "2025-08-01",
+        "end": "2025-08-31"
+      },
+      "values": [
+        5523,
+        3896
+      ],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "C05",
+    "category": "comparison",
+    "question": "Tháng này so với tháng trước doanh thu thế nào?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-09-01",
+        "end": "2026-09-14"
+      },
+      "comparePeriod": {
+        "start": "2026-08-01",
+        "end": "2026-08-14"
+      },
+      "values": [
+        194460500,
+        195548500
+      ],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "C06",
+    "category": "comparison",
+    "question": "Năm nay doanh thu tăng bao nhiêu so với năm ngoái?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-01-01",
+        "end": "2026-09-14"
+      },
+      "comparePeriod": {
+        "start": "2025-01-01",
+        "end": "2025-09-14"
+      },
+      "values": [
+        818481500
+      ],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "K01",
+    "category": "ranking",
+    "question": "Top 5 sản phẩm bán chạy quý này?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-07-01",
+        "end": "2026-09-14"
+      },
+      "comparePeriod": null,
+      "values": [
+        91185000
+      ],
+      "valueKind": "number",
+      "top": "Trà sữa trân châu (L)"
+    }
+  },
+  {
+    "id": "K02",
+    "category": "ranking",
+    "question": "Sản phẩm nào bán chạy nhất tháng 8?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-08-01",
+        "end": "2026-08-31"
+      },
+      "comparePeriod": null,
+      "values": [
+        58914000
+      ],
+      "valueKind": "number",
+      "top": "Trà sữa trân châu (L)"
+    }
+  },
+  {
+    "id": "K03",
+    "category": "ranking",
+    "question": "3 món có doanh thu thấp nhất năm nay?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-01-01",
+        "end": "2026-09-14"
+      },
+      "comparePeriod": null,
+      "values": [
+        1425000
+      ],
+      "valueKind": "number",
+      "top": "Bánh mì que pate"
+    }
+  },
+  {
+    "id": "K04",
+    "category": "ranking",
+    "question": "Kênh nào mang lại doanh thu cao nhất tháng 8?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-08-01",
+        "end": "2026-08-31"
+      },
+      "comparePeriod": null,
+      "values": [
+        315329500
+      ],
+      "valueKind": "number",
+      "top": "Cửa hàng"
+    }
+  },
+  {
+    "id": "K05",
+    "category": "ranking",
+    "question": "Ngày nào trong tuần bán được nhiều nhất?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": null,
+      "comparePeriod": null,
+      "values": [
+        947456000
+      ],
+      "valueKind": "number",
+      "top": "Thứ Ba"
+    }
+  },
+  {
+    "id": "K06",
+    "category": "ranking",
+    "question": "Tháng nào trong năm 2025 có doanh thu cao nhất?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2025-01-01",
+        "end": "2025-12-31"
+      },
+      "comparePeriod": null,
+      "values": [
+        305753500
+      ],
+      "valueKind": "number",
+      "top": "12/2025"
+    }
+  },
+  {
+    "id": "K07",
+    "category": "ranking",
+    "question": "Top 3 món bán được nhiều ly nhất tháng 7/2026?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-07-01",
+        "end": "2026-07-31"
+      },
+      "comparePeriod": null,
+      "values": [
+        552
+      ],
+      "valueKind": "number",
+      "top": "Cà phê sữa (M)"
+    }
+  },
+  {
+    "id": "M01",
+    "category": "multi_filter",
+    "question": "Doanh thu GrabFood tháng 8/2026?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-08-01",
+        "end": "2026-08-31"
+      },
+      "comparePeriod": null,
+      "values": [
+        62019500
+      ],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "M02",
+    "category": "multi_filter",
+    "question": "Số đơn ShopeeFood quý này?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-07-01",
+        "end": "2026-09-14"
+      },
+      "comparePeriod": null,
+      "values": [
+        849
+      ],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "M03",
+    "category": "multi_filter",
+    "question": "Doanh thu Trà sữa trân châu (L) tháng 8/2026?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-08-01",
+        "end": "2026-08-31"
+      },
+      "comparePeriod": null,
+      "values": [
+        58914000
+      ],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "M04",
+    "category": "multi_filter",
+    "question": "Cà phê sữa (M) bán được bao nhiêu ly ở Cửa hàng tháng 7/2026?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-07-01",
+        "end": "2026-07-31"
+      },
+      "comparePeriod": null,
+      "values": [
+        532
+      ],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "M05",
+    "category": "multi_filter",
+    "question": "Doanh thu từng kênh tháng 8/2026?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-08-01",
+        "end": "2026-08-31"
+      },
+      "comparePeriod": null,
+      "values": [
+        315329500,
+        62019500,
+        43946000
+      ],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "M06",
+    "category": "multi_filter",
+    "question": "Doanh thu Hồng trà sữa (M) năm nay?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-01-01",
+        "end": "2026-09-14"
+      },
+      "comparePeriod": null,
+      "values": [
+        65306000
+      ],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "F01a",
+    "category": "lookup",
+    "question": "Doanh thu tháng 8/2026 là bao nhiêu?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-08-01",
+        "end": "2026-08-31"
+      },
+      "comparePeriod": null,
+      "values": [
+        421295000
+      ],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "F01b",
+    "category": "follow_up",
+    "question": "Còn tháng 7 thì sao?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": "F01a",
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-07-01",
+        "end": "2026-07-31"
+      },
+      "comparePeriod": null,
+      "values": [
+        359942500
+      ],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "F02a",
+    "category": "ranking",
+    "question": "Top 5 sản phẩm bán chạy quý này là gì?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-07-01",
+        "end": "2026-09-14"
+      },
+      "comparePeriod": null,
+      "values": [
+        91185000
+      ],
+      "valueKind": "number",
+      "top": "Trà sữa trân châu (L)"
+    }
+  },
+  {
+    "id": "F02b",
+    "category": "follow_up",
+    "question": "Thế còn quý trước?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": "F02a",
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-04-01",
+        "end": "2026-06-30"
+      },
+      "comparePeriod": null,
+      "values": [
+        45254000
+      ],
+      "valueKind": "number",
+      "top": "Trà sữa trân châu (M)"
+    }
+  },
+  {
+    "id": "F03a",
+    "category": "multi_filter",
+    "question": "Doanh thu GrabFood tháng 8?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-08-01",
+        "end": "2026-08-31"
+      },
+      "comparePeriod": null,
+      "values": [
+        62019500
+      ],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "F03b",
+    "category": "follow_up",
+    "question": "Còn ShopeeFood thì sao?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": "F03a",
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-08-01",
+        "end": "2026-08-31"
+      },
+      "comparePeriod": null,
+      "values": [
+        43946000
+      ],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "F04a",
+    "category": "lookup",
+    "question": "Số đơn tháng vừa rồi là bao nhiêu?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-08-01",
+        "end": "2026-08-31"
+      },
+      "comparePeriod": null,
+      "values": [
+        5523
+      ],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "F04b",
+    "category": "follow_up",
+    "question": "So với cùng kỳ năm ngoái?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": "F04a",
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-08-01",
+        "end": "2026-08-31"
+      },
+      "comparePeriod": {
+        "start": "2025-08-01",
+        "end": "2025-08-31"
+      },
+      "values": [
+        5523,
+        3896
+      ],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "F05a",
+    "category": "lookup",
+    "question": "Doanh thu tháng 3/2026?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-03-01",
+        "end": "2026-03-31"
+      },
+      "comparePeriod": null,
+      "values": [
+        309206500
+      ],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "F05b",
+    "category": "follow_up",
+    "question": "Theo từng kênh thì sao?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": "F05a",
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-03-01",
+        "end": "2026-03-31"
+      },
+      "comparePeriod": null,
+      "values": [
+        300362500,
+        5693000,
+        3151000
+      ],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "Q01",
+    "category": "colloquial",
+    "question": "tháng rồi kiếm được bao nhiêu",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-08-01",
+        "end": "2026-08-31"
+      },
+      "comparePeriod": null,
+      "values": [
+        421295000
+      ],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "Q02",
+    "category": "colloquial",
+    "question": "doanh thu thang 2",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-02-01",
+        "end": "2026-02-28"
+      },
+      "comparePeriod": null,
+      "values": [
+        199205500
+      ],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "Q03",
+    "category": "colloquial",
+    "question": "tuần trước bán đc bao nhiêu đơn",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-09-07",
+        "end": "2026-09-13"
+      },
+      "comparePeriod": null,
+      "values": [
+        1216
+      ],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "Q04",
+    "category": "colloquial",
+    "question": "mon nao ban chay nhat thang 8",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-08-01",
+        "end": "2026-08-31"
+      },
+      "comparePeriod": null,
+      "values": [
+        58914000
+      ],
+      "valueKind": "number",
+      "top": "Trà sữa trân châu (L)"
+    }
+  },
+  {
+    "id": "Q05",
+    "category": "colloquial",
+    "question": "Tết vừa rồi bán được bao nhiêu tiền vậy?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-02-03",
+        "end": "2026-02-24"
+      },
+      "comparePeriod": null,
+      "values": [
+        151836500
+      ],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "Q06",
+    "category": "colloquial",
+    "question": "lãi gộp tháng 8 được nhiêu",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "answer"
+      ],
+      "period": {
+        "start": "2026-08-01",
+        "end": "2026-08-31"
+      },
+      "comparePeriod": null,
+      "values": [
+        223063957
+      ],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "N01",
+    "category": "no_data",
+    "question": "Doanh thu năm 2024 là bao nhiêu?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "no_data",
+        "not_found"
+      ],
+      "period": null,
+      "comparePeriod": null,
+      "values": [],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "N02",
+    "category": "no_data",
+    "question": "Còn bao nhiêu hàng tồn kho?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "not_found",
+        "no_data"
+      ],
+      "period": null,
+      "comparePeriod": null,
+      "values": [],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "N03",
+    "category": "no_data",
+    "question": "Doanh thu kênh Lazada tháng 8?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "not_found",
+        "no_data"
+      ],
+      "period": null,
+      "comparePeriod": null,
+      "values": [],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "N04",
+    "category": "no_data",
+    "question": "Chi phí quảng cáo tháng 8 là bao nhiêu?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "not_found",
+        "no_data"
+      ],
+      "period": null,
+      "comparePeriod": null,
+      "values": [],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "N05",
+    "category": "no_data",
+    "question": "Doanh thu tháng 12/2026?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "no_data",
+        "not_found"
+      ],
+      "period": null,
+      "comparePeriod": null,
+      "values": [],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "N06",
+    "category": "no_data",
+    "question": "Lương nhân viên tháng 8 là bao nhiêu?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "not_found",
+        "no_data"
+      ],
+      "period": null,
+      "comparePeriod": null,
+      "values": [],
+      "valueKind": "number",
+      "top": null
+    }
+  },
+  {
+    "id": "N07",
+    "category": "no_data",
+    "question": "Hôm nay trời có mưa không?",
+    "now": "2026-09-14T20:00:00+07:00",
+    "anchor": "2026-09-14",
+    "followUpOf": null,
+    "expected": {
+      "kinds": [
+        "out_of_scope",
+        "not_found"
+      ],
+      "period": null,
+      "comparePeriod": null,
+      "values": [],
+      "valueKind": "number",
+      "top": null
+    }
+  }
+]
