@@ -1,3 +1,7 @@
+import asyncio
+import logging
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
 from hmac import compare_digest
 from pathlib import Path
 from typing import Annotated
@@ -10,10 +14,14 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from starlette.responses import Response
 
+from shopilot.api.imports import create_import_router
 from shopilot.api.schemas import AnswerRequest, WorkspaceStatus
 from shopilot.db.connection import connect
+from shopilot.jobs.clean_staged import clean_staged_files
 from shopilot.llm.client import LLMError, OpenAIStructuredLLM, StructuredLLM
 from shopilot.qa.service import AnswerStore, answer_question
+
+logger = logging.getLogger(__name__)
 
 
 class HealthStatus(BaseModel):
@@ -25,7 +33,33 @@ def create_app(
     data_root: Path | None = None,
     llm: StructuredLLM | None = None,
 ) -> FastAPI:
-    app = FastAPI(title="Shopilot ai-services", version="1.0.0")
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI) -> AsyncGenerator[None, None]:
+        root = data_root
+        if root is None:
+            from shopilot.config import get_settings
+
+            root = Path(get_settings().data_root)
+
+        async def cleanup_loop() -> None:
+            while True:
+                await asyncio.sleep(3600)
+                try:
+                    await clean_staged_files(root)
+                except Exception:
+                    logger.exception("CleanStagedFiles job failed")
+
+        task = asyncio.create_task(cleanup_loop())
+        try:
+            yield
+        finally:
+            task.cancel()
+            try:
+                await task
+            except asyncio.CancelledError:
+                pass
+
+    app = FastAPI(title="Shopilot ai-services", version="1.0.0", lifespan=lifespan)
     llm_holder: list[StructuredLLM | None] = [llm]
 
     def get_llm() -> StructuredLLM | None:
@@ -55,6 +89,10 @@ def create_app(
             expected_token = get_settings().internal_token
         if x_internal_token is None or not compare_digest(x_internal_token, expected_token):
             raise HTTPException(status_code=401, detail="UNAUTHORIZED")
+
+    app.include_router(
+        create_import_router(internal_auth=require_internal_token, data_root=data_root)
+    )
 
     def workspace_database_path(workspace_id: UUID) -> Path:
         root = data_root

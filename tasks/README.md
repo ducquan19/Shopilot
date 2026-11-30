@@ -97,7 +97,7 @@ Plan: 29/11 foundation · 30/11 data in · 01/12 answers and recommendations · 
 | SHP-005 | File reading and value normalization | F03 | ai-services | A | P0 | 001 | 30/11 | done |
 | SHP-010 | Semantic views, metrics and time resolution | — | ai-services | B | P0 | 001, 003 | 30/11 | done |
 | SHP-006 | Column role detection and staging | F04 | ai-services | A | P0 | 005 | 30/11 | todo |
-| SHP-007 | Column confirmation and commit (API, events) | F04 | ai-services | A | P0 | 006 | 30/11 | todo |
+| SHP-007 | Column confirmation and commit (API, events) | F04 | ai-services | A | P0 | 006 | 30/11 | done |
 | SHP-008 | Upload page and import report | F03 | frontend | B | P0 | 024 (MSW until 007) | 30/11 | done |
 | SHP-026 | Column confirmation and product-merge UI | F04, F05 | frontend | B | P0 | 024 (MSW until 007, 015) | 30/11 | done |
 | SHP-009 | Data catalog and relationship detection | — | ai-services | A | P0 | 007 | 30/11 | todo |

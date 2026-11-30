@@ -16,7 +16,9 @@ from shopilot.importing.readers.excel import read_excel
 from shopilot.importing.readers.sql import read_sql
 
 
-def read_file(path: Path, *, current_workspace_rows: int = 0) -> list[RawTable]:
+def read_file(
+    path: Path, *, current_workspace_rows: int = 0, source_file: str | None = None
+) -> list[RawTable]:
     try:
         size_bytes = path.stat().st_size
     except OSError as error:
@@ -25,16 +27,16 @@ def read_file(path: Path, *, current_workspace_rows: int = 0) -> list[RawTable]:
     if size_bytes == 0:
         raise ImportFileError(UNREADABLE_FILE_MESSAGE)
 
-    source_file = path.name
+    source_file = source_file or path.name
     extension = path.suffix.casefold()
     row_limit = remaining_workspace_rows(current_workspace_rows)
     try:
         if extension in {".xlsx", ".xls"}:
-            tables = read_excel(path, source_file=source_file, row_limit=row_limit)
+            tables = read_excel(path, source_file=source_file or path.name, row_limit=row_limit)
         elif extension == ".csv":
-            tables = [read_csv(path, source_file=source_file, row_limit=row_limit)]
+            tables = [read_csv(path, source_file=source_file or path.name, row_limit=row_limit)]
         else:
-            tables = read_sql(path, source_file=source_file, row_limit=row_limit)
+            tables = read_sql(path, source_file=source_file or path.name, row_limit=row_limit)
     except ImportFileError:
         raise
     except (OSError, UnicodeError, ValueError, zipfile.BadZipFile) as error:
