@@ -30,6 +30,14 @@ const SOURCES = [
   },
   { id: "tbl-facebook", name: "Facebook - Sổ bán hàng", columns: ["Ngày bán", "Thành tiền"] },
 ];
+/** Workspace rules that touched the rows read (F08, domains §4.1). */
+const RULES: Trace["rules"] = [
+  {
+    id: "rule-1",
+    subject: "Khoản 15.000đ ngoài tiền món của đơn (DanhSachHoaDon)",
+    optionLabel: "Phí thu hộ (ví dụ phí giao hàng), không tính vào doanh thu",
+  },
+];
 const REVENUE_METRIC = {
   code: "revenue" as const,
   label: "Doanh thu",
@@ -52,7 +60,7 @@ function trace(
   rowCount: number,
   metrics = [REVENUE_METRIC],
 ): Trace {
-  return { periods, metrics, tables: SOURCES, sql, rowCount };
+  return { periods, metrics, tables: SOURCES, rules: RULES, sql, rowCount };
 }
 
 function answer(partial: Partial<Answer> & Pick<Answer, "text">): Answer {

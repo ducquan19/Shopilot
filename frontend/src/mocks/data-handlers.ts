@@ -81,6 +81,12 @@ function demoTables(): DataTable[] {
 function demoBatches(): ImportBatchSummary[] {
   return [
     {
+      id: "batch-pos",
+      status: "needs_confirmation",
+      createdAt: "2026-11-30T10:05:00+07:00",
+      fileNames: ["DanhSachHoaDon.xlsx", "DanhSachHoaDonChiTiet_1.xlsx", "SoQuy.xlsx"],
+    },
+    {
       id: "batch-demo",
       status: "needs_confirmation",
       createdAt: "2026-11-15T09:40:00+07:00",
