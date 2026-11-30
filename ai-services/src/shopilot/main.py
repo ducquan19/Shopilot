@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import shutil
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from datetime import datetime
@@ -15,6 +16,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from starlette.responses import Response
 
+from shopilot.api.data import create_data_router
 from shopilot.api.imports import create_import_router
 from shopilot.api.products import create_product_router
 from shopilot.api.schemas import (
@@ -36,7 +38,7 @@ from shopilot.recommendations.service import (
     recommendations,
 )
 from shopilot.workspace.locks import workspace_lock
-from shopilot.workspace.sample import clone_sample
+from shopilot.workspace.sample import clone_sample, has_user_tables
 
 logger = logging.getLogger(__name__)
 
@@ -113,6 +115,9 @@ def create_app(
     app.include_router(
         create_product_router(internal_auth=require_internal_token, data_root=data_root)
     )
+    app.include_router(
+        create_data_router(internal_auth=require_internal_token, data_root=data_root)
+    )
 
     def resolved_data_root() -> Path:
         if data_root is not None:
@@ -146,6 +151,21 @@ def create_app(
         connection.close()
         return Response(status_code=204)
 
+    @app.delete(
+        "/internal/v1/workspaces/{workspaceId}",
+        status_code=204,
+        dependencies=[Depends(require_internal_token)],
+    )
+    async def delete_workspace(
+        workspace_id: Annotated[UUID, ApiPath(alias="workspaceId")],
+    ) -> Response:
+        """All data, staged files, catalog, groups, rules and answers of the workspace (F06)."""
+        root = workspace_database_path(workspace_id).parent
+        async with workspace_lock(str(workspace_id)):
+            if root.exists():
+                shutil.rmtree(root)
+        return Response(status_code=204)
+
     @app.get(
         "/internal/v1/workspaces/{workspaceId}/status",
         response_model=WorkspaceStatus,
@@ -154,20 +174,11 @@ def create_app(
     async def workspace_status(
         workspace_id: Annotated[UUID, ApiPath(alias="workspaceId")],
     ) -> WorkspaceStatus:
-        connection = connect(workspace_database_path(workspace_id), read_only=True)
-        try:
-            result = connection.execute(
-                """
-                SELECT count(*)
-                FROM information_schema.tables
-                WHERE table_schema = 'main' AND table_type = 'BASE TABLE'
-                """
-            ).fetchone()
-            if result is None or not isinstance(result[0], int):
-                raise RuntimeError("Could not read workspace table status")
-            return WorkspaceStatus.model_validate({"isEmpty": result[0] == 0})
-        finally:
-            connection.close()
+        warehouse = workspace_database_path(workspace_id)
+        if not warehouse.exists():
+            # A missing store is an error, never "empty" (the workspace was not initialized).
+            raise RuntimeError("Workspace store is missing")
+        return WorkspaceStatus.model_validate({"isEmpty": not has_user_tables(warehouse)})
 
     @app.post(
         "/internal/v1/workspaces/{workspaceId}/answers",
