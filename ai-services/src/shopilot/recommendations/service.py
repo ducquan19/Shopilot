@@ -16,7 +16,7 @@ Every number comes from `semantic/metrics.py` queries on the semantic views; tex
 from __future__ import annotations
 
 import hashlib
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, timedelta
 from pathlib import Path
@@ -29,6 +29,7 @@ from shopilot.formatting import format_date, format_decimal, format_money
 from shopilot.qa.execute import WEEKDAYS
 from shopilot.qa.profile import WorkspaceProfile, cached_profile, has_semantic_views
 from shopilot.qa.time import Period
+from shopilot.recommendations.feedback import Feedback, apply_feedback, load_feedback
 from shopilot.semantic.metrics import (
     Dimension,
     MetricCode,
@@ -48,6 +49,7 @@ Confidence = Literal["low", "medium", "high"]
 MAX_ITEMS = 10
 EARLY_SIGNAL = "Tín hiệu sớm, chưa đủ để kết luận"
 NO_DATA = "Chưa có dữ liệu. Tải file bán hàng để nhận đề xuất."
+HIDDEN = "Bạn đã đánh dấu Không phù hợp cho tất cả đề xuất hiện có."
 STABLE: dict[Horizon, str] = {
     "day": "Doanh thu và đơn hàng 7 ngày gần nhất chưa có thay đổi đáng chú ý.",
     "month": "Doanh thu và đơn hàng 3 tháng gần nhất chưa có thay đổi đáng chú ý.",
@@ -828,8 +830,13 @@ def _empty(horizon: Horizon) -> dict[str, Any]:
 
 
 def build_recommendations(
-    connection: duckdb.DuckDBPyConnection, profile: WorkspaceProfile, horizon: Horizon
+    connection: duckdb.DuckDBPyConnection,
+    profile: WorkspaceProfile,
+    horizon: Horizon,
+    feedback: Mapping[str, Feedback] | None = None,
 ) -> dict[str, Any]:
+    """Recommendations of one horizon; with `feedback`, hidden "Không phù hợp" ones are left out
+    before the list is cut to 10 (F12)."""
     if profile.is_empty or profile.data_start is None or profile.data_end is None:
         return _empty(horizon)
     ctx = Context(connection, profile, profile.data_start, profile.data_end, horizon)
@@ -852,9 +859,10 @@ def build_recommendations(
     if isinstance(found, str):
         body["emptyReason"] = found
         return body
-    body["items"] = rank(found)
+    shown = found if feedback is None else apply_feedback(found, feedback)
+    body["items"] = rank(shown)
     if not body["items"]:
-        body["emptyReason"] = STABLE[horizon]
+        body["emptyReason"] = HIDDEN if found else STABLE[horizon]
     return body
 
 
@@ -876,11 +884,39 @@ def recommendations(warehouse: Path, horizon: Horizon) -> dict[str, Any]:
     try:
         if not has_semantic_views(connection):
             return _empty(horizon)
-        body = build_recommendations(connection, cached_profile(connection, warehouse), horizon)
+        body = build_recommendations(
+            connection,
+            cached_profile(connection, warehouse),
+            horizon,
+            load_feedback(connection),
+        )
     finally:
         connection.close()
     _CACHE[key] = (version, body)
     return body
+
+
+def find_recommendation(warehouse: Path, recommendation_id: str) -> dict[str, Any] | None:
+    """A current recommendation by id, hidden or not (for feedback); None when unknown."""
+    horizon = parse_horizon(recommendation_id.split("-", 1)[0])
+    if horizon is None or not warehouse.exists():
+        return None
+    connection = open_sandbox(warehouse)
+    try:
+        if not has_semantic_views(connection):
+            return None
+        profile = cached_profile(connection, warehouse)
+        if profile.is_empty or profile.data_start is None or profile.data_end is None:
+            return None
+        ctx = Context(connection, profile, profile.data_start, profile.data_end, horizon)
+        if horizon == "year" and len(ctx.full_months) < SEASONAL_MONTHS:
+            return None
+        found = {"day": _day, "month": _month, "year": _year}[horizon](ctx)
+    finally:
+        connection.close()
+    if isinstance(found, str):
+        return None
+    return next((item for item in found if item["id"] == recommendation_id), None)
 
 
 def parse_horizon(value: str | None) -> Horizon | None:
