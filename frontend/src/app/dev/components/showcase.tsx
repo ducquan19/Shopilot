@@ -199,15 +199,17 @@ export function Showcase() {
               items={[
                 {
                   title: "Chuẩn bị thêm Trà sữa trân châu (L) cho tháng 9",
-                  detail: "+44 triệu doanh thu mỗi tháng nếu giữ mức tháng 8",
+                  detail: "+44,4 triệu doanh thu dự kiến",
                 },
                 {
-                  title: "Giao hàng online đang tăng tỷ trọng",
-                  detail: "Cửa hàng giảm từ 90,6% xuống 74,8%",
+                  title: "Tỷ trọng Cửa hàng đang giảm",
+                  detail:
+                    "Tỷ trọng doanh thu của Cửa hàng giảm từ 90,6% (07/2026) xuống 74,8% (08/2026).",
                 },
                 {
                   title: "Dồn khuyến mãi vào ngày bán chậm",
-                  detail: "Thứ Ba bán gấp 1,54 lần ngày chậm nhất",
+                  detail:
+                    "Thứ Ba có doanh thu cao gấp 1,54 lần ngày bán chậm nhất trong tuần (06–08/2026).",
                 },
               ]}
             />
@@ -352,20 +354,20 @@ export function Showcase() {
                   finding="Tháng 8/2026, Trà sữa trân châu (L) bán gấp 4,1 lần tháng 7 và chiếm 14,0% doanh thu."
                   evidence={["07/2026: 14.472.000đ", "08/2026: 58.914.000đ"]}
                   onAskChatbot={() => undefined}
-                  action="Tăng lượng trà sữa và trân châu chuẩn bị mỗi ngày trong tháng 9/2026."
-                  impact="+44.442.000đ doanh thu mỗi tháng nếu giữ mức tháng 8"
+                  action="Tăng lượng Trà sữa trân châu (L) chuẩn bị mỗi ngày trong tháng 9/2026."
+                  impact="+44.442.000đ doanh thu"
                   assumptions={["Nhu cầu tháng 9/2026 giữ mức tháng 8/2026."]}
                   feedback={feedback}
                   onFeedback={setFeedback}
                 />
                 <RecommendationCard
                   area="Sản phẩm"
-                  confidence="low"
+                  confidence="medium"
                   title="Bánh mì que pate không bán được 45 ngày"
                   finding="Bánh mì que pate không có đơn nào từ 01/08/2026 đến 14/09/2026."
-                  evidence={[]}
-                  action="Kiểm tra món này còn trên menu không; nếu còn, thử bán kèm combo với cà phê."
-                  note="Tín hiệu sớm, chưa đủ để kết luận"
+                  evidence={["Số ngày không bán: 45"]}
+                  onAskChatbot={() => undefined}
+                  action="Kiểm tra món này còn trên menu không; nếu còn, thử bán kèm combo hoặc tạm ngưng nhập nguyên liệu."
                   onFeedback={() => undefined}
                 />
               </div>

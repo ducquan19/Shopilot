@@ -500,6 +500,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/RecommendationList' }
+        '400': { $ref: '#/components/responses/ValidationError' }
 
   /api/v1/recommendations/{recommendationId}/feedback:
     parameters:
