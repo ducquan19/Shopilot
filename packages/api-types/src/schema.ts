@@ -1070,6 +1070,7 @@ export interface paths {
                         "application/json": components["schemas"]["RecommendationList"];
                     };
                 };
+                400: components["responses"]["ValidationError"];
             };
         };
         put?: never;
