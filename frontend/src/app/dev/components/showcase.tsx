@@ -302,7 +302,19 @@ export function Showcase() {
                 ]}
                 anchor="15/11/2026 (ngày có dữ liệu mới nhất)"
                 metrics={["Doanh thu — tổng tiền các đơn đã hoàn thành"]}
-                sources={["Shopee - Đơn hàng", "TikTok Shop", "Facebook - Sổ bán hàng"]}
+                sources={[
+                  {
+                    name: "Cửa hàng - DanhSachHoaDon",
+                    columns: ["Thời gian", "Trạng thái", "Tổng sau giảm giá"],
+                  },
+                  {
+                    name: "Giao hàng online - don-hang-online",
+                    columns: ["Ngày giờ", "Trạng thái", "Thành tiền"],
+                  },
+                ]}
+                rules={[
+                  "Khoản 15.000đ ngoài tiền món của đơn (DanhSachHoaDon): Phí thu hộ (ví dụ phí giao hàng), không tính vào doanh thu",
+                ]}
                 sql={SQL}
                 rowCount={2318}
                 onShowRawData={() => undefined}

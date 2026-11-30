@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | in_review |
+| Status | done |
 | Priority | P0 |
 | Feature | F13 (`specs/features.md`) |
 | Area | ai-services |
@@ -38,3 +38,4 @@ One command measures how often the chatbot answers the sample workspace correctl
 - 2026-11-30: created.
 - 2026-11-30: first full run 98.5 % (64/65), p90 8.6 s. Only miss M06 "Doanh thu Hồng trà sữa (M) năm nay?": the plan said `not_found` because the product was not among the 5 catalog samples. Fixed `prompts/qa_plan.v1.md` (sample names are not a reason for `not_found`; filter and let code check).
 - 2026-11-30: after the fix, multi-filter 7/7; full run 93.8 % (61/65), p90 9.57 s, all 4 misses were system errors (OpenAI timeouts / failures in a burst, L03–L06); rerun of those 4: 4/4 correct. No wrong number in either run. The runner now reports `systemErrors` separately (still counted as wrong).
+- 2026-11-30: merged (PR #22); done.

@@ -66,6 +66,13 @@ describe("calculationDetails (F08)", () => {
       { code: "revenue", label: "Doanh thu", definition: "tổng tiền các đơn đã hoàn thành" },
     ],
     tables: [{ id: "t1", name: "Shopee - Đơn hàng", columns: ["Ngày đặt hàng"] }],
+    rules: [
+      {
+        id: "r1",
+        subject: "Khoản 15.000đ ngoài tiền món của đơn (DanhSachHoaDon)",
+        optionLabel: "Phí thu hộ (ví dụ phí giao hàng), không tính vào doanh thu",
+      },
+    ],
     sql: "SELECT 1",
     rowCount: 2318,
   };
@@ -75,9 +82,29 @@ describe("calculationDetails (F08)", () => {
       periods: ["tháng vừa rồi = 01/10/2026 – 31/10/2026", "tháng 2 = 01/02/2026 – 28/02/2026"],
       anchor: "15/11/2026 (ngày có dữ liệu mới nhất)",
       metrics: ["Doanh thu — tổng tiền các đơn đã hoàn thành"],
-      sources: ["Shopee - Đơn hàng"],
+      sources: [{ name: "Shopee - Đơn hàng", columns: ["Ngày đặt hàng"] }],
+      rules: [
+        "Khoản 15.000đ ngoài tiền món của đơn (DanhSachHoaDon): Phí thu hộ (ví dụ phí giao hàng), không tính vào doanh thu",
+      ],
       sql: "SELECT 1",
       rowCount: 2318,
     });
+  });
+});
+
+describe("calculationDetails without rules", () => {
+  it("defaults to no rules when the trace has none", () => {
+    const details = calculationDetails(
+      {
+        periods: [],
+        metrics: [],
+        tables: [{ id: "t", name: "Bảng", columns: [] }],
+        sql: "SELECT 1",
+        rowCount: 0,
+      },
+      null,
+    );
+    expect(details.rules).toEqual([]);
+    expect(details.anchor).toBe("—");
   });
 });

@@ -249,6 +249,9 @@ def build_views(connection: DuckDBConnection, model: SemanticModel) -> None:
     """(Re)create `v_orders` and `v_tx`; called after imports, confirmations, merges and rules."""
     connection.execute(orders_view_sql(model))
     connection.execute(lines_view_sql(model))
+    from shopilot.semantic.lineage import write_lineage
+
+    write_lineage(connection, model)
 
 
 def order_amount_is_total(
