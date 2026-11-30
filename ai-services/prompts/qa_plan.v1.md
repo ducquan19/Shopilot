@@ -17,7 +17,10 @@ write numbers, dates of relative periods, metric formulas or status filters: cod
     Always filter `status = 'completed'` for sales and use the period dates the question names
     explicitly; if the question uses a relative period, use `metric_query` instead.
   - `not_found`: about the shop, but the data has nothing to answer it (for example stock,
-    suppliers, employees, marketing spend, a channel or product that is not in the catalog).
+    suppliers, employees, marketing spend, a channel that is not in `channels`).
+    `sample_products` and `sample_categories` show only a few values: a product or category
+    name that is not in the samples is **not** a reason for `not_found`. Use `metric_query` with
+    a filter; code checks the name against all the data.
   - `out_of_scope`: not about the shop's business data (weather, chit-chat, general knowledge).
 - `metrics` (1–3, from this list only):
   - `revenue` "doanh thu", "doanh số", "tiền bán được", "kiếm được", "thu được"
