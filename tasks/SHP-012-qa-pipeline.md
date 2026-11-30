@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | in_review |
+| Status | done |
 | Priority | P0 |
 | Feature | F07 (`specs/features.md`) |
 | Area | ai-services |
@@ -45,3 +45,4 @@ A Vietnamese question about the shop's data gets an exact, verifiable answer: te
 - 2026-11-30: added the `openai` dependency (approved). Added to `specs/domains.md`: "bán chạy" ranks by revenue and shows units sold; the out-of-scope reply text. Answer traces are JSON files next to the warehouse (`docs/architecture.md` §3).
 - 2026-11-30: real-model run blocked by the expired OpenAI key; pipeline verified on the real sample with scripted plans.
 - 2026-11-30: with the new key: 12/12 right, 5,5–11,6 s. Profile now cached per warehouse version (−0,6 s) and `qa_answer.v1` follow-up rules tightened (no repeats, no unsupported forecasts): 12/12 right, 2,5–8,4 s. No eval set yet (SHP-019) for a before/after accuracy figure.
+- 2026-11-30: marked done by the owner. The ≥ 50-question accuracy run moves to SHP-019.
