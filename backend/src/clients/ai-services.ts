@@ -9,6 +9,8 @@ export interface AiServicesHealthClient {
 export interface AiServicesWorkspaceClient extends AiServicesHealthClient {
   initializeWorkspace(workspaceId: string): Promise<void>;
   workspaceIsEmpty(workspaceId: string): Promise<boolean>;
+  /** Copies the pre-built sample workspace (F02); "not_empty" when it already has data. */
+  cloneSample(workspaceId: string): Promise<"cloned" | "not_empty">;
 }
 
 export interface AiServicesProxyClient {
@@ -55,6 +57,24 @@ export function createAiServicesClient(
       } catch {
         throw new Error("AI_SERVICES_WORKSPACE_INIT_FAILED");
       }
+    },
+    async cloneSample(workspaceId) {
+      let response: Response;
+      try {
+        response = await fetch(
+          new URL(`/internal/v1/workspaces/${workspaceId}/clone-sample`, baseUrl),
+          {
+            method: "POST",
+            headers: { "X-Internal-Token": internalToken },
+            signal: AbortSignal.timeout(10_000),
+          },
+        );
+      } catch {
+        throw new Error("AI_SERVICES_CLONE_SAMPLE_FAILED");
+      }
+      if (response.status === 409) return "not_empty";
+      if (response.status !== 201) throw new Error("AI_SERVICES_CLONE_SAMPLE_FAILED");
+      return "cloned";
     },
     async workspaceIsEmpty(workspaceId) {
       try {

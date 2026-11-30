@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import type { Pool } from "pg";
@@ -14,6 +14,9 @@ import { hashPassword, verifyPassword } from "../services/passwords.ts";
 import { hashSessionToken } from "../services/sessions.ts";
 
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+/** A temporary workspace is deleted after 7 days of inactivity (specs/user-roles.md). */
+const TEMPORARY_WORKSPACE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const DEMO_WORKSPACE_NAME = "Shop mẫu";
 const SESSION_COOKIE_MAX_AGE = 7 * 24 * 60 * 60;
 
 type Credentials = components["schemas"]["Credentials"];
@@ -69,7 +72,8 @@ function makeMe(
   isEmpty: boolean,
 ): Me {
   return {
-    user,
+    // Demo users have no email of their own (contracts: `User.email` is null for them).
+    user: { ...user, email: user.role === "demo" ? null : user.email },
     workspace: {
       id: workspace.id,
       name: workspace.name,
@@ -88,6 +92,21 @@ export function sessionCookieOptions(config: AppConfig) {
     path: "/",
     maxAge: SESSION_COOKIE_MAX_AGE,
   };
+}
+
+function sameSecret(given: string, expected: string): boolean {
+  const a = Buffer.from(given);
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+function isDemoAccount(config: AppConfig, credentials: Credentials): boolean {
+  return (
+    config.DEMO_EMAIL !== undefined &&
+    config.DEMO_PASSWORD !== undefined &&
+    credentials.email.toLowerCase() === config.DEMO_EMAIL.toLowerCase() &&
+    sameSecret(credentials.password, config.DEMO_PASSWORD)
+  );
 }
 
 function isEmailTaken(error: unknown): boolean {
@@ -113,6 +132,61 @@ export async function registerAuthRoutes(
   dependencies: AuthDependencies,
 ): Promise<void> {
   const database = createDrizzleClient(dependencies.pool);
+
+  /**
+   * A new demo user with a temporary workspace copied from the sample (F02). The database rows
+   * are rolled back when ai-services cannot prepare the workspace.
+   */
+  async function startDemo(): Promise<{ me: Me; sessionToken: string }> {
+    const sessionToken = randomBytes(32).toString("base64url");
+    const passwordHash = await hashPassword(randomBytes(32).toString("base64url"));
+    const result = await database.transaction(async (transaction) => {
+      const [user] = await transaction
+        .insert(users)
+        .values({ email: `demo-${randomUUID()}@demo.invalid`, passwordHash, role: "demo" })
+        .returning({ id: users.id, email: users.email, role: users.role });
+      if (!user) throw new Error("USER_INSERT_FAILED");
+      const [workspace] = await transaction
+        .insert(workspaces)
+        .values({
+          userId: user.id,
+          name: DEMO_WORKSPACE_NAME,
+          isTemporary: true,
+          expiresAt: new Date(Date.now() + TEMPORARY_WORKSPACE_TTL_MS),
+        })
+        .returning({
+          id: workspaces.id,
+          name: workspaces.name,
+          isTemporary: workspaces.isTemporary,
+          expiresAt: workspaces.expiresAt,
+        });
+      if (!workspace) throw new Error("WORKSPACE_INSERT_FAILED");
+      await transaction.insert(sessions).values({
+        tokenHash: hashSessionToken(sessionToken),
+        userId: user.id,
+        expiresAt: new Date(Date.now() + SESSION_TTL_MS),
+      });
+      await dependencies.aiServices.initializeWorkspace(workspace.id);
+      if ((await dependencies.aiServices.cloneSample(workspace.id)) !== "cloned") {
+        throw new Error("DEMO_WORKSPACE_NOT_EMPTY");
+      }
+      return { user, workspace };
+    });
+    return { me: makeMe(result.user, result.workspace, false), sessionToken };
+  }
+
+  app.post("/api/v1/auth/demo", async (request, reply) => {
+    try {
+      const { me, sessionToken } = await startDemo();
+      reply.setCookie("shopilot_session", sessionToken, sessionCookieOptions(dependencies.config));
+      return reply.code(201).send(me);
+    } catch {
+      request.log.error("Demo sign-in failed; database transaction was rolled back");
+      return reply
+        .code(500)
+        .send(errorResponse("INTERNAL_ERROR", "Dịch vụ tạm thời chưa sẵn sàng"));
+    }
+  });
 
   app.post("/api/v1/auth/signup", async (request, reply) => {
     const credentials = parseCredentials(request.body);
@@ -177,6 +251,24 @@ export async function registerAuthRoutes(
         ...errorResponse("VALIDATION_ERROR", "Dữ liệu không hợp lệ"),
         details: credentials.details,
       });
+    }
+
+    // The fixed demo account gets a new temporary workspace on each sign-in (F02).
+    if (isDemoAccount(dependencies.config, credentials.data)) {
+      try {
+        const { me, sessionToken } = await startDemo();
+        reply.setCookie(
+          "shopilot_session",
+          sessionToken,
+          sessionCookieOptions(dependencies.config),
+        );
+        return reply.code(200).send(me);
+      } catch {
+        request.log.error("Demo account sign-in failed; database transaction was rolled back");
+        return reply
+          .code(500)
+          .send(errorResponse("INTERNAL_ERROR", "Dịch vụ tạm thời chưa sẵn sàng"));
+      }
     }
 
     const [user] = await database
