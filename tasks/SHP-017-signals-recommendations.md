@@ -39,4 +39,4 @@
 
 ## Log
 - 2026-11-30: created; owner changed from A to B. Implemented. Contract: `400 ValidationError` added to `/api/v1/recommendations` (required `horizon`).
-- Known difference with the `DESIGN.md` / MSW sample texts: channel card title is "Tỷ trọng Cửa hàng đang giảm" (DESIGN: "Giao hàng online đang tăng tỷ trọng"); confidence of the weekday card is Cao and of the slow-mover card Trung bình (§9 rules), DESIGN shows Trung bình and Thấp.
+- 2026-11-30: `DESIGN.md` Screens 2 and 4, the MSW fixtures (`frontend/src/mocks/sample-recommendations.ts`, exported from this service on the sample warehouse) and the `/dev` showcase now show exactly what the service returns. Percent evidence is rounded once to one decimal so it matches the finding (74,8%, not 74,85 → 74,9%).
