@@ -136,7 +136,7 @@ class ImportFile(BaseModel):
     error: Annotated[
         str | None,
         Field(
-            description="Vietnamese reason when rejected (wrong format, > 20 MB, forbidden SQL statement, unreadable)."
+            description="Vietnamese reason when rejected (wrong format, > 20 MB, forbidden SQL statement, unreadable, or file would exceed the remaining workspace row quota)."
         ),
     ] = None
 
