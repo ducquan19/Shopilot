@@ -1031,6 +1031,7 @@ export interface paths {
                         "application/json": components["schemas"]["Overview"];
                     };
                 };
+                400: components["responses"]["ValidationError"];
             };
         };
         put?: never;
