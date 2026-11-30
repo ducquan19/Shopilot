@@ -8,8 +8,8 @@ import {
   type KpiValues,
   type PeriodKey,
   sharePct,
-  TOP_RECOMMENDATIONS,
 } from "./sample-data";
+import { topRecommendations } from "./recommendations-handlers";
 import { currentSession } from "./session";
 
 type Schemas = components["schemas"];
@@ -53,7 +53,7 @@ export function overviewFor(key: PeriodKey): Overview {
       revenue,
       sharePct: sharePct(revenue, total),
     })),
-    topRecommendations: TOP_RECOMMENDATIONS,
+    topRecommendations: topRecommendations(),
   };
 }
 

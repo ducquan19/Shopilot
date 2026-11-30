@@ -16,7 +16,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatDate } from "@/lib/format";
 
-import { useRecommendations } from "../hooks/use-recommendations";
+import { useRecommendationFeedback, useRecommendations } from "../hooks/use-recommendations";
 import {
   AREA_LABELS,
   chatHref,
@@ -48,6 +48,7 @@ function Loading() {
 function HorizonPanel({ horizon, onShowMonth }: { horizon: Horizon; onShowMonth: () => void }) {
   const router = useRouter();
   const list = useRecommendations(horizon);
+  const feedback = useRecommendationFeedback(horizon);
 
   if (list.isPending) return <Loading />;
   if (list.isError) {
@@ -112,6 +113,8 @@ function HorizonPanel({ horizon, onShowMonth }: { horizon: Horizon; onShowMonth:
             impact={impactLabel(item.impactVnd)}
             note={impactNote(item)}
             assumptions={item.assumptions}
+            feedback={item.feedback}
+            onFeedback={(value) => feedback.mutate({ id: item.id, value })}
           />
         );
       })}
