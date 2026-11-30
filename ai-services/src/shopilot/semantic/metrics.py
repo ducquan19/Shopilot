@@ -210,8 +210,16 @@ def channels_without_cost_query(where: str = "TRUE") -> str:
     )
 
 
-def orders_with_extra_amount_query(where: str = "TRUE") -> str:
-    """Completed orders whose total includes amounts no line carries (product-level note, §6)."""
+def orders_with_extra_amount_query(where: str = "TRUE", *, line_filter: bool = False) -> str:
+    """Completed orders whose total includes amounts no line carries (product-level note, §6).
+
+    With `line_filter`, `where` filters lines (product, category) and selects their orders.
+    """
+    if line_filter:
+        where = (
+            f"(sales_set, record_id) IN (SELECT sales_set, record_id FROM {LINES_VIEW} "
+            f"WHERE {where})"
+        )
     return (
         f"SELECT count(*) FROM {ORDERS_VIEW} WHERE ({where}) AND {COMPLETED} AND extra_amount > 0"
     )

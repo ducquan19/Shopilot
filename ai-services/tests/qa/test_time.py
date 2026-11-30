@@ -238,3 +238,20 @@ def test_outside_range_message_uses_vietnamese_dates() -> None:
         outside_range_message(date(2025, 2, 1), date(2026, 9, 14))
         == "dữ liệu chỉ có từ 01/02/2025 đến 14/09/2026"
     )
+
+
+def test_same_period_last_year_moves_the_reference_back_one_year() -> None:
+    reference = resolve_period(TimeExpr("this_month", "tháng này"), ANCHOR)
+    period = resolve_period(
+        TimeExpr("same_period_last_year", "cùng kỳ năm ngoái"), ANCHOR, reference=reference
+    )
+    assert (period.start, period.end, period.partial) == (
+        date(2025, 11, 1),
+        date(2025, 11, 15),
+        True,
+    )
+    leap = Period("x", date(2028, 2, 1), date(2028, 2, 29), False)
+    shifted = resolve_period(TimeExpr("same_period_last_year", "cùng kỳ"), ANCHOR, reference=leap)
+    assert shifted.end == date(2027, 2, 28)
+    with pytest.raises(TimeExprError):
+        resolve_period(TimeExpr("same_period_last_year", "cùng kỳ"), ANCHOR)
