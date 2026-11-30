@@ -117,6 +117,23 @@ async def _import(
     print(f"Imported {len(sources)} files, {added} rows in {time.perf_counter() - started:.0f} s")
 
 
+async def _confirm_groups(client: httpx.AsyncClient, base: str, manifest: dict[str, Any]) -> None:
+    """Accept the product groups the owner confirmed (`productGroups`), reject the others (F05)."""
+    confirmed = {
+        frozenset(group["names"]): group["name"] for group in manifest.get("productGroups", [])
+    }
+    response = await client.get(f"{base}/product-groups?status=suggested", headers=HEADERS)
+    accepted = 0
+    for group in response.json():
+        names = frozenset(member["name"] for member in group["members"])
+        action = "accept" if names in confirmed else "reject"
+        result = await client.post(f"{base}/product-groups/{group['id']}/{action}", headers=HEADERS)
+        if result.status_code != 200:
+            raise SystemExit(f"Product group {action} failed: {result.status_code} {result.text}")
+        accepted += action == "accept"
+    print(f"Confirmed {accepted} product groups of {len(confirmed)} in manifest.json")
+
+
 async def build(sample_dir: Path, data_root: Path) -> Path:
     manifest: dict[str, Any] = json.loads((sample_dir / "manifest.json").read_text("utf-8"))
     sources: list[dict[str, str]] = manifest["sources"]
@@ -133,6 +150,7 @@ async def build(sample_dir: Path, data_root: Path) -> Path:
                 await _import(
                     client, base, sample_dir, manifest, sources[start : start + MAX_FILES]
                 )
+            await _confirm_groups(client, base, manifest)
         target = sample_workspace_path(data_root)
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(root / "workspaces" / workspace_id / "warehouse.duckdb", target)

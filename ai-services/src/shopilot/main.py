@@ -16,6 +16,7 @@ from pydantic import BaseModel
 from starlette.responses import Response
 
 from shopilot.api.imports import create_import_router
+from shopilot.api.products import create_product_router
 from shopilot.api.schemas import (
     AnswerRequest,
     Overview,
@@ -108,6 +109,9 @@ def create_app(
 
     app.include_router(
         create_import_router(internal_auth=require_internal_token, data_root=data_root)
+    )
+    app.include_router(
+        create_product_router(internal_auth=require_internal_token, data_root=data_root)
     )
 
     def resolved_data_root() -> Path:
