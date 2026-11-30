@@ -29,8 +29,13 @@ Workspace → Import → Storage & Catalog → Metrics & Time → { Q&A, Overvie
 | Workspace | `Workspace` | All data of one business. Data never crosses workspaces |
 | Import batch | `ImportBatch` | One upload, with one or more files |
 | Table | `DataTable` | One Excel sheet, one CSV file, or one table in a SQL file |
-| Transaction table | `transaction` table | A table with an `event_time` column and either `amount` or (`quantity` + `unit_price`) |
-| Reference table | `reference` table | Any other table (product list, customer list…) |
+| Transaction table | `transaction` table | A sales table: one with an `event_time` column and either `amount` or (`quantity` + `unit_price`), or a line table linked to an order table |
+| Order table | `transaction` table | A transaction table with `record_id` and no `product`: one row per order (time, status, customer, order total) |
+| Line table | `transaction` table | A table with `record_id` and `product` whose `record_id` values are found in an order table; it may have no `event_time` or `status` of its own |
+| Sales set | `SalesSet` | An order table plus its line tables, or one flat table that has both order and product columns (section 6) |
+| Data question | `DataQuestion` | A multiple-choice question the import asks when it finds something in the data that the shop's own conventions decide (section 4.1) |
+| Workspace rule | `WorkspaceRule` | The user's answer to a data question, stored for the workspace and applied to every later import (section 4.1) |
+| Reference table | `reference` table | Any other table (product list, customer list, stock, purchases from suppliers, cash book…) |
 | Column role | `SemanticRole` | The standard meaning of a column, regardless of its original name (section 3) |
 | Data catalog | `DataCatalog` | Description of every table, column, role, and relationship in a workspace |
 | Product group | `ProductGroup` | Different product names confirmed to be the same product |
@@ -60,17 +65,50 @@ Workspace → Import → Storage & Catalog → Metrics & Time → { Q&A, Overvie
 
 ## 4. Import rules
 
+Input files are lists: one header row, then one row per record. They have **no total or subtotal rows and no merged cells**; files that break this are out of scope, not bugs.
+
 - **Formats:** `.xlsx`, `.xls`, `.csv`, `.sql`. Max 20 MB per file, 10 files per upload, 500,000 rows per workspace. For a multi-sheet Excel file, each sheet is a table; empty sheets are skipped.
+- **Header row:** the header is the first row, among the first 10 non-empty rows, with at least 2 non-empty cells that are all text. Rows above it (report titles such as "DANH SÁCH HÓA ĐƠN", export dates) are skipped. If no row qualifies, the first non-empty row is the header.
 - **`.sql` files:** only `CREATE TABLE` and `INSERT` are accepted. Any other statement rejects the whole file with a clear error.
 - **CSV:** auto-detect encoding (UTF-8, UTF-16, Windows-1258) and delimiter (`,` `;` tab).
-- **Dates:** read `dd/mm/yyyy`, `yyyy-mm-dd`, Excel serial numbers, with or without time. If day/month is ambiguous, default to **day before month**, unless values in the column prove otherwise.
-- **Money:** strip `đ ₫ VND` and thousands-separator dots; `1tr2` = 1,200,000, `50k` = 50,000. Store as integer VND. VND only.
-- **Status:** map to `completed`, `cancelled`, `returned`, `pending`. Values that cannot be mapped are treated as `completed` and listed in the import report. **If a table has no `status` column, every row is `completed`.**
+- **Dates:** read `dd/mm/yyyy`, `yyyy-mm-dd`, Excel serial numbers, with or without time. One column may mix these forms (text dates and serial numbers side by side). If day/month is ambiguous (no value in the column proves the order), the import asks a `date_order` question (section 4.1).
+- **Money:** strip `đ ₫ VND` and thousands separators (dots `90.000` or commas `90,000`, when the groups after the separator are exactly 3 digits); `1tr2` = 1,200,000, `50k` = 50,000. Store as integer VND. VND only.
+- **Status:** map to `completed`, `cancelled`, `returned`, `pending`, matching case-insensitively:
+
+| Status | Values (examples) |
+|---|---|
+| `completed` | "Hoàn thành", "Hoàn tất", "xong", "Completed" |
+| `cancelled` | "Đã hủy", "hủy", "hủy đơn", "Cancelled" |
+| `returned` | "Trả hàng/Hoàn tiền", "trả hàng", "trả lại", "Hoàn trả", "Returned" |
+| `pending` | "Chờ xử lý", "Đang xử lý", "Đang giao dịch", "Pending" |
+
+  A value that is neither in this table nor in a workspace rule triggers an `unknown_status` question (section 4.1). **If a sales set has no `status` column, every row is `completed`.** A line table takes the status of its order.
+- **Non-sales tables:** a table with `event_time` and a money column triggers a `table_purpose` question (section 4.1) when its file, sheet or column names suggest purchases, returns, payments or stock ("nhập hàng", "NCC", "nhà cung cấp", "trả hàng", "hoàn trả", "phiếu trả", "sổ quỹ", "phiếu thu", "phiếu chi", "tồn kho"), or when its `record_id`-like column points to another transaction table's `record_id`. Until it is answered "Đơn bán hàng", it is a reference table.
 - **Channel:** taken from the `channel` column; if there is none, use the source name the user gives the file at import (defaults to the file name).
-- **Merging and deduplication:** a file with the same column set as an existing table is **appended to that table**. Within a table, rows with the same `record_id` (and the same `product`, if present) are **overwritten** by the new row. Tables without `record_id` deduplicate by full row content.
+- **Merging and deduplication:** a file with the same column set as an existing table is **appended to that table**. Within a table, rows of a new batch with the same `record_id` (and the same `product`, if present) as existing rows **overwrite** them. Tables without `record_id` deduplicate by full row content. Inside one batch, rows that are identical in every column trigger a `duplicate_rows` question (section 4.1).
 - **Order-level amounts:** if `amount` is identical on every row of the same `record_id`, then `amount` is the whole order's total and **is counted only once per order**.
-- **Table relationships:** detected automatically from column names, data types, and value overlap. Users do not declare join keys.
+- **Table relationships:** detected automatically from column names, data types, and value overlap. Users do not declare join keys. A table with `record_id` and `product` is linked to an order table when ≥ 95% of its `record_id` values are found in that table's `record_id`; it then becomes that order table's line table. Lines without a matching order are kept but left out of metrics, and counted in the import report as "dòng không có đơn tương ứng".
 - Every row can be traced back to its import batch and source file.
+
+### 4.1 Workspace rulebook
+
+Shops record data in their own way. When the import finds something only the shop can decide, it asks the user a **data question** in the "Xác nhận cột" step (F04), and stores the answer as a **workspace rule**. Later imports apply the rule without asking again.
+
+- Questions are detected by code with fixed checks and worded from fixed templates. Each shows how many rows are affected and up to 5 example rows. The answer is one of a fixed set of options; there is no free text.
+- **Every question must be answered before the batch is committed.** There are no silent defaults.
+- A rule matches by its key (below). A rule is applied only to data that matches its key; it never changes a metric definition (section 6).
+- Rules are listed in Manage data (F06), where the user can change the option or delete the rule. A deleted rule is asked again at the next import that needs it.
+- Rules that act on the views (`order_amount_gap`, `table_purpose`) take effect at once. Rules that act while rows are written (`unknown_status`, `duplicate_rows`, `date_order`) apply to later imports; to update rows already imported, the user deletes that batch and imports it again.
+- The demo workspace (F02) comes with its rules already answered.
+- "Xem cách tính" (F08) lists the rules that affected the numbers in an answer.
+
+| Type | Asked when | Key | Options (stored value: label) | Effect |
+|---|---|---|---|---|
+| `order_amount_gap` | In a sales set with line tables, ≥ 1% of orders have the same non-zero gap = order `amount` − sum of line `amount` (asked for at most the 3 most frequent gaps) | order table's column-set fingerprint + gap value | `exclude`: "Phí thu hộ (ví dụ phí giao hàng), không tính vào doanh thu" · `include`: "Thu nhập của cửa hàng (phụ thu), tính vào doanh thu" | `exclude`: the gap is subtracted from the order amount of the orders that have exactly that gap |
+| `unknown_status` | A `status` value is not in the table in section 4 | normalized value (whole workspace) | `completed` · `cancelled` · `returned` · `pending` (labels "Hoàn thành", "Đã hủy", "Trả hàng", "Đang chờ") | The value maps to that status |
+| `table_purpose` | See "Non-sales tables" above | table's column-set fingerprint | `sales`: "Đơn bán hàng" · `not_sales`: "Không phải đơn bán hàng (nhập hàng, trả hàng, thu chi, tồn kho…)" | `not_sales`: reference table, never in metrics |
+| `duplicate_rows` | Rows identical in every column inside one batch | table's column-set fingerprint | `drop`: "Bị trùng, chỉ giữ một dòng" · `keep`: "Là các lần bán riêng, giữ tất cả" | `drop`: one row kept per identical group |
+| `date_order` | A date column whose day/month order no value proves | column-set fingerprint + column name | `dmy`: "Ngày trước, tháng sau (31/01)" · `mdy`: "Tháng trước, ngày sau (01/31)" | Dates in that column are read in that order |
 
 ## 5. Product merging
 
@@ -80,7 +118,15 @@ Workspace → Import → Storage & Catalog → Metrics & Time → { Q&A, Overvie
 
 ## 6. Metrics
 
-Computed over **all transaction tables** in the workspace, unless the question filters by channel or table. "Completed" means `status = completed`.
+Computed over **all sales sets** in the workspace, unless the question filters by channel or table. "Completed" means `status = completed`.
+
+**Which amount is used (sales set with an order table and line tables):**
+- Order-level metrics (`revenue` totals, `order_count`, `aov`, `cancel_rate`, `return_rate`, `customer_count`, `repeat_rate`) use the order table: its `amount` is the order total, counted once per order. Time, status, customer and channel always come from the order table.
+- When a question groups or filters by `product` or `category`, `revenue` is the sum of the line tables' `amount` over completed orders. Without a line `amount`, use `quantity × unit_price`.
+- `units_sold` and `gross_profit` always use the line tables.
+- Order totals may include amounts that no line carries (for example a delivery fee). The workspace's `order_amount_gap` rule (section 4.1) decides whether each such amount is part of revenue. Order amounts are **never split across products**: when included gaps remain, revenue by product can add up to less than total revenue, and product-level answers add the note "Doanh thu theo sản phẩm chỉ tính tiền hàng, chưa gồm phụ thu của đơn" when the period has such orders.
+- If the order table has no `amount`, revenue is the sum of the line amounts.
+- When some sales sets have no `cost`, `gross_profit` covers only the others and the answer names the channels left out: "chưa gồm <kênh> (thiếu giá vốn)".
 
 | Metric | Definition | Required roles |
 |---|---|---|
@@ -92,7 +138,7 @@ Computed over **all transaction tables** in the workspace, unless the question f
 | Return rate `return_rate` | returned orders / (completed + returned) | status |
 | Customer count `customer_count` | Number of distinct `customer`s with completed orders | customer |
 | Repeat rate `repeat_rate` | Customers with ≥ 2 orders in the period / customer count | customer |
-| Gross profit `gross_profit` | `revenue − Σ(quantity × cost)` | quantity, cost |
+| Gross profit `gross_profit` | `Σ line amount − Σ(quantity × cost)` over completed lines **that have a cost**; sales sets without a `cost` column are left out | quantity, cost |
 
 - "Doanh thu", "doanh số", "tiền bán được", "kiếm được" (all mean revenue / money earned) map to `revenue`.
 - If a required role is missing, answer "chưa có dữ liệu …" (no data yet for …) and suggest which kind of file to upload.

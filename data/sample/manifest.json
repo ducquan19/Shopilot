@@ -1,0 +1,173 @@
+{
+  "sources": [
+    {
+      "file": "DanhSachHoaDon.xlsx",
+      "sourceName": "Cửa hàng"
+    },
+    {
+      "file": "DanhSachHoaDonChiTiet_1.xlsx",
+      "sourceName": "Cửa hàng"
+    },
+    {
+      "file": "DanhSachHoaDonChiTiet_2.xlsx",
+      "sourceName": "Cửa hàng"
+    },
+    {
+      "file": "DanhSachSanPham.xlsx",
+      "sourceName": "Cửa hàng"
+    },
+    {
+      "file": "DanhSachKhachHang.xlsx",
+      "sourceName": "Cửa hàng"
+    },
+    {
+      "file": "DanhSachDonViTinh.xlsx",
+      "sourceName": "Cửa hàng"
+    },
+    {
+      "file": "BaoCaoTonKho.xlsx",
+      "sourceName": "Cửa hàng"
+    },
+    {
+      "file": "DanhSachNhapHang.xlsx",
+      "sourceName": "Cửa hàng"
+    },
+    {
+      "file": "DanhSachChiTietNhapHang.xlsx",
+      "sourceName": "Cửa hàng"
+    },
+    {
+      "file": "SoQuy.xlsx",
+      "sourceName": "Cửa hàng"
+    },
+    {
+      "file": "don-hang-online.csv",
+      "sourceName": "Giao hàng online"
+    }
+  ],
+  "rules": [
+    {
+      "type": "order_amount_gap",
+      "file": "DanhSachHoaDon.xlsx",
+      "value": "15000",
+      "option": "exclude"
+    },
+    {
+      "type": "duplicate_rows",
+      "file": "DanhSachHoaDonChiTiet_1.xlsx",
+      "option": "drop"
+    },
+    {
+      "type": "table_purpose",
+      "file": "SoQuy.xlsx",
+      "option": "not_sales"
+    },
+    {
+      "type": "table_purpose",
+      "file": "DanhSachNhapHang.xlsx",
+      "option": "not_sales"
+    },
+    {
+      "type": "table_purpose",
+      "file": "DanhSachChiTietNhapHang.xlsx",
+      "option": "not_sales"
+    },
+    {
+      "type": "table_purpose",
+      "file": "BaoCaoTonKho.xlsx",
+      "option": "not_sales"
+    }
+  ],
+  "productGroups": [
+    {
+      "name": "Cold brew (L)",
+      "names": [
+        "Cold brew (L)",
+        "Cold  brew (L)"
+      ]
+    },
+    {
+      "name": "Cold brew (M)",
+      "names": [
+        "Cold brew (M)",
+        "Cold Brew (m)",
+        "COLD BREW (M)"
+      ]
+    },
+    {
+      "name": "Cà phê muối (M)",
+      "names": [
+        "Cà phê muối (M)",
+        "CÀ PHÊ MUỐI (M)",
+        "Cà Phê Muối (m)"
+      ]
+    },
+    {
+      "name": "Cà phê sữa (M)",
+      "names": [
+        "Cà phê sữa (M)",
+        "ca phe sua size M"
+      ]
+    },
+    {
+      "name": "Hồng trà sữa (L)",
+      "names": [
+        "Hồng trà sữa (L)",
+        "hong tra sua size L"
+      ]
+    },
+    {
+      "name": "Hồng trà sữa (M)",
+      "names": [
+        "Hồng trà sữa (M)",
+        "HỒNG TRÀ SỮA (M)",
+        "Hồng Trà Sữa (m)",
+        "Hong tra sua (M)"
+      ]
+    },
+    {
+      "name": "Nước ép cam (L)",
+      "names": [
+        "Nước ép cam (L)",
+        "nuoc ep cam size L"
+      ]
+    },
+    {
+      "name": "Topping Pudding trứng",
+      "names": [
+        "Topping Pudding trứng",
+        "TOPPING PUDDING TRỨNG"
+      ]
+    },
+    {
+      "name": "Trà sữa trân châu (L)",
+      "names": [
+        "Trà sữa trân châu (L)",
+        "tra sua tran chau size L"
+      ]
+    },
+    {
+      "name": "Trà sữa trân châu (M)",
+      "names": [
+        "Trà sữa trân châu (M)",
+        "tra sua tran chau size M"
+      ]
+    },
+    {
+      "name": "Trà đào cam sả (L)",
+      "names": [
+        "Trà đào cam sả (L)",
+        "Trà Đào Cam Sả (l)",
+        "Trà  đào cam sả (L)",
+        "TRÀ ĐÀO CAM SẢ (L)"
+      ]
+    },
+    {
+      "name": "Trà đào cam sả (M)",
+      "names": [
+        "Trà đào cam sả (M)",
+        "tra dao cam sa size M"
+      ]
+    }
+  ]
+}

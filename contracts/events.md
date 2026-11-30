@@ -25,19 +25,20 @@ Every event has these fields, plus its own payload:
 | Event | Emitted when | Payload | Handlers |
 |---|---|---|---|
 | `ImportReceived` | `POST /imports` accepted at least one file | `batchId` | **ParseImport** |
-| `ImportParsed` | ParseImport finished | `batchId`, `requiresConfirmation: boolean` | If `false` → **CommitImport**. If `true` → set status `needs_confirmation` and wait |
-| `ImportConfirmed` | `POST /imports/{batchId}/confirm` accepted | `batchId` | **CommitImport** |
+| `ImportParsed` | ParseImport finished | `batchId`, `requiresConfirmation: boolean` (true when a table needs confirmation or a data question is open) | If `false` → **CommitImport**. If `true` → set status `needs_confirmation` and wait |
+| `ImportConfirmed` | `POST /imports/{batchId}/confirm` accepted with no new questions | `batchId` | **CommitImport** |
 | `ImportCompleted` | CommitImport finished | `batchId`, `tableIds[]` | **RefreshCatalog** → **SuggestProductGroups** → **RecomputeRecommendations** |
 | `ImportFailed` | Any import step failed | `batchId`, `reason` (Vietnamese) | none (status `failed`) |
 | `ImportDeleted` | `DELETE /imports/{batchId}` | `batchId`, `tableIds[]` | **RefreshCatalog** → **RecomputeRecommendations** |
 | `ProductGroupsChanged` | Group accepted, or confirmed group undone | `groupIds[]` | **RecomputeRecommendations** |
+| `RulesChanged` | `PATCH` or `DELETE /rules/{ruleId}` | `ruleIds[]` | **RefreshCatalog** → **RecomputeRecommendations** (rules acting on views take effect; others wait for the next import, `specs/domains.md` §4.1) |
 | `WorkspaceCloned` | `clone-sample` finished | none | none (sample workspace already holds computed recommendations) |
 
 ## Handlers
 
 | Handler | Does | Batch status during / after |
 |---|---|---|
-| **ParseImport** | Reads files, rejects invalid ones, detects tables, column types and roles, reuses mappings by column-set fingerprint, finds `appendToTableId` (`specs/domains.md` §3–4) | `processing` → `needs_confirmation` or `committing` |
+| **ParseImport** | Reads files, rejects invalid ones, detects tables, column types and roles, reuses mappings by column-set fingerprint, finds `appendToTableId`, detects data questions not covered by workspace rules (`specs/domains.md` §3–4.1) | `processing` → `needs_confirmation` or `committing` |
 | **CommitImport** | Normalizes values, deduplicates, writes rows, builds `ImportReport` | `committing` → `completed` (emits `ImportCompleted`) or `failed` (writes nothing) |
 | **RefreshCatalog** | Updates table descriptions, row counts, date ranges, detected relationships | unchanged |
 | **SuggestProductGroups** | Creates `suggested` groups for new product names; auto-merges names already in `confirmed` groups; never re-suggests `rejected` groups (`specs/domains.md` §5) | unchanged |
