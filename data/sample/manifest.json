@@ -1,0 +1,81 @@
+{
+  "sources": [
+    {
+      "file": "DanhSachHoaDon.xlsx",
+      "sourceName": "Cửa hàng"
+    },
+    {
+      "file": "DanhSachHoaDonChiTiet_1.xlsx",
+      "sourceName": "Cửa hàng"
+    },
+    {
+      "file": "DanhSachHoaDonChiTiet_2.xlsx",
+      "sourceName": "Cửa hàng"
+    },
+    {
+      "file": "DanhSachSanPham.xlsx",
+      "sourceName": "Cửa hàng"
+    },
+    {
+      "file": "DanhSachKhachHang.xlsx",
+      "sourceName": "Cửa hàng"
+    },
+    {
+      "file": "DanhSachDonViTinh.xlsx",
+      "sourceName": "Cửa hàng"
+    },
+    {
+      "file": "BaoCaoTonKho.xlsx",
+      "sourceName": "Cửa hàng"
+    },
+    {
+      "file": "DanhSachNhapHang.xlsx",
+      "sourceName": "Cửa hàng"
+    },
+    {
+      "file": "DanhSachChiTietNhapHang.xlsx",
+      "sourceName": "Cửa hàng"
+    },
+    {
+      "file": "SoQuy.xlsx",
+      "sourceName": "Cửa hàng"
+    },
+    {
+      "file": "don-hang-online.csv",
+      "sourceName": "Giao hàng online"
+    }
+  ],
+  "rules": [
+    {
+      "type": "order_amount_gap",
+      "file": "DanhSachHoaDon.xlsx",
+      "value": "15000",
+      "option": "exclude"
+    },
+    {
+      "type": "duplicate_rows",
+      "file": "DanhSachHoaDonChiTiet_1.xlsx",
+      "option": "drop"
+    },
+    {
+      "type": "table_purpose",
+      "file": "SoQuy.xlsx",
+      "option": "not_sales"
+    },
+    {
+      "type": "table_purpose",
+      "file": "DanhSachNhapHang.xlsx",
+      "option": "not_sales"
+    },
+    {
+      "type": "table_purpose",
+      "file": "DanhSachChiTietNhapHang.xlsx",
+      "option": "not_sales"
+    },
+    {
+      "type": "table_purpose",
+      "file": "BaoCaoTonKho.xlsx",
+      "option": "not_sales"
+    }
+  ]
+}
