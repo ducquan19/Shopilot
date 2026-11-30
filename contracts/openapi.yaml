@@ -521,7 +521,8 @@ paths:
               properties:
                 value: { type: string, enum: [useful, not_relevant] }
       responses:
-        '204': { description: 'Saved.' }
+        '204': { description: 'Saved. A `not_relevant` recommendation is hidden until its signal changes (`specs/domains.md` §9).' }
+        '400': { $ref: '#/components/responses/ValidationError' }
         '404': { $ref: '#/components/responses/NotFound' }
 
   # ───────────────────────── chat ─────────────────────────

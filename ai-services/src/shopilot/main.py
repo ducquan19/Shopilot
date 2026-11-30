@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime
 from hmac import compare_digest
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, cast
 from uuid import UUID
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
@@ -28,7 +28,13 @@ from shopilot.jobs.clean_staged import clean_staged_files
 from shopilot.llm.client import LLMError, OpenAIStructuredLLM, StructuredLLM
 from shopilot.overview.service import overview, parse_period
 from shopilot.qa.service import TIMEZONE, AnswerStore, answer_question, answer_source_rows
-from shopilot.recommendations.service import parse_horizon, recommendations
+from shopilot.recommendations.feedback import parse_feedback, save_feedback, signal_fingerprint
+from shopilot.recommendations.service import (
+    find_recommendation,
+    parse_horizon,
+    recommendations,
+)
+from shopilot.workspace.locks import workspace_lock
 
 logger = logging.getLogger(__name__)
 
@@ -229,6 +235,42 @@ def create_app(
         return JSONResponse(
             RecommendationList.model_validate(body).model_dump(by_alias=True, mode="json")
         )
+
+    @app.put(
+        "/internal/v1/workspaces/{workspaceId}/recommendations/{recommendationId}/feedback",
+        status_code=204,
+        dependencies=[Depends(require_internal_token)],
+    )
+    async def recommendation_feedback(
+        workspace_id: Annotated[UUID, ApiPath(alias="workspaceId")],
+        recommendation_id: Annotated[str, ApiPath(alias="recommendationId")],
+        request: Request,
+    ) -> Response:
+        try:
+            payload: object = await request.json()
+        except ValueError:
+            payload = None
+        fields = cast(dict[str, object], payload) if isinstance(payload, dict) else {}
+        value = parse_feedback(fields.get("value"))
+        if value is None:
+            return JSONResponse(
+                status_code=400,
+                content={"code": "VALIDATION_ERROR", "message": "Phản hồi không hợp lệ."},
+            )
+        warehouse = workspace_database_path(workspace_id)
+        async with workspace_lock(str(workspace_id)):
+            item = find_recommendation(warehouse, recommendation_id)
+            if item is None:
+                return JSONResponse(
+                    status_code=404,
+                    content={"code": "NOT_FOUND", "message": "Không tìm thấy đề xuất này"},
+                )
+            connection = connect(warehouse)
+            try:
+                save_feedback(connection, recommendation_id, value, signal_fingerprint(item))
+            finally:
+                connection.close()
+        return Response(status_code=204)
 
     return app
 

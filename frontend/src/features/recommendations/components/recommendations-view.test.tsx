@@ -1,9 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { vi } from "vitest";
 
 import { server } from "@/mocks/node";
+import { resetRecommendationMocks } from "@/mocks/recommendations-handlers";
 import { demoMe, resetMockSession, startSession } from "@/mocks/session";
 
 import { RecommendationsView } from "./recommendations-view";
@@ -36,6 +37,7 @@ beforeEach(() => startSession(demoMe));
 afterEach(() => {
   server.resetHandlers();
   resetMockSession();
+  resetRecommendationMocks();
   vi.clearAllMocks();
 });
 afterAll(() => server.close());
@@ -191,5 +193,55 @@ describe("RecommendationsView (F10)", () => {
         name: "Chuẩn bị thêm Trà sữa trân châu (L) cho tháng 9",
       }),
     ).toBeInTheDocument();
+  });
+
+  it("hides a card marked “Không phù hợp” and keeps it hidden after a reload (F12)", async () => {
+    const sent: unknown[] = [];
+    server.events.on("request:start", async ({ request }) => {
+      if (request.method === "PUT") sent.push(await request.clone().json());
+    });
+    renderView();
+    const title = "Tỷ trọng Cửa hàng đang giảm";
+    await screen.findByRole("heading", { name: title });
+    fireEvent.click(within(card(title)).getByRole("button", { name: "Không phù hợp" }));
+    await waitFor(() =>
+      expect(screen.queryByRole("heading", { name: title })).not.toBeInTheDocument(),
+    );
+    expect(sent).toEqual([{ value: "not_relevant" }]);
+    server.events.removeAllListeners();
+
+    // A new page load asks the API again: the card stays hidden.
+    cleanup();
+    renderView();
+    await screen.findByRole("heading", { name: "Dồn khuyến mãi vào ngày bán chậm" });
+    expect(screen.queryByRole("heading", { name: title })).not.toBeInTheDocument();
+  });
+
+  it("marks a card “Hữu ích” (F12)", async () => {
+    renderView();
+    const title = "Chuẩn bị thêm Trà sữa trân châu (L) cho tháng 9";
+    await screen.findByRole("heading", { name: title });
+    const useful = within(card(title)).getByRole("button", { name: "Hữu ích" });
+    expect(useful).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(useful);
+    await waitFor(() =>
+      expect(within(card(title)).getByRole("button", { name: "Hữu ích" })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      ),
+    );
+  });
+
+  it("brings the card back when saving the feedback fails", async () => {
+    server.use(
+      http.put("*/api/v1/recommendations/:id/feedback", () =>
+        HttpResponse.json({ code: "INTERNAL_ERROR", message: "x" }, { status: 500 }),
+      ),
+    );
+    renderView();
+    const title = "Tỷ trọng Cửa hàng đang giảm";
+    await screen.findByRole("heading", { name: title });
+    fireEvent.click(within(card(title)).getByRole("button", { name: "Không phù hợp" }));
+    expect(await screen.findByRole("heading", { name: title })).toBeInTheDocument();
   });
 });

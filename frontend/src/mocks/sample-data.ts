@@ -1,7 +1,5 @@
 import type { components } from "@shopilot/api-types";
 
-import { SAMPLE_RECOMMENDATIONS } from "./sample-recommendations";
-
 type Schemas = components["schemas"];
 
 /**
@@ -178,7 +176,3 @@ export const WEEKDAY_REVENUE_LAST_MONTH: [weekday: string, revenue: number][] = 
 export function sharePct(revenue: number, total: number): number {
   return Math.round((revenue / total) * 1000) / 10;
 }
-
-/** The overview shows the first 3 recommendations of "Tháng này" (F09). */
-export const TOP_RECOMMENDATIONS: Schemas["Recommendation"][] =
-  SAMPLE_RECOMMENDATIONS.month.items.slice(0, 3);
