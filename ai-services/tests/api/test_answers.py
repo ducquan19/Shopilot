@@ -84,3 +84,41 @@ async def test_answers_endpoint_validates_the_request(tmp_path: Path) -> None:
             json={"question": "x" * 501, "history": []},
         )
     assert response.status_code == 422
+
+
+@pytest.mark.anyio
+async def test_source_rows_endpoint(tmp_path: Path) -> None:
+    workspace_id = str(uuid4())
+    build_warehouse(tmp_path / "workspaces" / workspace_id / "warehouse.duckdb", SALES, SALES_MODEL)
+    llm = FakeLLM(
+        [plan(time=time("last_month", "tháng vừa rồi"))],
+        [{"text": "Doanh thu tháng vừa rồi là 510.000đ.", "followups": []}],
+    )
+    app = create_app(TOKEN, data_root=tmp_path, llm=llm)
+    transport = httpx.ASGITransport(app=app)
+    headers = {"X-Internal-Token": TOKEN}
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        answer = await client.post(
+            f"/internal/v1/workspaces/{workspace_id}/answers",
+            headers=headers,
+            json={"question": "Doanh thu tháng vừa rồi?", "history": []},
+        )
+        answer_id = answer.json()["answerId"]
+        rows = await client.get(
+            f"/internal/v1/workspaces/{workspace_id}/answers/{answer_id}/source-rows",
+            headers=headers,
+        )
+        missing = await client.get(
+            f"/internal/v1/workspaces/{workspace_id}/answers/unknown/source-rows",
+            headers=headers,
+        )
+        unauthorized = await client.get(
+            f"/internal/v1/workspaces/{workspace_id}/answers/{answer_id}/source-rows"
+        )
+    assert rows.status_code == 200
+    body = rows.json()
+    assert len(body["rows"]) == 4
+    assert body["rows"][0]["order_amount"] == 300000
+    assert missing.status_code == 404
+    assert missing.json()["code"] == "NOT_FOUND"
+    assert unauthorized.status_code == 401

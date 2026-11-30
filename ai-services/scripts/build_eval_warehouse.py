@@ -15,10 +15,29 @@ from pathlib import Path
 
 from scripts.build_expected import SAMPLE_DIR, load_online, load_pos
 from shopilot.db.connection import connect
-from shopilot.semantic.model import FlatTable, LineTable, OrderTable, SalesSet, SemanticModel
+from shopilot.semantic.model import (
+    AppliedRule,
+    FlatTable,
+    LineTable,
+    OrderTable,
+    SalesSet,
+    SemanticModel,
+)
 from shopilot.semantic.views import build_views
 
 WAREHOUSE = "eval-warehouse.duckdb"
+# Subjects and option labels as worded in specs/domains.md §4.1.
+FEE_RULE = AppliedRule(
+    "sample-order-amount-gap-15000",
+    "Khoản 15.000đ ngoài tiền món của đơn (DanhSachHoaDon)",
+    "Phí thu hộ (ví dụ phí giao hàng), không tính vào doanh thu",
+    affects=("order_amount",),
+)
+DUPLICATE_RULE = AppliedRule(
+    "sample-duplicate-rows",
+    "Dòng giống hệt nhau trong DanhSachHoaDonChiTiet",
+    "Bị trùng, chỉ giữ một dòng",
+)
 
 
 def build(sample_dir: Path) -> Path:
@@ -103,6 +122,7 @@ def build(sample_dir: Path) -> Path:
                         status="Trạng thái",
                         customer="Mã KH",
                         excluded_gaps=excluded,
+                        rules=(FEE_RULE,) if excluded else (),
                     ),
                     lines=(
                         LineTable(
@@ -112,6 +132,7 @@ def build(sample_dir: Path) -> Path:
                             quantity="Số lượng",
                             amount="Thành tiền",
                             cost="Giá vốn",
+                            rules=(DUPLICATE_RULE,),
                         ),
                     ),
                 ),

@@ -21,16 +21,16 @@ from zoneinfo import ZoneInfo
 from pydantic import ValidationError
 
 from shopilot.api.schemas import AnswerModel, AnswerRequest
-from shopilot.db.sandbox import SandboxError, open_sandbox, run_query
+from shopilot.db.sandbox import SandboxError, open_sandbox
 from shopilot.llm.client import LLMError, StructuredLLM
 from shopilot.llm.prompts import load_prompt
 from shopilot.qa.answer_text import write_answer
 from shopilot.qa.execute import Executor, PlanResult
 from shopilot.qa.plan import InvalidPlanError, QueryPlan, validate_plan
 from shopilot.qa.profile import WorkspaceProfile, cached_profile
-from shopilot.qa.sql_guard import UnsafeSqlError, validate_sql
+from shopilot.qa.sql_guard import UnsafeSqlError
 from shopilot.qa.time import Anchor, TimeExprError, choose_anchor
-from shopilot.semantic.metrics import METRICS
+from shopilot.qa.trace import build_trace, source_rows
 
 LOGGER = logging.getLogger("shopilot.qa")
 TIMEZONE = ZoneInfo("Asia/Ho_Chi_Minh")
@@ -45,10 +45,6 @@ SUGGESTIONS = (
     "Top 5 sản phẩm bán chạy quý này?",
     "Ngày nào trong tuần bán được nhiều nhất?",
 )
-VIEW_COLUMNS = {
-    "v_orders": ["event_date", "status", "channel", "customer", "order_amount"],
-    "v_tx": ["event_date", "status", "channel", "product", "quantity", "line_amount", "cost"],
-}
 
 
 def _as_dict(value: object) -> dict[str, Any] | None:
@@ -124,21 +120,9 @@ def _visual(result: PlanResult) -> dict[str, Any] | None:
 
 
 def _trace(result: PlanResult, connection: Any) -> dict[str, Any]:
-    tables: dict[str, dict[str, Any]] = {}
-    row_count = 0
-    for view, where in result.sources:
-        sql = validate_sql(
-            f"SELECT source_table, count(*) FROM {view} WHERE {where} GROUP BY source_table"
-        )
-        for source_table, count in run_query(connection, sql).rows:
-            name = str(source_table)
-            entry = tables.setdefault(name, {"id": name, "name": name, "columns": []})
-            for column in VIEW_COLUMNS[view]:
-                if column not in entry["columns"]:
-                    entry["columns"].append(column)
-            row_count += int(count) if isinstance(count, int) else 0
-    return {
-        "periods": [
+    return build_trace(
+        connection,
+        periods=[
             {
                 "label": p.label,
                 "start": p.start.isoformat(),
@@ -147,15 +131,11 @@ def _trace(result: PlanResult, connection: Any) -> dict[str, Any]:
             }
             for p in result.periods
         ],
-        "metrics": [
-            {"code": code, "label": METRICS[code].label, "definition": METRICS[code].definition}
-            for code in result.metrics
-        ],
-        "tables": list(tables.values()),
-        "rules": [],
-        "sql": ";\n".join(result.sql),
-        "rowCount": row_count,
-    }
+        metrics=result.metrics,
+        sources=result.sources,
+        used=result.used,
+        sql=result.sql,
+    )
 
 
 def _plan_from_llm(
@@ -309,3 +289,23 @@ def answer_question(
             outcome,
             (time.perf_counter() - started) * 1000,
         )
+
+
+def answer_source_rows(
+    *, warehouse: Path, store: AnswerStore, answer_id: str
+) -> dict[str, Any] | None:
+    """Up to 50 source rows of a stored answer (F08), or None when the answer is unknown."""
+    record = store.load(answer_id)
+    if record is None or not warehouse.exists():
+        return None
+    sources: list[tuple[str, str]] = []
+    raw: object = record.get("sources")
+    for item in cast(list[object], raw) if isinstance(raw, list) else []:
+        pair = cast(list[object], item) if isinstance(item, (list, tuple)) else []
+        if len(pair) == 2:
+            sources.append((str(pair[0]), str(pair[1])))
+    connection = open_sandbox(warehouse)
+    try:
+        return source_rows(connection, sources)
+    finally:
+        connection.close()
