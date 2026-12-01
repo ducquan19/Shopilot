@@ -40,6 +40,13 @@ MAX_BAR_GROUPS = 12
 ERROR_TEXT = "Có lỗi, vui lòng thử lại"
 NOT_FOUND_TEXT = "Không tìm thấy thông tin này trong dữ liệu"
 OUT_OF_SCOPE_TEXT = "Shopilot chỉ trả lời câu hỏi về dữ liệu bán hàng của cửa hàng bạn."
+# Empty chat (F02, F07, DESIGN.md → Screens 3): 4 questions the sample data can answer.
+STARTER_QUESTIONS = (
+    "Tổng doanh thu tháng vừa rồi là bao nhiêu?",
+    "Doanh thu tháng 2 là bao nhiêu?",
+    "Top 5 sản phẩm bán chạy quý này?",
+    "Ngày nào trong tuần bán được nhiều nhất?",
+)
 SUGGESTIONS = (
     "Tổng doanh thu tháng vừa rồi là bao nhiêu?",
     "Top 5 sản phẩm bán chạy quý này?",
