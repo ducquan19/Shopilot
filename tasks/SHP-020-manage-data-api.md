@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | in_review |
+| Status | done |
 | Priority | P0 |
 | Feature | F06 (`specs/features.md`) |
 | Area | ai-services, backend |
@@ -27,3 +27,4 @@ The "Dữ liệu" page shows real tables, first rows and import batches; deletin
 
 ## Log
 - 2026-12-01: created; owner changed from A to B. Implemented.
+- 2026-12-01: merged into main; done.
