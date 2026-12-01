@@ -183,3 +183,32 @@ def test_order_amount_gap_question_uses_both_staged_tables() -> None:
     assert question.affected_rows == 1
     assert question.staged_table_ids == ["stage-orders", "stage-lines"]
     assert [option.value for option in question.options] == ["exclude", "include"]
+
+
+import pytest  # noqa: E402
+
+from shopilot.importing.questions import needs_table_purpose_question  # noqa: E402
+
+
+@pytest.mark.parametrize(
+    ("file_name", "asked"),
+    [
+        ("SoQuy.xlsx", True),
+        ("DanhSachNhapHang.xlsx", True),
+        ("so-quy.csv", True),
+        ("DanhSachHoaDon.xlsx", False),
+    ],
+)
+def test_table_purpose_hints_match_file_names_without_spaces(file_name: str, asked: bool) -> None:
+    """§4 "Non-sales tables": time + money column, names suggesting payments or purchases."""
+    raw = RawTable(
+        name=file_name.rsplit(".", 1)[0],
+        source_file=file_name,
+        sheet_name=None,
+        columns=[RawColumn("Thời gian", "date"), RawColumn("Giá trị", "money")],
+        rows=[[date(2026, 8, 1), 90000]],
+        unknown_status_counts={},
+        default_status=None,
+    )
+    staged = _stage(raw, ["event_time", None])  # "Giá trị": money values, no role
+    assert needs_table_purpose_question(raw, staged, []) is asked
