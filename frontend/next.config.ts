@@ -1,4 +1,12 @@
+import { fileURLToPath } from "node:url";
+
 import type { NextConfig } from "next";
+
+/**
+ * The production image sets NEXT_OUTPUT=standalone (frontend/Dockerfile) to ship only the traced
+ * files. The tracing root is the monorepo root because pnpm links dependencies from there.
+ */
+const standalone = process.env.NEXT_OUTPUT === "standalone";
 
 /**
  * The frontend calls the API on its own origin (`/api/v1/...`, src/lib/api.ts). In production
@@ -11,6 +19,10 @@ const backendUrl =
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  ...(standalone && {
+    output: "standalone" as const,
+    outputFileTracingRoot: fileURLToPath(new URL("..", import.meta.url)),
+  }),
   async rewrites() {
     return backendUrl ? [{ source: "/api/:path*", destination: `${backendUrl}/api/:path*` }] : [];
   },

@@ -1,9 +1,30 @@
 name: shopilot
 
+# Sized for one t3.medium (2 vCPU, 4 GB RAM + 2 GB swap), see docs/runbook.md.
+# Memory limits add up to about 2.9 GB so one runaway container cannot take the host down.
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+x-ai-services-env: &ai-services-env
+  DATA_ROOT: /data
+  INTERNAL_TOKEN: ${INTERNAL_TOKEN:?Set INTERNAL_TOKEN in /opt/shopilot/.env}
+  OPENAI_API_KEY: ${OPENAI_API_KEY:?Set OPENAI_API_KEY in /opt/shopilot/.env}
+  OPENAI_MODEL_EMBEDDING: ${OPENAI_MODEL_EMBEDDING:?Set OPENAI_MODEL_EMBEDDING in /opt/shopilot/.env}
+  OPENAI_MODEL_FAST: ${OPENAI_MODEL_FAST:?Set OPENAI_MODEL_FAST in /opt/shopilot/.env}
+  OPENAI_MODEL_STRONG: ${OPENAI_MODEL_STRONG:?Set OPENAI_MODEL_STRONG in /opt/shopilot/.env}
+  TZ: Asia/Ho_Chi_Minh
+
 services:
   caddy:
     image: caddy:2
     restart: unless-stopped
+    init: true
+    mem_limit: 128m
+    logging: *default-logging
     environment:
       PUBLIC_DOMAIN: ${PUBLIC_DOMAIN:?Set PUBLIC_DOMAIN in /opt/shopilot/.env}
     ports:
@@ -27,9 +48,13 @@ services:
       context: ..
       dockerfile: frontend/Dockerfile
     restart: unless-stopped
+    init: true
+    mem_limit: 320m
+    logging: *default-logging
     environment:
       HOSTNAME: 0.0.0.0
       NODE_ENV: production
+      NODE_OPTIONS: --max-old-space-size=200
       PORT: "3000"
       TZ: Asia/Ho_Chi_Minh
     healthcheck:
@@ -50,12 +75,19 @@ services:
       context: ..
       dockerfile: backend/Dockerfile
     restart: unless-stopped
+    init: true
+    mem_limit: 384m
+    logging: *default-logging
     environment:
       AI_SERVICES_URL: http://ai-services:8000
       DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL in /opt/shopilot/.env}
+      # Fixed demo account (F02); empty or unset disables it.
+      DEMO_EMAIL: ${DEMO_EMAIL:-}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
       HOST: 0.0.0.0
       INTERNAL_TOKEN: ${INTERNAL_TOKEN:?Set INTERNAL_TOKEN in /opt/shopilot/.env}
       NODE_ENV: production
+      NODE_OPTIONS: --max-old-space-size=256
       PORT: "3001"
       TZ: Asia/Ho_Chi_Minh
     depends_on:
@@ -82,14 +114,10 @@ services:
       context: ..
       dockerfile: ai-services/Dockerfile
     restart: unless-stopped
-    environment:
-      DATA_ROOT: /data
-      INTERNAL_TOKEN: ${INTERNAL_TOKEN:?Set INTERNAL_TOKEN in /opt/shopilot/.env}
-      OPENAI_API_KEY: ${OPENAI_API_KEY:?Set OPENAI_API_KEY in /opt/shopilot/.env}
-      OPENAI_MODEL_EMBEDDING: ${OPENAI_MODEL_EMBEDDING:?Set OPENAI_MODEL_EMBEDDING in /opt/shopilot/.env}
-      OPENAI_MODEL_FAST: ${OPENAI_MODEL_FAST:?Set OPENAI_MODEL_FAST in /opt/shopilot/.env}
-      OPENAI_MODEL_STRONG: ${OPENAI_MODEL_STRONG:?Set OPENAI_MODEL_STRONG in /opt/shopilot/.env}
-      TZ: Asia/Ho_Chi_Minh
+    init: true
+    mem_limit: 1536m
+    logging: *default-logging
+    environment: *ai-services-env
     volumes:
       - /data/workspaces:/data/workspaces
       - /data/sample:/data/sample:ro
@@ -111,6 +139,11 @@ services:
   postgres:
     image: postgres:17
     restart: unless-stopped
+    init: true
+    mem_limit: 512m
+    logging: *default-logging
+    # Small instance: fewer connections and a smaller buffer cache than the defaults.
+    command: ["postgres", "-c", "shared_buffers=128MB", "-c", "max_connections=50"]
     environment:
       POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in /opt/shopilot/.env}
       POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in /opt/shopilot/.env}
@@ -124,6 +157,24 @@ services:
       retries: 10
     networks:
       - internal
+
+  # One-off job, not started by `up`: builds the pre-built sample workspace that "Dùng thử ngay"
+  # (F02) clones. Run it with `--profile tools` (see docs/runbook.md).
+  sample-workspace:
+    profiles: ["tools"]
+    build:
+      context: ..
+      dockerfile: ai-services/Dockerfile
+    restart: "no"
+    mem_limit: 1536m
+    logging: *default-logging
+    environment: *ai-services-env
+    command: ["python", "scripts/build_sample_workspace.py", "/sample-src", "/data"]
+    volumes:
+      - ../data/sample:/sample-src:ro
+      - /data/sample:/data/sample
+    networks:
+      - egress
 
 networks:
   proxy:
