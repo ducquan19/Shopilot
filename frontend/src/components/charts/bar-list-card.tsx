@@ -19,16 +19,16 @@ export function BarList({ data, format = "money", highlightIndex = 0, className 
   return (
     <ol className={cn("flex flex-col gap-sm", className)}>
       {data.map((item, index) => {
-        const width = max > 0 ? Math.max(2, (item.value / max) * 100) : 0;
+        const share = max > 0 ? Math.max(0.02, item.value / max) : 0;
         return (
           <li key={item.label} className="flex items-center gap-md">
             <div className="relative min-h-8 min-w-0 flex-1">
               <div
                 className={cn(
-                  "absolute inset-y-0 left-0 rounded-sm",
+                  "bar-fill absolute inset-0 rounded-sm",
                   index === highlightIndex ? "bg-primary-container" : "bg-surface-muted",
                 )}
-                style={{ width: `${width}%` }}
+                style={{ ["--bar" as string]: share }}
                 aria-hidden="true"
               />
               {/* Long Vietnamese names wrap instead of being truncated (DESIGN.md → Layout). */}

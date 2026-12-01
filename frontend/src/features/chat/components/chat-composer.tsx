@@ -31,7 +31,7 @@ export function ChatComposer({ onSubmit, disabled, initialValue = "" }: ChatComp
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-xs">
-      <div className="flex items-center gap-sm rounded-lg border border-outline-strong bg-surface p-sm shadow-card focus-within:border-primary">
+      <div className="flex items-center gap-sm rounded-lg border border-outline-strong bg-surface p-sm shadow-card transition-colors focus-within:border-primary">
         <input
           ref={inputRef}
           type="text"
@@ -46,9 +46,12 @@ export function ChatComposer({ onSubmit, disabled, initialValue = "" }: ChatComp
           type="submit"
           aria-label="Gửi câu hỏi"
           disabled={!question || disabled}
-          className="inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary text-on-primary transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
+          className="group inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary text-on-primary transition-[background-color,scale,opacity] hover:bg-primary-hover active:scale-90 disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100"
         >
-          <SendHorizontalIcon className="size-5" aria-hidden="true" />
+          <SendHorizontalIcon
+            className="size-5 transition-transform group-enabled:group-hover:translate-x-0.5"
+            aria-hidden="true"
+          />
         </button>
       </div>
       <p className="px-xs text-label-md text-on-surface-muted">

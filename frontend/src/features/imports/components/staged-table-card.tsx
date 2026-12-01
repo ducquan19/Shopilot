@@ -88,7 +88,7 @@ export function StagedTableCard({ table, selection, onRoleChange }: StagedTableC
       ) : null}
 
       {expanded ? (
-        <div id={bodyId} className="border-t border-outline">
+        <div id={bodyId} className="enter-up border-t border-outline">
           {conflicts.map((conflict) => (
             <p
               key={conflict.role}

@@ -1,24 +1,12 @@
 import "@/styles/globals.css";
 
 import type { Metadata } from "next";
-import { Be_Vietnam_Pro, JetBrains_Mono } from "next/font/google";
 import type { ReactNode } from "react";
 
+import { THEME_INIT_SCRIPT } from "@/lib/theme";
+
+import { FONT_VARIABLES } from "./fonts";
 import { Providers } from "./providers";
-
-const beVietnamPro = Be_Vietnam_Pro({
-  subsets: ["latin", "vietnamese"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-  variable: "--font-be-vietnam-pro",
-});
-
-const jetBrainsMono = JetBrains_Mono({
-  subsets: ["latin", "vietnamese"],
-  weight: ["400"],
-  display: "swap",
-  variable: "--font-jetbrains-mono",
-});
 
 export const metadata: Metadata = {
   title: "Shopilot",
@@ -27,7 +15,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="vi" className={`${beVietnamPro.variable} ${jetBrainsMono.variable}`}>
+    <html lang="vi" className={FONT_VARIABLES} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body>
         <Providers>{children}</Providers>
       </body>

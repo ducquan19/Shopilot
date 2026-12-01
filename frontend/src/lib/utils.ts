@@ -6,11 +6,17 @@ import { extendTailwindMerge } from "tailwind-merge";
  * as a color and drops it next to `text-on-primary`.
  */
 const twMerge = extendTailwindMerge({
+  // Spacing tokens extend the numeric scale (`pb-0`, `gap-2`, `py-1.5` are used too); overriding
+  // it made `pb-0` unknown, so it never replaced `pb-xxl`.
+  extend: {
+    theme: {
+      spacing: ["xs", "sm", "md", "lg", "xl", "xxl", "3xl"],
+    },
+  },
   override: {
     theme: {
       radius: ["sm", "md", "lg", "full"],
       shadow: ["card", "overlay"],
-      spacing: ["xs", "sm", "md", "lg", "xl", "xxl"],
     },
     classGroups: {
       "font-size": [
@@ -24,6 +30,9 @@ const twMerge = extendTailwindMerge({
             "body-lg",
             "label-md",
             "code-sm",
+            "eyebrow",
+            "wordmark",
+            "logo",
           ],
         },
       ],

@@ -23,7 +23,7 @@ export function FormField({
         <p
           id={`${id}-error`}
           role="alert"
-          className="flex items-center gap-xs text-label-md text-danger"
+          className="enter-up flex items-center gap-xs text-label-md text-danger"
         >
           <CircleAlertIcon className="size-4 shrink-0" aria-hidden="true" />
           {error}

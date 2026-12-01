@@ -40,6 +40,8 @@ class Code(Enum):
     duplicate_role = "DUPLICATE_ROLE"
     missing_confirmation = "MISSING_CONFIRMATION"
     invalid_batch_status = "INVALID_BATCH_STATUS"
+    missing_answer = "MISSING_ANSWER"
+    invalid_answer = "INVALID_ANSWER"
     invalid_group_status = "INVALID_GROUP_STATUS"
     internal_error = "INTERNAL_ERROR"
 
@@ -134,7 +136,61 @@ class ImportFile(BaseModel):
     error: Annotated[
         str | None,
         Field(
-            description="Vietnamese reason when rejected (wrong format, > 20 MB, forbidden SQL statement, unreadable)."
+            description="Vietnamese reason when rejected (wrong format, > 20 MB, forbidden SQL statement, unreadable, or file would exceed the remaining workspace row quota)."
+        ),
+    ] = None
+
+
+class Answer(BaseModel):
+    question_id: Annotated[str, Field(alias="questionId")]
+    option: Annotated[str, Field(description="One of the question's `options[].value`.")]
+
+
+class DataQuestionType(Enum):
+    order_amount_gap = "order_amount_gap"
+    unknown_status = "unknown_status"
+    table_purpose = "table_purpose"
+    duplicate_rows = "duplicate_rows"
+    date_order = "date_order"
+
+
+class DataQuestionOption(BaseModel):
+    value: Annotated[
+        str,
+        Field(description="Stored value, e.g. `exclude`, `completed`, `not_sales`, `drop`, `dmy`."),
+    ]
+    label: Annotated[str, Field(description="Vietnamese, from `specs/domains.md` §4.1.")]
+
+
+class AppliesTo(Enum):
+    immediately = "immediately"
+    next_import = "next_import"
+
+
+class WorkspaceRule(BaseModel):
+    id: str
+    type: DataQuestionType
+    subject: Annotated[
+        str,
+        Field(
+            description='Vietnamese, what the rule is about, e.g. "Khoản 15.000đ ngoài tiền món của đơn (DanhSachHoaDon)".'
+        ),
+    ]
+    option: Annotated[str, Field(description="Chosen `options[].value`.")]
+    options: Annotated[list[DataQuestionOption], Field(min_length=2)]
+    applies_to: Annotated[
+        AppliesTo,
+        Field(
+            alias="appliesTo", description="When a change takes effect (`specs/domains.md` §4.1)."
+        ),
+    ]
+    created_at: Annotated[AwareDatetime, Field(alias="createdAt")]
+    updated_at: Annotated[AwareDatetime | None, Field(alias="updatedAt")] = None
+    source_file_name: Annotated[
+        str | None,
+        Field(
+            alias="sourceFileName",
+            description="File whose import asked the question; null for the demo workspace.",
         ),
     ] = None
 
@@ -156,7 +212,7 @@ class Table1(BaseModel):
         list[str],
         Field(
             alias="unmappedStatusValues",
-            description="Status values treated as `completed` (domains §4).",
+            description="Deprecated; always empty. Unknown status values are now asked as `unknown_status` questions (domains §4.1).",
         ),
     ]
 
@@ -446,10 +502,20 @@ class Table2(BaseModel):
     columns: list[str]
 
 
+class Rule1(BaseModel):
+    id: str
+    subject: str
+    option_label: Annotated[str, Field(alias="optionLabel")]
+
+
 class Trace(BaseModel):
     periods: list[Period]
     metrics: list[Metric]
     tables: list[Table2]
+    rules: Annotated[
+        list[Rule1] | None,
+        Field(description="Workspace rules that affected the numbers (F08, domains §4.1)."),
+    ] = None
     sql: str
     row_count: Annotated[
         int, Field(alias="rowCount", description="Number of source rows involved.")
@@ -496,6 +562,34 @@ class Table(BaseModel):
 
 class ConfirmImportRequest(BaseModel):
     tables: list[Table]
+    answers: Annotated[
+        list[Answer] | None, Field(description="One per question in `ImportBatch.questions`.")
+    ] = None
+
+
+class DataQuestion(BaseModel):
+    id: str
+    type: DataQuestionType
+    prompt: Annotated[
+        str,
+        Field(
+            description='Vietnamese, from a fixed template, e.g. "7.947 đơn có thêm 15.000đ không thuộc món nào. Khoản này là gì?"'
+        ),
+    ]
+    staged_table_ids: Annotated[list[str], Field(alias="stagedTableIds", min_length=1)]
+    column: Annotated[
+        str | None,
+        Field(description="Original column name, when the question is about one column."),
+    ] = None
+    value: Annotated[
+        str | None,
+        Field(
+            description="The value asked about: the status text, the gap amount in VND as a string, or null."
+        ),
+    ] = None
+    affected_rows: Annotated[int, Field(alias="affectedRows", ge=1)]
+    examples: Annotated[RowSet, Field(description="Up to 5 example rows.")]
+    options: Annotated[list[DataQuestionOption], Field(min_length=2)]
 
 
 class Overview(BaseModel):
@@ -520,6 +614,13 @@ class Overview(BaseModel):
 
 class RecommendationList(BaseModel):
     horizon: Horizon
+    data_ends_at: Annotated[
+        date_aliased | None,
+        Field(
+            alias="dataEndsAt",
+            description='Latest data date of the workspace the recommendations are based on (Asia/Ho_Chi_Minh),\nshown as "Dựa trên dữ liệu đến …". null when the workspace has no data.\n',
+        ),
+    ]
     available: Annotated[bool, Field(description="false for `year` with < 12 months of data.")]
     unavailable_reason: Annotated[str | None, Field(alias="unavailableReason")] = None
     empty_reason: Annotated[
@@ -583,7 +684,7 @@ class StagedTable(BaseModel):
     ]
 
 
-class Answer(BaseModel):
+class AnswerModel(BaseModel):
     answer_id: Annotated[str, Field(alias="answerId")]
     kind: Annotated[
         Kind,
@@ -617,6 +718,12 @@ class ImportBatch(ImportBatchSummary):
     tables: Annotated[
         list[StagedTable], Field(description="Detected tables. Empty while `processing`.")
     ]
+    questions: Annotated[
+        list[DataQuestion],
+        Field(
+            description="Data questions not yet covered by a workspace rule (`specs/domains.md` §4.1). Empty while `processing`.\nAny question puts the batch in `needs_confirmation`.\n"
+        ),
+    ]
     report: Annotated[ImportReport | None, Field(description="Present when `completed`.")] = None
     error: Annotated[str | None, Field(description="Vietnamese message when `failed`.")] = None
 
@@ -624,7 +731,7 @@ class ImportBatch(ImportBatchSummary):
 class Message(BaseModel):
     id: str
     question: str
-    answer: Answer
+    answer: AnswerModel
     created_at: Annotated[AwareDatetime, Field(alias="createdAt")]
 
 

@@ -3,6 +3,7 @@
 import { DatabaseIcon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import type * as React from "react";
 
 import { BarListCard } from "@/components/charts/bar-list-card";
 import { DonutChartCard } from "@/components/charts/donut-chart-card";
@@ -10,6 +11,7 @@ import { KpiCard } from "@/components/charts/kpi-card";
 import { LineChartCard } from "@/components/charts/line-chart-card";
 import { PageContainer } from "@/components/shell/page-container";
 import { PageHeader } from "@/components/shell/page-header";
+import { HangingBag } from "@/components/illustrations/hanging-bag";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -49,6 +51,11 @@ function Loading() {
   );
 }
 
+/** `.enter-stagger` (globals.css): a row's cards fade up 60ms apart, after `base` earlier cards. */
+function stagger(base: number): React.CSSProperties {
+  return { ["--base" as string]: base };
+}
+
 function Content({ overview, period }: { overview: Overview; period: OverviewPeriod }) {
   const suffix = changeLabel(period);
   const caption = periodCaption(period, overview.period);
@@ -56,7 +63,7 @@ function Content({ overview, period }: { overview: Overview; period: OverviewPer
   return (
     <>
       <section aria-label="Chỉ số chính" className="flex flex-col gap-sm">
-        <div className="grid grid-cols-4 gap-md">
+        <div className="enter-stagger grid grid-cols-4 gap-md" style={stagger(0)}>
           {overview.kpis.map((kpi) => (
             <KpiCard
               key={kpi.metric}
@@ -69,10 +76,16 @@ function Content({ overview, period }: { overview: Overview; period: OverviewPer
             />
           ))}
         </div>
-        <p className="text-label-md text-on-surface-muted">{caption}, chỉ tính đơn đã hoàn thành</p>
+        <p className="enter-up text-label-md text-on-surface-muted" style={stagger(3)}>
+          {caption}, chỉ tính đơn đã hoàn thành
+        </p>
       </section>
 
-      <section aria-label="Biểu đồ doanh thu" className="grid grid-cols-12 gap-md">
+      <section
+        aria-label="Biểu đồ doanh thu"
+        className="enter-stagger grid grid-cols-12 gap-md"
+        style={stagger(4)}
+      >
         <LineChartCard
           className="col-span-8"
           title="Doanh thu theo tháng"
@@ -99,7 +112,11 @@ function Content({ overview, period }: { overview: Overview; period: OverviewPer
         />
       </section>
 
-      <section aria-label="Sản phẩm và đề xuất" className="grid grid-cols-12 gap-md">
+      <section
+        aria-label="Sản phẩm và đề xuất"
+        className="enter-stagger grid grid-cols-12 gap-md"
+        style={stagger(6)}
+      >
         <BarListCard
           className="col-span-8"
           title="Top 10 sản phẩm"
@@ -142,7 +159,10 @@ export function OverviewView() {
         }
       />
       <div
-        className={cn("flex flex-col gap-md", overview.isPlaceholderData && "opacity-60")}
+        className={cn(
+          "flex flex-col gap-md transition-opacity duration-300",
+          overview.isPlaceholderData && "opacity-60",
+        )}
         aria-busy={overview.isFetching}
       >
         {overview.isPending ? (
@@ -155,6 +175,7 @@ export function OverviewView() {
           <Card>
             <EmptyState
               icon={DatabaseIcon}
+              illustration={<HangingBag files parallax={false} className="mb-xs w-20" />}
               title="Chưa có dữ liệu"
               description="Tải file Excel, CSV hoặc SQL để xem tổng quan cửa hàng."
               action={

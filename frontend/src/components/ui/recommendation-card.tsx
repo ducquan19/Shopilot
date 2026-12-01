@@ -134,7 +134,10 @@ export function RecommendationCard({
                   className={cn(feedback === "useful" && "bg-surface-muted text-on-surface")}
                   onClick={() => onFeedback("useful")}
                 >
-                  <ThumbsUpIcon aria-hidden="true" />
+                  <ThumbsUpIcon
+                    aria-hidden="true"
+                    className={cn(feedback === "useful" && "feedback-pop")}
+                  />
                   Hữu ích
                 </Button>
                 <Button
@@ -143,7 +146,10 @@ export function RecommendationCard({
                   className={cn(feedback === "not_relevant" && "bg-surface-muted text-on-surface")}
                   onClick={() => onFeedback("not_relevant")}
                 >
-                  <ThumbsDownIcon aria-hidden="true" />
+                  <ThumbsDownIcon
+                    aria-hidden="true"
+                    className={cn(feedback === "not_relevant" && "feedback-pop")}
+                  />
                   Không phù hợp
                 </Button>
               </>
@@ -151,7 +157,10 @@ export function RecommendationCard({
           </div>
         </div>
         {assumptions.length > 0 && showAssumptions ? (
-          <ul id={assumptionsId} className="list-disc pl-lg text-body-md text-on-surface-muted">
+          <ul
+            id={assumptionsId}
+            className="enter-up list-disc pl-lg text-body-md text-on-surface-muted"
+          >
             {assumptions.map((assumption) => (
               <li key={assumption}>{assumption}</li>
             ))}

@@ -1,6 +1,7 @@
 import {
   formatDate,
   formatDateTime,
+  formatFileSize,
   formatMoney,
   formatMoneyShort,
   formatMonth,
@@ -117,5 +118,19 @@ describe("formatDateTime", () => {
     ["null", null, "—"],
   ])("%s", (_id, value, expected) => {
     expect(formatDateTime(value)).toBe(expected);
+  });
+});
+
+describe("formatFileSize", () => {
+  test.each([
+    ["design-shopee", 4_404_019, "4,2 MB"],
+    ["design-sql", 6_291_456, "6,0 MB"],
+    ["limit", 20 * 1024 * 1024, "20,0 MB"],
+    ["kilobytes", 870_400, "850 KB"],
+    ["tiny", 12, "1 KB"],
+    ["null", null, "—"],
+    ["negative", -1, "—"],
+  ])("%s", (_id, value, expected) => {
+    expect(formatFileSize(value)).toBe(expected);
   });
 });

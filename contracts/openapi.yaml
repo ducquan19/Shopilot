@@ -205,6 +205,10 @@ paths:
       description: |
         Limits per `specs/domains.md` §4: ≤ 10 files, ≤ 20 MB each, `.xlsx .xls .csv .sql`.
         Invalid files are rejected individually (`ImportFile.status = rejected`); the others continue.
+        Workspace row quota is applied in request order: a file that would exceed the remaining quota is rejected
+        individually with a Vietnamese reason, and later files are still checked against the quota remaining at that
+        point. `413 WORKSPACE_ROW_LIMIT` is returned only when the workspace has no row capacity left before this
+        request starts; otherwise the batch is accepted and per-file quota rejections are reported in `files`.
         If every file is rejected, the batch is returned with status `failed`.
         Poll `GET /api/v1/imports/{batchId}` every 2 s until status is not `processing`/`committing`.
       requestBody:
@@ -236,7 +240,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '413':
-          description: '`WORKSPACE_ROW_LIMIT` — workspace would exceed 500,000 rows'
+          description: '`WORKSPACE_ROW_LIMIT` — workspace is already at the 500,000-row limit before this request starts'
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -277,12 +281,15 @@ paths:
       - $ref: '#/components/parameters/BatchId'
     post:
       tags: [data]
-      summary: Confirm column roles for every pending table and commit the batch (F04).
+      summary: Confirm column roles, answer data questions, and commit the batch (F04).
       description: |
         Only allowed when `ImportBatch.status = needs_confirmation`.
         Must include every table in `ImportBatch.tables` whose `requiresConfirmation = true`;
         tables omitted are committed with their detected roles.
         Each role may appear at most once per table.
+        Must answer every question in `ImportBatch.questions` (`specs/domains.md` §4.1); each answer is stored as a
+        `WorkspaceRule`. If the confirmed roles raise new questions, the batch stays `needs_confirmation` with the
+        new questions added (answers already given are kept) and the response is still `202`.
       requestBody:
         required: true
         content:
@@ -295,7 +302,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ImportBatch' }
         '400':
-          description: '`DUPLICATE_ROLE` | `MISSING_CONFIRMATION`'
+          description: '`DUPLICATE_ROLE` | `MISSING_CONFIRMATION` | `MISSING_ANSWER` | `INVALID_ANSWER`'
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -338,6 +345,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/RowSet' }
+        '400': { $ref: '#/components/responses/ValidationError' }
         '404': { $ref: '#/components/responses/NotFound' }
 
   # ───────────────────────── product groups (data) ─────────────────────────
@@ -357,6 +365,7 @@ paths:
               schema:
                 type: array
                 items: { $ref: '#/components/schemas/ProductGroup' }
+        '400': { $ref: '#/components/responses/ValidationError' }
 
   /api/v1/product-groups/{groupId}/accept:
     parameters:
@@ -379,6 +388,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ProductGroup' }
+        '400': { $ref: '#/components/responses/ValidationError' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409':
           description: '`INVALID_GROUP_STATUS` — only `suggested` groups can be accepted'
@@ -410,6 +420,54 @@ paths:
         '204': { description: 'Undone. Emits `ProductGroupsChanged`.' }
         '404': { $ref: '#/components/responses/NotFound' }
 
+  # ───────────────────────── workspace rules (data) ─────────────────────────
+  /api/v1/rules:
+    get:
+      tags: [data]
+      summary: Workspace rulebook, newest first (F06, `specs/domains.md` §4.1).
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/WorkspaceRule' }
+
+  /api/v1/rules/{ruleId}:
+    parameters:
+      - $ref: '#/components/parameters/RuleId'
+    patch:
+      tags: [data]
+      summary: Change the chosen option of a rule (F06).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [option]
+              properties:
+                option: { type: string, description: 'One of the rule''s `options[].value`.' }
+      responses:
+        '200':
+          description: Updated. Emits `RulesChanged`.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/WorkspaceRule' }
+        '400':
+          description: '`INVALID_ANSWER` — option not allowed for this rule type'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [data]
+      summary: Delete a rule (F06); the question is asked again at the next import that needs it.
+      responses:
+        '204': { description: 'Deleted. Emits `RulesChanged`.' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
   # ───────────────────────── overview & recommendations (data) ─────────────────────────
   /api/v1/overview:
     get:
@@ -428,6 +486,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Overview' }
+        '400': { $ref: '#/components/responses/ValidationError' }
 
   /api/v1/recommendations:
     get:
@@ -444,6 +503,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/RecommendationList' }
+        '400': { $ref: '#/components/responses/ValidationError' }
 
   /api/v1/recommendations/{recommendationId}/feedback:
     parameters:
@@ -464,7 +524,8 @@ paths:
               properties:
                 value: { type: string, enum: [useful, not_relevant] }
       responses:
-        '204': { description: 'Saved.' }
+        '204': { description: 'Saved. A `not_relevant` recommendation is hidden until its signal changes (`specs/domains.md` §9).' }
+        '400': { $ref: '#/components/responses/ValidationError' }
         '404': { $ref: '#/components/responses/NotFound' }
 
   # ───────────────────────── chat ─────────────────────────
@@ -679,6 +740,11 @@ components:
       in: path
       required: true
       schema: { type: string }
+    RuleId:
+      name: ruleId
+      in: path
+      required: true
+      schema: { type: string }
     ConversationId:
       name: conversationId
       in: path
@@ -741,6 +807,8 @@ components:
             - DUPLICATE_ROLE
             - MISSING_CONFIRMATION
             - INVALID_BATCH_STATUS
+            - MISSING_ANSWER
+            - INVALID_ANSWER
             - INVALID_GROUP_STATUS
             - INTERNAL_ERROR
         message:
@@ -843,7 +911,7 @@ components:
       allOf:
         - $ref: '#/components/schemas/ImportBatchSummary'
         - type: object
-          required: [files, tables]
+          required: [files, tables, questions]
           properties:
             files:
               type: array
@@ -852,6 +920,12 @@ components:
               type: array
               description: Detected tables. Empty while `processing`.
               items: { $ref: '#/components/schemas/StagedTable' }
+            questions:
+              type: array
+              description: |
+                Data questions not yet covered by a workspace rule (`specs/domains.md` §4.1). Empty while `processing`.
+                Any question puts the batch in `needs_confirmation`.
+              items: { $ref: '#/components/schemas/DataQuestion' }
             report:
               oneOf:
                 - $ref: '#/components/schemas/ImportReport'
@@ -871,7 +945,7 @@ components:
         status: { type: string, enum: [accepted, rejected] }
         error:
           type: ['string', 'null']
-          description: Vietnamese reason when rejected (wrong format, > 20 MB, forbidden SQL statement, unreadable).
+          description: Vietnamese reason when rejected (wrong format, > 20 MB, forbidden SQL statement, unreadable, or file would exceed the remaining workspace row quota).
 
     StagedTable:
       type: object
@@ -942,6 +1016,75 @@ components:
                         - $ref: '#/components/schemas/SemanticRole'
                         - type: 'null'
                       description: null = "không có vai trò".
+        answers:
+          type: array
+          description: One per question in `ImportBatch.questions`.
+          items:
+            type: object
+            required: [questionId, option]
+            properties:
+              questionId: { type: string }
+              option: { type: string, description: 'One of the question''s `options[].value`.' }
+
+    DataQuestionType:
+      type: string
+      description: '`specs/domains.md` §4.1.'
+      enum: [order_amount_gap, unknown_status, table_purpose, duplicate_rows, date_order]
+
+    DataQuestionOption:
+      type: object
+      required: [value, label]
+      properties:
+        value: { type: string, description: 'Stored value, e.g. `exclude`, `completed`, `not_sales`, `drop`, `dmy`.' }
+        label: { type: string, description: 'Vietnamese, from `specs/domains.md` §4.1.' }
+
+    DataQuestion:
+      type: object
+      required: [id, type, prompt, stagedTableIds, affectedRows, examples, options]
+      properties:
+        id: { type: string }
+        type: { $ref: '#/components/schemas/DataQuestionType' }
+        prompt:
+          type: string
+          description: 'Vietnamese, from a fixed template, e.g. "7.947 đơn có thêm 15.000đ không thuộc món nào. Khoản này là gì?"'
+        stagedTableIds:
+          type: array
+          minItems: 1
+          items: { type: string }
+        column: { type: ['string', 'null'], description: 'Original column name, when the question is about one column.' }
+        value:
+          type: ['string', 'null']
+          description: 'The value asked about: the status text, the gap amount in VND as a string, or null.'
+        affectedRows: { type: integer, minimum: 1 }
+        examples:
+          description: Up to 5 example rows.
+          $ref: '#/components/schemas/RowSet'
+        options:
+          type: array
+          minItems: 2
+          items: { $ref: '#/components/schemas/DataQuestionOption' }
+
+    WorkspaceRule:
+      type: object
+      required: [id, type, subject, option, options, appliesTo, createdAt]
+      properties:
+        id: { type: string }
+        type: { $ref: '#/components/schemas/DataQuestionType' }
+        subject:
+          type: string
+          description: 'Vietnamese, what the rule is about, e.g. "Khoản 15.000đ ngoài tiền món của đơn (DanhSachHoaDon)".'
+        option: { type: string, description: 'Chosen `options[].value`.' }
+        options:
+          type: array
+          minItems: 2
+          items: { $ref: '#/components/schemas/DataQuestionOption' }
+        appliesTo:
+          type: string
+          enum: [immediately, next_import]
+          description: 'When a change takes effect (`specs/domains.md` §4.1).'
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: ['string', 'null'], format: date-time }
+        sourceFileName: { type: ['string', 'null'], description: 'File whose import asked the question; null for the demo workspace.' }
 
     ImportReport:
       type: object
@@ -972,7 +1115,7 @@ components:
                   - type: 'null'
               unmappedStatusValues:
                 type: array
-                description: Status values treated as `completed` (domains §4).
+                description: Deprecated; always empty. Unknown status values are now asked as `unknown_status` questions (domains §4.1).
                 items: { type: string }
         productGroupSuggestions:
           type: integer
@@ -1142,9 +1285,15 @@ components:
 
     RecommendationList:
       type: object
-      required: [horizon, available, items]
+      required: [horizon, available, dataEndsAt, items]
       properties:
         horizon: { $ref: '#/components/schemas/Horizon' }
+        dataEndsAt:
+          type: ['string', 'null']
+          format: date
+          description: |
+            Latest data date of the workspace the recommendations are based on (Asia/Ho_Chi_Minh),
+            shown as "Dựa trên dữ liệu đến …". null when the workspace has no data.
         available:
           type: boolean
           description: false for `year` with < 12 months of data.
@@ -1333,5 +1482,15 @@ components:
               columns:
                 type: array
                 items: { type: string }
+        rules:
+          type: array
+          description: Workspace rules that affected the numbers (F08, domains §4.1).
+          items:
+            type: object
+            required: [id, subject, optionLabel]
+            properties:
+              id: { type: string }
+              subject: { type: string }
+              optionLabel: { type: string }
         sql: { type: string }
         rowCount: { type: integer, description: 'Number of source rows involved.' }

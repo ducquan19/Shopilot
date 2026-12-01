@@ -42,3 +42,11 @@ Thumbs.db
 !.vscode/extensions.json
 
 ai-services/data/
+# Sample data files are shared outside git (repo size); see data/sample/README.md
+data/sample/*
+!data/sample/README.md
+!data/sample/manifest.json
+
+
+# Eval runs: only latest.json is kept in git
+ai-services/eval/results/run-*.json

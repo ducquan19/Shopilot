@@ -29,7 +29,18 @@ type StatusChipProps = {
 };
 
 export function StatusChip({ status, label, progress, className }: StatusChipProps) {
-  const chip = <span className={cn(statusChipVariants({ status }), className)}>{label}</span>;
+  const chip = (
+    <span className={cn(statusChipVariants({ status }), className)}>
+      <span
+        aria-hidden="true"
+        className={cn(
+          "size-1.5 shrink-0 rounded-full bg-current",
+          status === "processing" && "animate-status-pulse motion-reduce:animate-none",
+        )}
+      />
+      {label}
+    </span>
+  );
   if (status !== "processing" || progress === undefined) return chip;
 
   const value = Math.min(100, Math.max(0, Math.round(progress)));

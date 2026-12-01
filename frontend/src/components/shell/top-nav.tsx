@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronDownIcon, LogOutIcon, UploadIcon } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -12,10 +13,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
+import { EASE_BOARD, INDICATOR_DURATION } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 import { Logo } from "./logo";
 import { isNavItemActive, NAV_ITEMS } from "./nav-items";
+import { ThemeToggle } from "./theme-toggle";
 
 type TopNavProps = {
   /** Workspace name ("Shop mẫu"); undefined while the session is loading. */
@@ -27,6 +30,7 @@ type TopNavProps = {
 /** DESIGN.md → top-nav: 64px, sticky, logo + four tabs left, "Tải dữ liệu" + workspace menu right. */
 export function TopNav({ workspaceName, onSignOut, uploadHref = "/data/upload" }: TopNavProps) {
   const pathname = usePathname();
+  const reduced = useReducedMotion();
 
   return (
     <header className="sticky top-0 z-40 flex h-16 w-full items-center justify-between gap-lg border-b border-outline bg-surface px-lg xl:px-xl">
@@ -41,13 +45,22 @@ export function TopNav({ workspaceName, onSignOut, uploadHref = "/data/upload" }
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "inline-flex h-full items-center border-b-2 px-xs pt-0.5 text-title-md whitespace-nowrap transition-colors",
-                  active
-                    ? "border-primary text-primary"
-                    : "border-transparent text-on-surface-muted hover:text-on-surface",
+                  "relative inline-flex h-full items-center px-xs pt-0.5 text-title-md whitespace-nowrap transition-colors",
+                  active ? "text-on-surface" : "text-on-surface-muted hover:text-on-surface",
                 )}
               >
                 {item.label}
+                {/* The ember underline slides to the new tab (DESIGN.md → Shapes & Motion). */}
+                {active ? (
+                  <motion.span
+                    layoutId="top-nav-underline"
+                    aria-hidden="true"
+                    className="absolute inset-x-0 bottom-0 h-0.5 bg-primary"
+                    transition={
+                      reduced ? { duration: 0 } : { duration: INDICATOR_DURATION, ease: EASE_BOARD }
+                    }
+                  />
+                ) : null}
               </Link>
             );
           })}
@@ -79,6 +92,7 @@ export function TopNav({ workspaceName, onSignOut, uploadHref = "/data/upload" }
             </DropdownMenuContent>
           </DropdownMenu>
         )}
+        <ThemeToggle />
       </div>
     </header>
   );

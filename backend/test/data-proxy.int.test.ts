@@ -122,6 +122,8 @@ describe("data proxy", () => {
         "/api/v1/product-groups/{groupId}/accept": ["post"],
         "/api/v1/product-groups/{groupId}/reject": ["post"],
         "/api/v1/product-groups/{groupId}": ["delete"],
+        "/api/v1/rules": ["get"],
+        "/api/v1/rules/{ruleId}": ["patch", "delete"],
         "/api/v1/overview": ["get"],
         "/api/v1/recommendations": ["get"],
         "/api/v1/recommendations/{recommendationId}/feedback": ["put"],
@@ -204,6 +206,55 @@ describe("data proxy", () => {
       ]);
       expect(getResponse.statusCode).toBe(200);
       expect(deleteResponse.statusCode).toBe(204);
+    } finally {
+      await app.close();
+    }
+  });
+
+  it("forwards workspace rule reads, PATCH bodies and deletes to the internal rules paths", async () => {
+    const received: Array<{ method: string | undefined; url: string | undefined; body: string }> =
+      [];
+    const baseUrl = await startFakeAi((request, response) => {
+      const chunks: Buffer[] = [];
+      request.on("data", (chunk: Buffer) => chunks.push(chunk));
+      request.on("end", () => {
+        received.push({
+          method: request.method,
+          url: request.url,
+          body: Buffer.concat(chunks).toString("utf8"),
+        });
+        if (request.method === "DELETE") {
+          response.writeHead(204);
+          response.end();
+          return;
+        }
+        response.writeHead(200, { "content-type": "application/json" });
+        response.end(request.method === "GET" ? "[]" : '{"id":"rule-1","option":"include"}');
+      });
+    });
+    const app = await makeApp(baseUrl);
+    try {
+      const list = await app.inject({ method: "GET", url: "/api/v1/rules" });
+      const patch = await app.inject({
+        method: "PATCH",
+        url: "/api/v1/rules/rule-1",
+        payload: { option: "include" },
+      });
+      const remove = await app.inject({ method: "DELETE", url: "/api/v1/rules/rule-1" });
+      expect(received).toEqual([
+        { method: "GET", url: `/internal/v1/workspaces/${workspaceId}/rules`, body: "" },
+        {
+          method: "PATCH",
+          url: `/internal/v1/workspaces/${workspaceId}/rules/rule-1`,
+          body: '{"option":"include"}',
+        },
+        { method: "DELETE", url: `/internal/v1/workspaces/${workspaceId}/rules/rule-1`, body: "" },
+      ]);
+      expect(list.statusCode).toBe(200);
+      expect(list.json()).toEqual([]);
+      expect(patch.statusCode).toBe(200);
+      expect(patch.json()).toEqual({ id: "rule-1", option: "include" });
+      expect(remove.statusCode).toBe(204);
     } finally {
       await app.close();
     }

@@ -6,11 +6,17 @@ import {
   createAiServicesProxyClient,
   type AiServicesWorkspaceClient,
 } from "./clients/ai-services.ts";
+import {
+  type AiServicesChatClient,
+  createAiServicesChatClient,
+} from "./clients/ai-services-chat.ts";
 import type { AppConfig } from "./config.ts";
 import { createPool } from "./db/client.ts";
 import { registerAuthRoutes } from "./routes/auth.ts";
 import { registerHealthRoutes } from "./routes/health.ts";
+import { registerConversationRoutes } from "./routes/conversations.ts";
 import { registerDataProxyRoutes } from "./routes/data-proxy.ts";
+import { registerWorkspaceRoutes } from "./routes/workspace.ts";
 import { requireSession } from "./services/sessions.ts";
 
 export function registerErrorHandler(app: FastifyInstance): void {
@@ -50,7 +56,7 @@ function allowEmptyJsonForLogout(app: FastifyInstance): void {
 
 export async function buildApp(
   config: AppConfig,
-  overrides: { aiServices?: AiServicesWorkspaceClient } = {},
+  overrides: { aiServices?: AiServicesWorkspaceClient; chat?: AiServicesChatClient } = {},
 ): Promise<FastifyInstance> {
   const app = Fastify({
     logger:
@@ -82,6 +88,16 @@ export async function buildApp(
   registerErrorHandler(app);
   await registerHealthRoutes(app, { database, aiServices });
   await registerAuthRoutes(app, { pool: database, aiServices, config });
+  await registerConversationRoutes(app, {
+    pool: database,
+    chat:
+      overrides.chat ?? createAiServicesChatClient(config.AI_SERVICES_URL, config.INTERNAL_TOKEN),
+  });
+  await registerWorkspaceRoutes(app, {
+    pool: database,
+    aiServices,
+    secureCookies: config.NODE_ENV === "production",
+  });
   await registerDataProxyRoutes(app, {
     aiServices: createAiServicesProxyClient(config.AI_SERVICES_URL, config.INTERNAL_TOKEN),
   });

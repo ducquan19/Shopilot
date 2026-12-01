@@ -2,56 +2,146 @@
 @import "tw-animate-css";
 
 /*
- * Design tokens from DESIGN.md front matter, mapped once into the Tailwind theme.
- * This is the ONLY file where hex colors, pixel font sizes and shadows may appear.
- * Tailwind's default palette, font sizes, radii and shadows are removed so that
- * components can only use these tokens (AGENTS.md → UI).
+ * Concept: "Bảng điện ở quầy" — the price board behind a Vietnamese shop counter.
+ * Brand ink (#14213D) panels, signage capitals, and one ember-orange light — the arrow
+ * of the Shopilot bag mark — that lights only the figure or action that matters.
+ * The splash is the shop's roller shutter (cửa cuốn) going up.
+ *
+ * Raw palette lives in :root (light) and [data-theme="dark"] with evocative names; the
+ * semantic tokens components use (bg-surface, text-primary…) are mapped onto it once in
+ * @theme below, so every component follows the theme with no per-component dark styles.
+ * This is the ONLY file where hex colors, pixel font sizes and shadows may appear
+ * (AGENTS.md → UI; DESIGN.md front matter).
  */
+
+/* Use `dark:` only where a token cannot express the difference (none today). */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ── Light: "Giấy hóa đơn" — receipt paper and brand ink ── */
+:root {
+  color-scheme: light;
+  /* backgrounds */
+  --board: #f4f6fa; /* page */
+  --panel: #ffffff; /* surfaces: panels, nav, cards */
+  --slate: #e9edf4; /* muted surfaces: inputs, table heads, hover */
+  /* the one accent: ember (darkened for AA text on paper) */
+  --ember: #b84d08;
+  --ember-hover: #9c4107;
+  --ember-glow: rgb(232 101 15 / 0.1);
+  --ember-text: #9c4107;
+  --on-ember: #ffffff;
+  /* brand ember at full strength: the one full-width band, with ink text */
+  --signal: #ff8a3d;
+  --on-signal: #14213d;
+  /* text */
+  --ink: #14213d;
+  --fog: #5b6475;
+  /* lines */
+  --hairline: rgb(20 33 61 / 0.12);
+  --hairline-strong: rgb(20 33 61 / 0.24);
+  /* functional status: never decorative, always with text */
+  --go: #116b33;
+  --go-glow: rgb(17 107 51 / 0.1);
+  --stop: #b8233c;
+  --stop-glow: rgb(184 35 60 / 0.08);
+  /* charts */
+  --chart-ink-2: #14213d;
+  --chart-ink-3: #6b7fa8;
+  --chart-ink-4: #f2a46d;
+  --chart-ink-5: #b9c2d3;
+  --scrim: rgb(20 33 61 / 0.45);
+  /* brand mark (assets: shopilot-mark.svg) */
+  --logo-body: #14213d;
+  --logo-arrow: #ff8a3d;
+  --logo-pilot: #e8650f;
+
+  /* motion: the one easing curve */
+  --ease-board: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ── Dark: "Bảng đêm" — the ink board after closing time ── */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --board: #0e172b;
+  --panel: #14213d; /* brand ink */
+  --slate: #1c2b4d;
+  --ember: #ff8a3d; /* brand ember */
+  --ember-hover: #ff9f5f;
+  --ember-glow: rgb(255 138 61 / 0.14);
+  --ember-text: #ffb98a;
+  /* the band dims to glowing embers at night, so it doesn't glare on the ink board */
+  --signal: #8a3a10;
+  --on-signal: #eef1f6;
+  --on-ember: #14213d;
+  --ink: #eef1f6;
+  --fog: #9aa6bc;
+  --hairline: rgb(238 241 246 / 0.1);
+  --hairline-strong: rgb(238 241 246 / 0.2);
+  --go: #4ade80;
+  --go-glow: rgb(74 222 128 / 0.12);
+  --stop: #ff6b85;
+  --stop-glow: rgb(255 107 133 / 0.12);
+  --chart-ink-2: #eef1f6;
+  --chart-ink-3: #6b7fa8;
+  --chart-ink-4: #ffc49c;
+  --chart-ink-5: #3a4a6e;
+  --scrim: rgb(5 10 20 / 0.72);
+  /* assets: shopilot-mark-on-dark.svg */
+  --logo-body: #ffffff;
+  --logo-arrow: #ff8a3d;
+  --logo-pilot: #ff8a3d;
+}
+
 @theme {
   /* ── colors ── */
   --color-*: initial;
-  --color-primary: #0f766e;
-  --color-primary-hover: #115e59;
-  --color-primary-container: #f0fdfa;
-  --color-on-primary: #ffffff;
-  --color-on-primary-container: #134e4a;
-  --color-accent: #f59e0b;
-  --color-accent-container: #fffbeb;
-  --color-on-accent-container: #92400e;
-  --color-success: #16a34a;
-  --color-success-container: #f0fdf4;
-  --color-danger: #dc2626;
-  --color-danger-container: #fef2f2;
-  --color-warning: #d97706;
-  --color-background: #f8fafc;
-  --color-surface: #ffffff;
-  --color-surface-muted: #f1f5f9;
-  --color-on-surface: #0f172a;
-  --color-on-surface-muted: #64748b;
-  --color-outline: #e2e8f0;
-  --color-outline-strong: #cbd5e1;
-  --color-chart-1: #0f766e;
-  --color-chart-2: #0ea5e9;
-  --color-chart-3: #8b5cf6;
-  --color-chart-4: #f59e0b;
-  --color-chart-5: #94a3b8;
-  /* Dialog overlay: 40% slate (DESIGN.md → Elevation & Depth). */
-  --color-scrim: rgb(15 23 42 / 0.4);
+  --color-primary: var(--ember);
+  --color-primary-hover: var(--ember-hover);
+  --color-primary-container: var(--ember-glow);
+  --color-on-primary: var(--on-ember);
+  --color-on-primary-container: var(--ember-text);
+  --color-accent: var(--ember);
+  --color-accent-container: var(--ember-glow);
+  --color-on-accent-container: var(--ember-text);
+  --color-success: var(--go);
+  --color-success-container: var(--go-glow);
+  --color-danger: var(--stop);
+  --color-danger-container: var(--stop-glow);
+  --color-warning: var(--ember);
+  --color-background: var(--board);
+  --color-surface: var(--panel);
+  --color-surface-muted: var(--slate);
+  --color-on-surface: var(--ink);
+  --color-on-surface-muted: var(--fog);
+  --color-outline: var(--hairline);
+  --color-outline-strong: var(--hairline-strong);
+  /* Charts: the ember trace first, then ink and three neutral depths. */
+  --color-chart-1: var(--ember);
+  --color-chart-2: var(--chart-ink-2);
+  --color-chart-3: var(--chart-ink-3);
+  --color-chart-4: var(--chart-ink-4);
+  --color-chart-5: var(--chart-ink-5);
+  --color-scrim: var(--scrim);
+  --color-signal: var(--signal);
+  --color-on-signal: var(--on-signal);
+  --color-logo-body: var(--logo-body);
+  --color-logo-arrow: var(--logo-arrow);
+  --color-logo-pilot: var(--logo-pilot);
 
   /* ── typography ── */
   --text-*: initial;
   --text-display-number: 28px;
   --text-display-number--line-height: 36px;
-  --text-display-number--letter-spacing: -0.01em;
+  --text-display-number--letter-spacing: -0.02em;
   --text-display-number--font-weight: 700;
-  --text-headline-lg: 40px;
-  --text-headline-lg--line-height: 48px;
-  --text-headline-lg--letter-spacing: -0.02em;
+  --text-headline-lg: clamp(36px, 5.6vw, 80px);
+  --text-headline-lg--line-height: 1.1;
+  --text-headline-lg--letter-spacing: -0.035em;
   --text-headline-lg--font-weight: 700;
-  --text-headline-md: 24px;
-  --text-headline-md--line-height: 32px;
-  --text-headline-md--letter-spacing: -0.01em;
-  --text-headline-md--font-weight: 600;
+  --text-headline-md: 26px;
+  --text-headline-md--line-height: 34px;
+  --text-headline-md--letter-spacing: -0.02em;
+  --text-headline-md--font-weight: 700;
   --text-title-md: 16px;
   --text-title-md--line-height: 24px;
   --text-title-md--font-weight: 600;
@@ -65,32 +155,56 @@
   --text-label-md--line-height: 16px;
   --text-label-md--letter-spacing: 0.01em;
   --text-label-md--font-weight: 500;
+  --text-eyebrow: 12px;
+  --text-eyebrow--line-height: 16px;
+  --text-eyebrow--letter-spacing: 0.12em;
+  --text-eyebrow--font-weight: 600;
+  --text-wordmark: clamp(44px, 11vw, 104px);
+  --text-wordmark--line-height: 1;
+  --text-wordmark--letter-spacing: -0.03em;
+  --text-wordmark--font-weight: 700;
+  --text-logo: 26px;
+  --text-logo--line-height: 1;
+  --text-logo--letter-spacing: -0.03em;
+  --text-logo--font-weight: 700;
   --text-code-sm: 13px;
   --text-code-sm--line-height: 20px;
   --text-code-sm--font-weight: 400;
 
-  /* ── rounded ── */
+  /* ── rounded: one rule — 4px on every box; full only for dots, badges, send button ── */
   --radius-*: initial;
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
+  --radius-sm: 4px;
+  --radius-md: 4px;
+  --radius-lg: 4px;
   --radius-full: 9999px;
 
-  /* ── spacing (named tokens; the numeric scale stays for fine-grained sizes) ── */
+  /* ── spacing: 8px scale (xs is the single half-step) ── */
   --spacing-xs: 4px;
   --spacing-sm: 8px;
   --spacing-md: 16px;
   --spacing-lg: 24px;
   --spacing-xl: 32px;
   --spacing-xxl: 48px;
+  --spacing-3xl: 96px;
 
-  /* ── elevation ── */
+  /* ── elevation: borders, not shadows ── */
   --shadow-*: initial;
-  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.06);
-  --shadow-overlay: 0 8px 24px rgb(15 23 42 / 0.12);
+  --shadow-card: 0 0 #0000;
+  --shadow-overlay: 0 0 0 1px var(--hairline-strong);
 
-  /* ── motion ── */
+  /* ── motion: one curve ── */
+  --ease-*: initial;
+  --default-transition-timing-function: var(--ease-board);
+  --default-transition-duration: 200ms;
   --animate-typing-dot: typing-dot 1.2s ease-in-out infinite;
+  --animate-status-pulse: status-pulse 1.6s var(--ease-board) infinite;
+
+  @keyframes status-pulse {
+    50% {
+      opacity: 0.35;
+      transform: scale(0.7);
+    }
+  }
 
   @keyframes typing-dot {
     0%,
@@ -108,8 +222,23 @@
 
 /* Fonts are loaded with next/font in app/layout.tsx and exposed as CSS variables. */
 @theme inline {
+  --font-display: var(--font-space-grotesk), var(--font-be-vietnam-pro), sans-serif;
   --font-sans: var(--font-be-vietnam-pro), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+/* Lenis inertia scrolling on Trang chủ (components/motion/smooth-scroll.tsx); from lenis/dist/lenis.css. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
 }
 
 @layer base {
@@ -118,6 +247,9 @@
     color: var(--color-on-surface);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    /* Keep the scrollbar's space even when a page fits the screen, so switching between a short
+       and a long view (Dữ liệu tabs, Hỏi đáp) never shifts the layout sideways. */
+    scrollbar-gutter: stable;
   }
 
   body {
@@ -131,8 +263,438 @@
     border-color: var(--color-outline);
   }
 
+  ::selection {
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+
   :focus-visible {
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
+  }
+}
+
+/*
+ * Type roles layered onto the token utilities, so every heading in the app picks up the
+ * signage face without per-component changes.
+ */
+@layer utilities {
+  .text-headline-lg,
+  .text-headline-md,
+  .text-eyebrow {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+  }
+
+  /* Brand wordmark keeps its mixed case ("Sho" + "pilot"). */
+  .text-wordmark {
+    font-family: var(--font-display);
+  }
+
+  .text-display-number {
+    font-family: var(--font-mono);
+    font-feature-settings: "tnum" 1;
+  }
+}
+
+/* ── Theme switch (lib/theme.ts → switchTheme) ── */
+/* View Transitions: the new theme is revealed by a clip-path circle animated from JS. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  z-index: 1;
+}
+
+/* Fallback without View Transitions: a short cross-fade of every color. */
+html[data-theme-fading] *,
+html[data-theme-fading] *::before,
+html[data-theme-fading] *::after {
+  transition:
+    background-color 300ms var(--ease-board),
+    border-color 300ms var(--ease-board),
+    color 300ms var(--ease-board),
+    fill 300ms var(--ease-board),
+    stroke 300ms var(--ease-board) !important;
+}
+
+/*
+ * ── Splash: "Shopilot" opens into "Shop Pilot", then the roller shutter (cửa cuốn) goes up ──
+ * Timeline (ms):   0 mark · 180–860 letters · 900–1520 the "p" duplicates and the name splits
+ *               · 1420–1840 ember line · 2150–2670 shutter up.
+ * Geometry (Space Grotesk 700, −0.03em tracking): "p" advances 0.608em, "P" 0.574em; the
+ * word gap is 0.24em. The inserted " P" grows from width 0 to gap + "P" advance.
+ */
+@layer components {
+  .splash {
+    --split-gap: 0.24em;
+    --p-advance: 0.608em;
+    --cap-advance: 0.574em;
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-lg);
+    background-color: var(--board);
+    /* shutter slats */
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0 23px,
+      var(--hairline) 23px 24px
+    );
+    animation: shutter-up 520ms var(--ease-board) 2150ms forwards;
+    cursor: pointer;
+  }
+
+  .splash[data-state="skip"] {
+    animation: shutter-up 360ms var(--ease-board) 0ms forwards;
+  }
+
+  .splash-mark {
+    opacity: 0;
+    transform: translateY(0.25em) scale(0.9);
+    animation: led-on 360ms var(--ease-board) 0ms forwards;
+  }
+
+  .splash-letter {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(0.25em);
+    animation: led-on 260ms var(--ease-board) forwards;
+    animation-delay: calc(var(--i) * 60ms + 180ms);
+  }
+
+  /* The original "p": lights up in ember with "pilot", then turns ink as it joins "Shop". */
+  .splash-p {
+    color: var(--logo-pilot);
+    animation:
+      led-on 260ms var(--ease-board) calc(var(--i) * 60ms + 180ms) forwards,
+      p-join 420ms var(--ease-board) 950ms forwards;
+  }
+
+  /* The inserted " P": a zero-width column that opens to its content, pushing "ilot" right. */
+  .splash-split {
+    display: inline-block;
+    width: 0;
+    animation: split-open 620ms var(--ease-board) 900ms forwards;
+  }
+
+  .splash-split-inner {
+    display: inline-grid;
+    padding-left: var(--split-gap);
+  }
+
+  .splash-ghost,
+  .splash-cap {
+    grid-area: 1 / 1;
+    color: var(--logo-pilot);
+  }
+
+  /* The copy: starts exactly on top of the original "p", slides out and dissolves… */
+  .splash-ghost {
+    opacity: 0;
+    transform: translateX(calc(-1 * (var(--p-advance) + var(--split-gap))));
+    animation: ghost-out 440ms var(--ease-board) 900ms forwards;
+  }
+
+  /* …as it grows into the capital "P" of "Pilot". */
+  .splash-cap {
+    opacity: 0;
+    transform: translateY(0.12em) scale(0.82);
+    transform-origin: 50% 85%;
+    animation: led-on 440ms var(--ease-board) 1080ms forwards;
+  }
+
+  .splash-tagline {
+    opacity: 0;
+    transform: translateY(0.5em);
+    animation: led-on 420ms var(--ease-board) 1640ms forwards;
+  }
+
+  .splash-line {
+    height: 2px;
+    width: 100%;
+    background-color: var(--ember);
+    transform: scaleX(0);
+    transform-origin: left center;
+    animation: line-draw 420ms var(--ease-board) 1420ms forwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .splash {
+      display: none;
+    }
+  }
+
+  /*
+   * App screens (DESIGN.md → Shapes & Motion): content fades up 8px when it first appears,
+   * 60ms apart (Tổng quan cards: .enter-stagger rows, offset by --base)
+   * `backwards` fill: once finished they leave no transform behind (sticky children stay sticky); tab panel content fades up when activated. Never on scroll.
+   */
+  .enter-up,
+  .enter-stagger > * {
+    animation: enter-up 400ms var(--ease-board) backwards;
+    animation-delay: calc((var(--base, 0) + var(--n, 0)) * 60ms);
+  }
+
+  .enter-stagger > :nth-child(2) {
+    --n: 1;
+  }
+  .enter-stagger > :nth-child(3) {
+    --n: 2;
+  }
+  .enter-stagger > :nth-child(4) {
+    --n: 3;
+  }
+  .enter-stagger > :nth-child(5) {
+    --n: 4;
+  }
+  .enter-stagger > :nth-child(n + 6) {
+    --n: 5;
+  }
+
+  /* Table rows: fade in 30ms apart when they first appear (first 8 rows; the rest together). */
+  .enter-rows > tr {
+    animation: row-in 300ms var(--ease-board) backwards;
+  }
+  .enter-rows > tr:nth-child(2) {
+    animation-delay: 30ms;
+  }
+  .enter-rows > tr:nth-child(3) {
+    animation-delay: 60ms;
+  }
+  .enter-rows > tr:nth-child(4) {
+    animation-delay: 90ms;
+  }
+  .enter-rows > tr:nth-child(5) {
+    animation-delay: 120ms;
+  }
+  .enter-rows > tr:nth-child(6) {
+    animation-delay: 150ms;
+  }
+  .enter-rows > tr:nth-child(7) {
+    animation-delay: 180ms;
+  }
+  .enter-rows > tr:nth-child(n + 8) {
+    animation-delay: 210ms;
+  }
+
+  /* A status mark appearing (a step's check, "Nhập dữ liệu xong"): scales in once. */
+  .pop-in {
+    animation: pop-in 360ms var(--ease-board) backwards;
+  }
+
+  /* Price-board digits (components/motion/split-flap.tsx): each new digit flips down. */
+  .split-flap-cell {
+    transform-origin: 50% 0;
+    animation: split-flap 90ms var(--ease-board) backwards;
+  }
+
+  /* Session loading (components/shell/brand-loader.tsx): the ember arrow draws, holds, fades. */
+  .brand-loader-arrow {
+    stroke-dasharray: 1;
+    animation: brand-arrow 1.6s var(--ease-board) infinite;
+  }
+
+  /* Route errors: the alert icon shakes once as the screen appears. */
+  .error-shake {
+    animation: error-shake 480ms var(--ease-board) 200ms backwards;
+  }
+
+  /* Recommendation feedback: the chosen thumb pops once. */
+  .feedback-pop {
+    animation: feedback-pop 360ms var(--ease-board);
+  }
+
+  /* Bars (bar-list): grow from the left edge on first paint, glide when the data changes. */
+  /* The shutter's slat lines (splash, Đăng nhập / Đăng ký panel): the only repeating pattern. */
+  .shutter-slats {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0 23px,
+      var(--hairline) 23px 24px
+    );
+  }
+
+  /* Hỏi đáp: a new question slides in from the right; its answer fades up, follow-ups after. */
+  .message-in {
+    animation: message-in 400ms var(--ease-board) backwards;
+  }
+
+  .answer-enter > * {
+    animation: enter-up 400ms var(--ease-board) backwards;
+  }
+
+  .answer-enter [data-slot="chip-button"] {
+    animation: enter-up 400ms var(--ease-board) backwards;
+    animation-delay: 250ms;
+  }
+  .answer-enter [data-slot="chip-button"]:nth-of-type(2) {
+    animation-delay: 310ms;
+  }
+  .answer-enter [data-slot="chip-button"]:nth-of-type(3) {
+    animation-delay: 370ms;
+  }
+
+  /* `scale` (not `transform`), so landing sequences can still drive `transform` on top. */
+  .bar-fill {
+    transform-origin: left center;
+    scale: var(--bar, 1) 1;
+    transition: scale 600ms var(--ease-board);
+  }
+
+  @starting-style {
+    .bar-fill {
+      scale: 0 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .enter-up,
+    .enter-stagger > *,
+    .enter-rows > tr,
+    .feedback-pop,
+    .pop-in,
+    .brand-loader-arrow,
+    .error-shake,
+    .split-flap-cell,
+    .message-in,
+    .answer-enter > *,
+    .answer-enter [data-slot="chip-button"] {
+      animation: none;
+    }
+
+    .bar-fill {
+      transition: none;
+    }
+  }
+
+  @keyframes split-flap {
+    from {
+      opacity: 0.4;
+      transform: rotateX(-90deg);
+    }
+  }
+
+  @keyframes brand-arrow {
+    0% {
+      stroke-dashoffset: 1;
+      opacity: 1;
+    }
+    55% {
+      stroke-dashoffset: 0;
+    }
+    80% {
+      opacity: 1;
+    }
+    100% {
+      stroke-dashoffset: 0;
+      opacity: 0;
+    }
+  }
+
+  @keyframes error-shake {
+    0% {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+    40% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    55% {
+      transform: translateX(-4px);
+    }
+    70% {
+      transform: translateX(4px);
+    }
+    85% {
+      transform: translateX(-2px);
+    }
+  }
+
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0.5);
+    }
+  }
+
+  /* Opacity only: tables scroll inside an overflow box, so a moving row would flash a scrollbar. */
+  @keyframes row-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes feedback-pop {
+    40% {
+      transform: scale(1.3) rotate(-8deg);
+    }
+  }
+
+  @keyframes message-in {
+    from {
+      opacity: 0;
+      transform: translateX(16px);
+    }
+  }
+
+  @keyframes enter-up {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  @keyframes shutter-up {
+    to {
+      transform: translateY(-100%);
+      visibility: hidden;
+    }
+  }
+
+  @keyframes led-on {
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes p-join {
+    to {
+      color: var(--logo-body);
+    }
+  }
+
+  @keyframes split-open {
+    to {
+      width: calc(var(--split-gap) + var(--cap-advance));
+    }
+  }
+
+  @keyframes ghost-out {
+    from {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.45;
+    }
+    to {
+      opacity: 0;
+      transform: translateX(0) scale(1.08);
+    }
+  }
+
+  @keyframes line-draw {
+    to {
+      transform: scaleX(1);
+    }
   }
 }

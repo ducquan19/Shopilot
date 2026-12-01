@@ -44,7 +44,7 @@ After uploading files, the user checks the detected column roles, fixes the flag
 ## Log
 - 2026-11-29 B: created from the template when work started (index row SHP-026).
 - 2026-11-29 B: implemented on the SHP-024 working branch (not committed yet); unit + component tests pass; flow checked in Chrome against MSW (confirm → report → merge dialog accept/remove/reject). Notes:
-  - The confidence threshold is not defined in `specs/`; columns below 90% (the green band of the confidence bar) are highlighted. The server's `requiresConfirmation` still decides whether confirmation is required.
+  - SHP-006 has since settled the server threshold at 0.90, aligned with the UI boundary. The server's `requiresConfirmation` remains authoritative for whether the batch requires confirmation; the UI highlights low-confidence columns.
   - Role labels "Đơn giá", "Danh mục", "Khách hàng", "Kênh bán", "Giá vốn" are derived from domains §3 (DESIGN.md names only the other six).
   - Texts not in `specs/`/`DESIGN.md`: "Không tìm thấy lần nhập này", "Đang đọc file…", "Đang nhập dữ liệu…", "Còn N bảng cần chọn vai trò", "Đã xác nhận tất cả nhóm sản phẩm", "Tải lại file".
   - Screenshots of signed-in pages could not be captured with the Chrome extension (capture times out even for an empty page), so the 1440px visual check of this page was done through the DOM, not by eye.

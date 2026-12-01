@@ -17,11 +17,15 @@ function renderForm(mode: "login" | "signup") {
       <AuthForm mode={mode} />
     </QueryClientProvider>,
   );
+  return client;
 }
 
-function fill(email: string, password: string) {
+/** Fills the form; on sign-up the confirmation repeats the password unless given. */
+function fill(email: string, password: string, confirmPassword = password) {
   fireEvent.change(screen.getByLabelText("Email"), { target: { value: email } });
   fireEvent.change(screen.getByLabelText("Mật khẩu"), { target: { value: password } });
+  const confirm = screen.queryByLabelText("Xác nhận mật khẩu");
+  if (confirm) fireEvent.change(confirm, { target: { value: confirmPassword } });
 }
 
 beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
@@ -40,6 +44,19 @@ describe("AuthForm (F01)", () => {
     expect(await screen.findByText("Email không hợp lệ")).toBeInTheDocument();
     expect(screen.getByText("Mật khẩu cần ít nhất 8 ký tự")).toBeInTheDocument();
     expect(router.replace).not.toHaveBeenCalled();
+  });
+
+  it("does not sign up when the confirmation does not match", async () => {
+    renderForm("signup");
+    fill("moi@shopilot.test", "12345678", "12345679");
+    fireEvent.click(screen.getByRole("button", { name: "Đăng ký" }));
+    expect(await screen.findByText("Mật khẩu xác nhận không khớp")).toBeInTheDocument();
+    expect(router.replace).not.toHaveBeenCalled();
+  });
+
+  it("asks for the password confirmation only on sign-up", () => {
+    renderForm("login");
+    expect(screen.queryByLabelText("Xác nhận mật khẩu")).not.toBeInTheDocument();
   });
 
   it('shows "Email hoặc mật khẩu không đúng" on a failed sign-in', async () => {
@@ -65,6 +82,21 @@ describe("AuthForm (F01)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Đăng ký" }));
     expect(await screen.findByText("Email này đã được đăng ký")).toBeInTheDocument();
   });
+
+  // A demo user signing up from the banner must not keep seeing Shop mẫu's cached data.
+  it.each(["signup", "login"] as const)(
+    "drops the previous session's cached data after %s",
+    async (mode) => {
+      const client = renderForm(mode);
+      client.setQueryData(["overview", "last_month"], { stale: "Shop mẫu" });
+      fill(mode === "signup" ? "moi@cuahang.vn" : MOCK_OWNER.email, MOCK_OWNER.password);
+      fireEvent.click(
+        screen.getByRole("button", { name: mode === "signup" ? "Đăng ký" : "Đăng nhập" }),
+      );
+      await waitFor(() => expect(router.replace).toHaveBeenCalled());
+      expect(client.getQueryData(["overview", "last_month"])).toBeUndefined();
+    },
+  );
 
   it("“Dùng thử ngay” signs in as a demo user and opens Tổng quan (F02)", async () => {
     renderForm("login");

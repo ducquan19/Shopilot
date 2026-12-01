@@ -53,7 +53,8 @@ export function DataTable<Row>({
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-outline">
+        {/* Rows fade in one after another when they first appear (globals.css → .enter-rows). */}
+        <tbody className="enter-rows divide-y divide-outline">
           {rows.length === 0 && empty ? (
             <tr>
               <td colSpan={columns.length} className="px-md py-lg">

@@ -11,6 +11,8 @@ Decisions that shape the code. Agents follow every **accepted** ADR whose `scope
 | [ADR-0003](0003-folder-structure.md) | Use a feature-oriented monorepo folder structure | proposed | `**` |
 | [ADR-0004](0004-testing-strategy.md) | Test rules as tables, mock the LLM, measure Q&A with an eval set | proposed | `**/*.test.ts`, `backend/test/**`, `frontend/e2e/**`, `ai-services/tests/**`, `ai-services/eval/**` |
 | [ADR-0005](0005-qa-architecture.md) | Use a semantic layer and LLM query plans for the Q&A chatbot | proposed | `ai-services/src/shopilot/{semantic,qa,db,llm}/**` |
+| [ADR-0006](0006-linked-order-and-line-tables.md) | Build the semantic views from linked order and line tables | accepted | `ai-services/src/shopilot/{semantic,catalog,importing}/**` |
+| [ADR-0007](0007-workspace-rulebook.md) | Ask the user about shop-specific data conventions and keep the answers as a workspace rulebook | accepted | `ai-services/src/shopilot/{importing,semantic,catalog,rules}/**` |
 
 ## Rules
 

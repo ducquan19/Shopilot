@@ -1,4 +1,4 @@
-import { loginSchema, signupSchema } from "./auth.schemas";
+import { loginSchema, signupFormSchema, signupSchema } from "./auth.schemas";
 
 function firstError(schema: typeof loginSchema | typeof signupSchema, value: unknown) {
   const result = schema.safeParse(value);
@@ -20,6 +20,34 @@ describe("signupSchema (F01)", () => {
     ],
   ])("%s", (_id, value, expected) => {
     expect(firstError(signupSchema, value)).toBe(expected);
+  });
+});
+
+describe("signupFormSchema (password confirmation)", () => {
+  test.each([
+    ["matching", { email: "a@b.vn", password: "12345678", confirmPassword: "12345678" }, null],
+    [
+      "empty-confirmation",
+      { email: "a@b.vn", password: "12345678", confirmPassword: "" },
+      "Vui lòng nhập lại mật khẩu",
+    ],
+    [
+      "mismatch",
+      { email: "a@b.vn", password: "12345678", confirmPassword: "12345679" },
+      "Mật khẩu xác nhận không khớp",
+    ],
+  ])("%s", (_id, value, expected) => {
+    const result = signupFormSchema.safeParse(value);
+    expect(result.success ? null : (result.error.issues[0]?.message ?? null)).toBe(expected);
+  });
+
+  it("reports the mismatch on the confirmation field", () => {
+    const result = signupFormSchema.safeParse({
+      email: "a@b.vn",
+      password: "12345678",
+      confirmPassword: "khac-hoan-toan",
+    });
+    expect(result.success ? [] : result.error.issues[0]?.path).toEqual(["confirmPassword"]);
   });
 });
 

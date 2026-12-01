@@ -23,22 +23,22 @@ describe("OverviewView (F09)", () => {
   it("shows last month's KPIs with changes, the data date and highlights", async () => {
     renderOverview();
     const kpis = await screen.findByRole("region", { name: "Chỉ số chính" });
-    expect(within(kpis).getByText("182.450.000đ")).toBeInTheDocument();
-    expect(within(kpis).getByText("+12,3% so với tháng trước")).toBeInTheDocument();
-    expect(within(kpis).getByText("−2,4% so với tháng trước")).toBeInTheDocument();
-    expect(within(kpis).getByText("Tháng 10/2026, chỉ tính đơn đã hoàn thành")).toBeInTheDocument();
-    expect(screen.getByText("Dữ liệu đến 15/11/2026")).toBeInTheDocument();
-    expect(screen.getByText("+35 triệu doanh thu dự kiến")).toBeInTheDocument();
-    expect(screen.getByText("Áo khoác dù nam chống nước")).toBeInTheDocument();
+    expect(within(kpis).getByText("421.295.000đ")).toBeInTheDocument();
+    expect(within(kpis).getByText("+17,0% so với tháng trước")).toBeInTheDocument();
+    expect(within(kpis).getByText("+3,7% so với tháng trước")).toBeInTheDocument();
+    expect(within(kpis).getByText("Tháng 08/2026, chỉ tính đơn đã hoàn thành")).toBeInTheDocument();
+    expect(screen.getByText("Dữ liệu đến 14/09/2026")).toBeInTheDocument();
+    expect(screen.getByText("+44,4 triệu doanh thu dự kiến")).toBeInTheDocument();
+    expect(screen.getByText("Trà sữa trân châu (L)")).toBeInTheDocument();
   });
 
   it("switches the period", async () => {
     renderOverview();
-    await screen.findByText("182.450.000đ");
+    await screen.findByText("421.295.000đ");
     fireEvent.click(screen.getByRole("radio", { name: "Quý này" }));
     expect(
       await screen.findByText(
-        "Quý 4/2026 (01/10–15/11, chưa trọn quý), chỉ tính đơn đã hoàn thành",
+        "Quý 3/2026 (01/07–14/09, chưa trọn quý), chỉ tính đơn đã hoàn thành",
       ),
     ).toBeInTheDocument();
     expect(screen.getAllByText(/so với quý trước/).length).toBeGreaterThan(0);

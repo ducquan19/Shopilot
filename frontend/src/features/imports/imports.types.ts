@@ -11,6 +11,10 @@ export type TableKind = Schemas["TableKind"];
 export type ImportReport = Schemas["ImportReport"];
 export type ConfirmImportRequest = Schemas["ConfirmImportRequest"];
 export type ProductGroup = Schemas["ProductGroup"];
+export type DataQuestion = Schemas["DataQuestion"];
+
+/** Chosen option value per question id (F04 data questions). */
+export type QuestionAnswers = Record<string, string>;
 
 /** A column's chosen role: a role, `null` ("Không có vai trò"), or `undefined` (not chosen yet). */
 export type RoleChoice = SemanticRole | null | undefined;

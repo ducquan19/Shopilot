@@ -1,6 +1,7 @@
 "use client";
 
 import { PlusIcon } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
@@ -10,6 +11,8 @@ import { AnswerLoading } from "@/components/ui/answer-card";
 import { CalculationPanel } from "@/components/ui/calculation-panel";
 import { Button } from "@/components/ui/button";
 import { ChatUserBubble } from "@/components/ui/chat-user-bubble";
+import { EASE_BOARD, PANEL_DURATION } from "@/lib/motion";
+import { cn } from "@/lib/utils";
 
 import { calculationDetails, dataUntil } from "../answer-format";
 import type { Turn } from "../chat.types";
@@ -39,9 +42,17 @@ export function ChatView({ conversationId = null, initialTurns = [] }: ChatViewP
     window.history.replaceState(null, "", `/chat/${id}`);
   });
   const [turns, setTurns] = useState<Turn[]>(initialTurns);
+  // Turns of a reopened conversation appear as they are; only new ones animate in.
+  const [initialKeys] = useState(() => new Set(initialTurns.map((turn) => turn.key)));
+  const reduced = useReducedMotion();
+  const layoutTransition = reduced
+    ? { duration: 0 }
+    : { duration: PANEL_DURATION, ease: EASE_BOARD };
   const [calculationFor, setCalculationFor] = useState<string | null>(null);
   const [sourceRowsFor, setSourceRowsFor] = useState<string | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
+  const composerEndRef = useRef<HTMLDivElement>(null);
+  const [composerStuck, setComposerStuck] = useState(false);
 
   const pending = turns.some((turn) => turn.status === "pending");
 
@@ -52,6 +63,20 @@ export function ChatView({ conversationId = null, initialTurns = [] }: ChatViewP
     setCalculationFor(null);
     window.history.replaceState(null, "", "/chat");
   };
+
+  // The composer is stuck to the viewport bottom (conversation scrolling under it) while the
+  // end of the chat column is below the viewport; then it shows a hairline on top.
+  useEffect(() => {
+    const marker = composerEndRef.current;
+    if (!marker || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry) return;
+      const belowViewport = entry.boundingClientRect.top >= (entry.rootBounds?.bottom ?? 0);
+      setComposerStuck(!entry.isIntersecting && belowViewport);
+    });
+    observer.observe(marker);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const end = endRef.current;
@@ -104,53 +129,88 @@ export function ChatView({ conversationId = null, initialTurns = [] }: ChatViewP
         }
       />
       <div className="flex flex-1 items-start justify-center gap-lg">
-        <div className="flex min-h-[calc(100vh-14rem)] w-full max-w-[760px] flex-1 flex-col">
+        {/* Glides left when "Cách tính" opens, instead of jumping (DESIGN.md → Shapes & Motion). */}
+        <motion.div
+          layout="position"
+          transition={layoutTransition}
+          className="flex min-h-[calc(100vh-14rem)] w-full max-w-[760px] flex-1 flex-col"
+        >
           <section
             aria-label="Cuộc trò chuyện hỏi đáp"
             aria-live="polite"
             className="flex flex-1 flex-col gap-md pb-md"
           >
             {turns.length === 0 ? <ChatEmpty onAsk={(question) => send(question)} /> : null}
-            {turns.map((turn) => (
-              <div key={turn.key} className="flex flex-col gap-md">
-                <ChatUserBubble>{turn.question}</ChatUserBubble>
-                {turn.status === "pending" ? <AnswerLoading /> : null}
-                {turn.status === "failed" ? (
-                  <AnswerFailed onRetry={() => send(turn.question, turn.key)} />
-                ) : null}
-                {turn.status === "done" && turn.message ? (
-                  <AnswerView
-                    answer={turn.message.answer}
-                    question={turn.question}
-                    onFollowUp={(question) => send(question)}
-                    calculationOpen={calculationFor === turn.message.id}
-                    onShowCalculation={() => {
-                      const id = turn.message?.id ?? null;
-                      setCalculationFor((current) => (current === id ? null : id));
-                    }}
-                    onRetry={() => send(turn.question, turn.key)}
-                  />
-                ) : null}
-              </div>
-            ))}
+            {turns.map((turn) => {
+              const fresh = !initialKeys.has(turn.key);
+              return (
+                <div key={turn.key} className="flex flex-col gap-md">
+                  <ChatUserBubble className={fresh ? "message-in" : undefined}>
+                    {turn.question}
+                  </ChatUserBubble>
+                  {turn.status === "pending" ? (
+                    <AnswerLoading className={fresh ? "enter-up" : undefined} />
+                  ) : null}
+                  {turn.status === "failed" ? (
+                    <div className={fresh ? "answer-enter" : undefined}>
+                      <AnswerFailed onRetry={() => send(turn.question, turn.key)} />
+                    </div>
+                  ) : null}
+                  {turn.status === "done" && turn.message ? (
+                    <div className={fresh ? "answer-enter" : undefined}>
+                      <AnswerView
+                        answer={turn.message.answer}
+                        question={turn.question}
+                        onFollowUp={(question) => send(question)}
+                        calculationOpen={calculationFor === turn.message.id}
+                        onShowCalculation={() => {
+                          const id = turn.message?.id ?? null;
+                          setCalculationFor((current) => (current === id ? null : id));
+                        }}
+                        onRetry={() => send(turn.question, turn.key)}
+                      />
+                    </div>
+                  ) : null}
+                </div>
+              );
+            })}
             <div ref={endRef} />
           </section>
-          <div className="sticky bottom-0 bg-background pt-sm pb-lg">
+          <div
+            data-stuck={composerStuck ? "" : undefined}
+            className={cn(
+              "sticky bottom-0 border-t bg-background pt-sm pb-lg transition-colors",
+              composerStuck ? "border-outline" : "border-transparent",
+            )}
+          >
             <ChatComposer
               onSubmit={(question) => send(question)}
               disabled={pending}
               initialValue={prefill}
             />
           </div>
-        </div>
-        {selected && trace ? (
-          <CalculationPanel
-            className="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto"
-            {...calculationDetails(trace, selected.answer.anchor)}
-            onShowRawData={() => setSourceRowsFor(selected.id)}
-            onClose={() => setCalculationFor(null)}
-          />
-        ) : null}
+          <div ref={composerEndRef} aria-hidden="true" />
+        </motion.div>
+        {/* "Cách tính" slides in from the right and out again. */}
+        <AnimatePresence initial={false} mode="popLayout">
+          {selected && trace ? (
+            <motion.div
+              key="calculation"
+              className="sticky top-20 shrink-0"
+              initial={{ opacity: 0, x: 24 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 24 }}
+              transition={layoutTransition}
+            >
+              <CalculationPanel
+                className="max-h-[calc(100vh-6rem)] overflow-y-auto"
+                {...calculationDetails(trace, selected.answer.anchor)}
+                onShowRawData={() => setSourceRowsFor(selected.id)}
+                onClose={() => setCalculationFor(null)}
+              />
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
       </div>
       <SourceRowsDialog messageId={sourceRowsFor} onClose={() => setSourceRowsFor(null)} />
     </PageContainer>

@@ -15,8 +15,10 @@ type CalculationPanelProps = {
   anchor: string;
   /** "Doanh thu — tổng tiền các đơn đã hoàn thành" */
   metrics: readonly string[];
-  /** Source table names, shown as chips. */
-  sources: readonly string[];
+  /** Source tables (chips) with the original columns used. */
+  sources: readonly { name: string; columns: readonly string[] }[];
+  /** Workspace rules applied: "Khoản 15.000đ ngoài tiền món của đơn: Phí thu hộ …". */
+  rules?: readonly string[];
   sql: string;
   rowCount: number;
   onShowRawData?: () => void;
@@ -39,6 +41,7 @@ export function CalculationPanel({
   anchor,
   metrics,
   sources,
+  rules = [],
   sql,
   rowCount,
   onShowRawData,
@@ -79,12 +82,28 @@ export function CalculationPanel({
         ))}
       </Section>
       <Section label="Dữ liệu đã dùng">
-        <div className="flex flex-wrap gap-sm">
+        <ul className="flex flex-col gap-sm">
           {sources.map((source) => (
-            <Chip key={source}>{source}</Chip>
+            <li key={source.name} className="flex flex-col items-start gap-xs">
+              <Chip>{source.name}</Chip>
+              {source.columns.length > 0 ? (
+                <p className="text-label-md text-on-surface-muted">
+                  Cột: {source.columns.join(", ")}
+                </p>
+              ) : null}
+            </li>
           ))}
-        </div>
+        </ul>
       </Section>
+      {rules.length > 0 ? (
+        <Section label="Quy tắc dữ liệu">
+          <ul className="flex flex-col gap-xs text-body-md">
+            {rules.map((rule) => (
+              <li key={rule}>{rule}</li>
+            ))}
+          </ul>
+        </Section>
+      ) : null}
       <Section label="Câu truy vấn">
         <CodeBlock code={sql} />
       </Section>

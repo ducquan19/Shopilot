@@ -3,6 +3,8 @@ import { chatHandlers } from "./chat-handlers";
 import { dataHandlers } from "./data-handlers";
 import { importsHandlers } from "./imports-handlers";
 import { overviewHandlers } from "./overview-handlers";
+import { recommendationsHandlers } from "./recommendations-handlers";
+import { rulesHandlers } from "./rules-handlers";
 
 export { demoMe } from "./session";
 
@@ -11,6 +13,8 @@ export const handlers = [
   ...authHandlers,
   ...importsHandlers,
   ...dataHandlers,
+  ...rulesHandlers,
   ...overviewHandlers,
+  ...recommendationsHandlers,
   ...chatHandlers,
 ];

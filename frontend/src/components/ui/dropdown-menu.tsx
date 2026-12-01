@@ -20,7 +20,7 @@ function DropdownMenuContent({
         sideOffset={sideOffset}
         align={align}
         className={cn(
-          "z-50 min-w-44 rounded-lg border border-outline bg-surface p-xs shadow-overlay data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0",
+          "z-50 min-w-44 rounded-lg border border-outline bg-surface p-xs shadow-overlay origin-(--radix-dropdown-menu-content-transform-origin) duration-200 ease-(--ease-board) data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 motion-reduce:animate-none",
           className,
         )}
         {...props}

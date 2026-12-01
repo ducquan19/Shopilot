@@ -37,7 +37,7 @@ export function MergedProductsTab() {
       <p className="text-body-md text-on-surface-muted">
         Các nhóm sản phẩm đã được gộp tên từ nhiều kênh bán hàng.
       </p>
-      <ul className="flex flex-col gap-sm">
+      <ul className="enter-stagger flex flex-col gap-sm">
         {list.map((group) => (
           <li
             key={group.id}
