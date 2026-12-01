@@ -13,6 +13,8 @@ export function useLogin() {
   return useMutation({
     mutationFn: (body: Credentials) => unwrap(api.POST("/api/v1/auth/login", { body })),
     onSuccess: (me) => {
+      // Drop the previous session's data (e.g. a demo user's Shop mẫu) before showing the new one.
+      queryClient.clear();
       queryClient.setQueryData(meQueryKey, me);
       router.replace("/overview");
     },
@@ -26,6 +28,8 @@ export function useSignup() {
   return useMutation({
     mutationFn: (body: Credentials) => unwrap(api.POST("/api/v1/auth/signup", { body })),
     onSuccess: (me) => {
+      // Drop the previous session's data (e.g. a demo user's Shop mẫu) before showing the new one.
+      queryClient.clear();
       queryClient.setQueryData(meQueryKey, me);
       router.replace("/data/upload");
     },
