@@ -5,6 +5,7 @@ import { DatabaseIcon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
+import { HangingBag } from "@/components/illustrations/hanging-bag";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
@@ -86,6 +87,7 @@ export function TablesTab() {
     return (
       <EmptyState
         icon={DatabaseIcon}
+        illustration={<HangingBag files parallax={false} className="mb-xs w-20" />}
         title="Chưa có dữ liệu"
         description="Tải file Excel, CSV hoặc SQL để bắt đầu."
         action={

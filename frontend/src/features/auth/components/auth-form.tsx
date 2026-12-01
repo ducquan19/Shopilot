@@ -1,8 +1,8 @@
 "use client";
 
-import { Loader2Icon } from "lucide-react";
+import { EyeIcon, EyeOffIcon, Loader2Icon } from "lucide-react";
 import Link from "next/link";
-import { useId } from "react";
+import { useId, useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { Logo } from "@/components/shell/logo";
@@ -14,6 +14,7 @@ import { zodResolver } from "@/lib/form-resolver";
 
 import { type Credentials, loginSchema, signupSchema } from "../auth.schemas";
 import { useLogin, useSignup } from "../hooks/use-auth-mutations";
+import { AuthShowcase } from "./auth-showcase";
 import { TryNowButton } from "./try-now-button";
 
 type Mode = "login" | "signup";
@@ -59,6 +60,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
   const login = useLogin();
   const signup = useSignup();
   const mutation = mode === "login" ? login : signup;
+  const [showPassword, setShowPassword] = useState(false);
 
   const form = useForm<Credentials>({
     resolver: zodResolver(mode === "login" ? loginSchema : signupSchema),
@@ -83,65 +85,85 @@ export function AuthForm({ mode }: { mode: Mode }) {
   const requestError = mutation.isError ? formErrorMessage(mutation.error) : null;
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-md">
-      <div className="flex w-full max-w-[420px] flex-col gap-lg rounded-lg border border-outline bg-surface p-xl shadow-overlay">
-        <div className="flex flex-col items-center gap-sm text-center">
-          <Logo />
-          <h1 className="pt-xs text-headline-md">{copy.title}</h1>
-        </div>
+    <main className="grid min-h-screen bg-surface lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="flex flex-col items-center justify-center p-md sm:p-xl">
+        {/* The form fades up, its sections 60ms apart (DESIGN.md → Shapes & Motion). */}
+        <div className="enter-up enter-stagger flex w-full max-w-[420px] flex-col gap-lg rounded-lg border border-outline bg-surface p-xl shadow-overlay lg:border-0 lg:p-0 lg:shadow-none">
+          <div className="flex flex-col items-center gap-sm text-center">
+            <Logo />
+            <h1 className="pt-xs text-headline-md">{copy.title}</h1>
+          </div>
 
-        <form className="flex flex-col gap-md" noValidate onSubmit={onSubmit}>
-          <FormField id={ids.email} label="Email" error={errors.email?.message}>
-            <Input
-              id={ids.email}
-              type="email"
-              autoComplete="email"
-              placeholder="ten@cuahang.vn"
-              aria-invalid={errors.email ? true : undefined}
-              aria-describedby={errors.email ? `${ids.email}-error` : undefined}
-              {...form.register("email")}
-            />
-          </FormField>
-          <FormField id={ids.password} label="Mật khẩu" error={errors.password?.message}>
-            <Input
-              id={ids.password}
-              type="password"
-              autoComplete={mode === "login" ? "current-password" : "new-password"}
-              placeholder={mode === "login" ? "Nhập mật khẩu" : "Ít nhất 8 ký tự"}
-              aria-invalid={errors.password ? true : undefined}
-              aria-describedby={errors.password ? `${ids.password}-error` : undefined}
-              {...form.register("password")}
-            />
-          </FormField>
+          <form className="flex flex-col gap-md" noValidate onSubmit={onSubmit}>
+            <FormField id={ids.email} label="Email" error={errors.email?.message}>
+              <Input
+                id={ids.email}
+                type="email"
+                autoComplete="email"
+                placeholder="ten@cuahang.vn"
+                aria-invalid={errors.email ? true : undefined}
+                aria-describedby={errors.email ? `${ids.email}-error` : undefined}
+                {...form.register("email")}
+              />
+            </FormField>
+            <FormField id={ids.password} label="Mật khẩu" error={errors.password?.message}>
+              <div className="relative">
+                <Input
+                  id={ids.password}
+                  type={showPassword ? "text" : "password"}
+                  className="pr-11"
+                  autoComplete={mode === "login" ? "current-password" : "new-password"}
+                  placeholder={mode === "login" ? "Nhập mật khẩu" : "Ít nhất 8 ký tự"}
+                  aria-invalid={errors.password ? true : undefined}
+                  aria-describedby={errors.password ? `${ids.password}-error` : undefined}
+                  {...form.register("password")}
+                />
+                <button
+                  type="button"
+                  aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                  aria-pressed={showPassword}
+                  onClick={() => setShowPassword((shown) => !shown)}
+                  className="absolute inset-y-0 right-0 inline-flex w-10 cursor-pointer items-center justify-center rounded-r-md text-on-surface-muted transition-colors hover:text-on-surface"
+                >
+                  {showPassword ? (
+                    <EyeOffIcon key="hide" className="pop-in size-4" aria-hidden="true" />
+                  ) : (
+                    <EyeIcon key="show" className="pop-in size-4" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
+            </FormField>
 
-          {requestError ? (
-            <p
-              role="alert"
-              className="rounded-md bg-danger-container px-3 py-sm text-label-md text-danger"
-            >
-              {requestError}
+            {requestError ? (
+              <p
+                role="alert"
+                className="enter-up rounded-md bg-danger-container px-3 py-sm text-label-md text-danger"
+              >
+                {requestError}
+              </p>
+            ) : null}
+
+            <Button type="submit" className="h-11 w-full" disabled={pending} aria-busy={pending}>
+              {pending ? <Loader2Icon className="animate-spin" aria-hidden="true" /> : null}
+              {copy.submit}
+            </Button>
+          </form>
+
+          <div className="flex flex-col gap-md border-t border-outline pt-md">
+            <TryNowButton variant="secondary" />
+            <p className="text-center text-body-md text-on-surface-muted">
+              {copy.switchText}
+              <Link
+                href={copy.switchHref}
+                className="ml-xs text-title-md text-primary hover:text-primary-hover hover:underline"
+              >
+                {copy.switchLabel}
+              </Link>
             </p>
-          ) : null}
-
-          <Button type="submit" className="h-11 w-full" disabled={pending} aria-busy={pending}>
-            {pending ? <Loader2Icon className="animate-spin" aria-hidden="true" /> : null}
-            {copy.submit}
-          </Button>
-        </form>
-
-        <div className="flex flex-col gap-md border-t border-outline pt-md">
-          <TryNowButton variant="secondary" />
-          <p className="text-center text-body-md text-on-surface-muted">
-            {copy.switchText}
-            <Link
-              href={copy.switchHref}
-              className="ml-xs text-title-md text-primary hover:text-primary-hover hover:underline"
-            >
-              {copy.switchLabel}
-            </Link>
-          </p>
+          </div>
         </div>
       </div>
+      <AuthShowcase className="hidden lg:flex" />
     </main>
   );
 }

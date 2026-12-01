@@ -9,7 +9,10 @@ import {
 } from "lucide-react";
 
 import { BarList } from "@/components/charts/bar-list-card";
+import { DrawnChart } from "@/components/illustrations/drawn-chart";
+import { ReceiptPrint } from "@/components/illustrations/receipt-print";
 import { CountUp } from "@/components/motion/count-up";
+import { SplitFlap } from "@/components/motion/split-flap";
 import { MotionSequence } from "@/components/motion/motion-sequence";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import { StatusSwap } from "@/components/motion/status-swap";
@@ -28,7 +31,7 @@ import { cn } from "@/lib/utils";
 
 import { TAGLINE } from "@/components/shell/tagline";
 
-import { HangingBag } from "./hanging-bag";
+import { HangingBag } from "@/components/illustrations/hanging-bag";
 import { TryNowButton } from "./try-now-button";
 
 const BENEFITS = [
@@ -278,7 +281,7 @@ function Board() {
                 <dd
                   className={cn("text-display-number whitespace-nowrap", i === 0 && "text-primary")}
                 >
-                  <CountUp value={value} format={format} delay={0.2 + i * STAGGER} />
+                  <SplitFlap value={value} format={format} />
                 </dd>
                 <dd
                   className={cn(
@@ -315,7 +318,10 @@ export function LandingPage() {
           aria-labelledby="hero-title"
           className={cn(CONTAINER, "relative flex flex-col gap-xxl py-3xl")}
         >
-          <HangingBag className="pointer-events-none absolute top-0 right-lg hidden w-36 lg:block xl:right-xl" />
+          <HangingBag
+            files
+            className="pointer-events-none absolute top-0 right-lg hidden w-36 lg:block xl:right-xl"
+          />
           <div data-anim="rise" className="relative flex flex-col gap-lg">
             <Eyebrow>{TAGLINE}</Eyebrow>
             <h1 id="hero-title" className="text-headline-lg">
@@ -362,6 +368,7 @@ export function LandingPage() {
             <h2 id="benefits-title" className="text-headline-md text-balance">
               Hỏi về cửa hàng như hỏi một người hiểu số liệu
             </h2>
+            <DrawnChart className="mt-lg hidden w-full max-w-[320px] lg:block" />
           </div>
           <ul data-anim="rise" className="flex flex-col border-t border-outline lg:col-span-8">
             {BENEFITS.map(({ icon: Icon, title, text }) => (
@@ -389,11 +396,14 @@ export function LandingPage() {
           className="bg-signal text-on-signal"
         >
           <div className={cn(CONTAINER, "flex flex-col gap-xxl py-3xl")}>
-            <div data-anim="rise" className="flex flex-col gap-md">
-              <Eyebrow tone="inverse">3 bước</Eyebrow>
-              <h2 id="how-it-works" className="text-headline-lg">
-                Cách hoạt động
-              </h2>
+            <div className="flex items-end justify-between gap-xl">
+              <div data-anim="rise" className="flex flex-col gap-md">
+                <Eyebrow tone="inverse">3 bước</Eyebrow>
+                <h2 id="how-it-works" className="text-headline-lg">
+                  Cách hoạt động
+                </h2>
+              </div>
+              <ReceiptPrint className="-mb-xl hidden w-28 shrink-0 md:block" />
             </div>
             <ol data-anim="rise" className="grid grid-cols-1 gap-xl md:grid-cols-3">
               {STEPS.map(({ n, title, text, scene: Scene }) => (

@@ -11,6 +11,7 @@ import { KpiCard } from "@/components/charts/kpi-card";
 import { LineChartCard } from "@/components/charts/line-chart-card";
 import { PageContainer } from "@/components/shell/page-container";
 import { PageHeader } from "@/components/shell/page-header";
+import { HangingBag } from "@/components/illustrations/hanging-bag";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -174,6 +175,7 @@ export function OverviewView() {
           <Card>
             <EmptyState
               icon={DatabaseIcon}
+              illustration={<HangingBag files parallax={false} className="mb-xs w-20" />}
               title="Chưa có dữ liệu"
               description="Tải file Excel, CSV hoặc SQL để xem tổng quan cửa hàng."
               action={
