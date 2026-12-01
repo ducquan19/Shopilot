@@ -6,7 +6,7 @@ import type { components } from "@shopilot/api-types";
 
 import type { AiServicesWorkspaceClient } from "../clients/ai-services.ts";
 import { createDrizzleClient } from "../db/client.ts";
-import { users, workspaces } from "../db/schema.ts";
+import { conversations, users, workspaces } from "../db/schema.ts";
 
 type Workspace = components["schemas"]["Workspace"];
 
@@ -66,6 +66,10 @@ export async function registerWorkspaceRoutes(
           path: "/",
         });
       } else {
+        // Chat history goes too (F06); the owner keeps the account and an empty workspace.
+        await database
+          .delete(conversations)
+          .where(eq(conversations.workspaceId, session.workspaceId));
         await dependencies.aiServices.initializeWorkspace(session.workspaceId);
       }
     } catch {
