@@ -247,6 +247,9 @@ html.lenis body {
     color: var(--color-on-surface);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    /* Keep the scrollbar's space even when a page fits the screen, so switching between a short
+       and a long view (Dữ liệu tabs, Hỏi đáp) never shifts the layout sideways. */
+    scrollbar-gutter: stable;
   }
 
   body {

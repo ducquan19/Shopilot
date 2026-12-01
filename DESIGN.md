@@ -325,6 +325,7 @@ Source files in `frontend/public/brand/` (`shopilot-mark.svg` for light backgrou
 - **Charts** always take 100% of their card's width and keep a fixed height (240–280px); they never overflow horizontally.
 - **Chat:** centered column, max 760px, fluid below that. On laptop and desktop the "Cách tính" panel opens on the right at 400px and pushes the chat left; under 1024px (P1) it opens as a full-height sheet over the chat (from the bottom on mobile).
 - **Text:** long Vietnamese labels wrap instead of being truncated; numbers never wrap.
+- **Scrollbar:** the page always reserves the scrollbar's space (`scrollbar-gutter: stable`), so switching between a short and a long view never shifts the layout sideways.
 - **Touch (P1):** under 1024px, every interactive element has a hit area of at least 44×44px.
 
 ## Elevation & Depth
