@@ -120,13 +120,13 @@ sequenceDiagram
 | Item | Choice |
 |---|---|
 | Region | `ap-southeast-1` (Singapore), closest to Vietnam |
-| Compute | 1 × EC2, 2 vCPU / 8 GB RAM (e.g. `t3.large`), Ubuntu LTS |
-| Storage | EBS gp3 50 GB mounted at `/data` (DuckDB files, staged files, Postgres data) |
-| Backups | Daily EBS snapshot via Data Lifecycle Manager, keep 7 |
-| Network | Elastic IP + domain (A record); security group allows 80/443 from anywhere, 22 from team IPs only |
-| Runtime | Docker Compose: `caddy`, `frontend`, `backend`, `ai-services`, `postgres` |
-| Secrets | `.env` on the server only (`OPENAI_API_KEY`, `INTERNAL_TOKEN`, `DATABASE_URL`, session secret); `.env.example` in the repo |
-| CI/CD | GitHub Actions: lint, typecheck, tests on every PR. On merge to `main`: SSH to EC2 → `git pull` → `docker compose up -d --build` → health checks |
+| Compute | 1 × EC2 `t3.medium` (2 vCPU / 4 GB RAM, credit specification Standard) + 2 GB swap, Ubuntu LTS ([ADR-0008](../adr/0008-contest-hosting-on-t3-medium.md)) |
+| Storage | Root gp3 20 GB (Docker images); EBS gp3 30 GB mounted at `/data` (DuckDB files, staged files, Postgres data) |
+| Backups | Daily EBS snapshot via Data Lifecycle Manager, keep 3 |
+| Network | Elastic IP + free DuckDNS subdomain (A record); security group allows 80/443 from anywhere, 22 from team IPs only |
+| Runtime | Docker Compose: `caddy`, `frontend`, `backend`, `ai-services`, `postgres`; per-container memory limits and log rotation |
+| Secrets | `.env` on the server only (`OPENAI_API_KEY`, `INTERNAL_TOKEN`, `DATABASE_URL`, `POSTGRES_*`); `.env.example` in the repo |
+| CI/CD | GitHub Actions: lint, typecheck, tests on every PR. Deploys are manual on the host: `infra/deploy.sh <sha>` (build one image at a time → restart → HTTPS health check); see `docs/runbook.md` |
 | Health | `GET /api/health` (backend, checks Postgres + ai-services) and `GET /internal/health` (ai-services) |
 
 ## 8. Cross-cutting rules
