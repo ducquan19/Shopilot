@@ -431,11 +431,12 @@ html[data-theme-fading] *::after {
 
   /*
    * App screens (DESIGN.md → Shapes & Motion): content fades up 8px when it first appears,
-   * 60ms apart (Tổng quan cards: .enter-stagger rows, offset by --base); tab panel content fades up when activated. Never on scroll.
+   * 60ms apart (Tổng quan cards: .enter-stagger rows, offset by --base)
+   * `backwards` fill: once finished they leave no transform behind (sticky children stay sticky); tab panel content fades up when activated. Never on scroll.
    */
   .enter-up,
   .enter-stagger > * {
-    animation: enter-up 400ms var(--ease-board) both;
+    animation: enter-up 400ms var(--ease-board) backwards;
     animation-delay: calc((var(--base, 0) + var(--n, 0)) * 60ms);
   }
 
@@ -457,7 +458,7 @@ html[data-theme-fading] *::after {
 
   /* Table rows: fade in 30ms apart when they first appear (first 8 rows; the rest together). */
   .enter-rows > tr {
-    animation: row-in 300ms var(--ease-board) both;
+    animation: row-in 300ms var(--ease-board) backwards;
   }
   .enter-rows > tr:nth-child(2) {
     animation-delay: 30ms;
@@ -481,23 +482,43 @@ html[data-theme-fading] *::after {
     animation-delay: 210ms;
   }
 
+  /* A status mark appearing (a step's check, "Nhập dữ liệu xong"): scales in once. */
+  .pop-in {
+    animation: pop-in 360ms var(--ease-board) backwards;
+  }
+
+  /* Price-board digits (components/motion/split-flap.tsx): each new digit flips down. */
+  .split-flap-cell {
+    transform-origin: 50% 0;
+    animation: split-flap 90ms var(--ease-board) backwards;
+  }
+
   /* Recommendation feedback: the chosen thumb pops once. */
   .feedback-pop {
     animation: feedback-pop 360ms var(--ease-board);
   }
 
   /* Bars (bar-list): grow from the left edge on first paint, glide when the data changes. */
+  /* The shutter's slat lines (splash, Đăng nhập / Đăng ký panel): the only repeating pattern. */
+  .shutter-slats {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0 23px,
+      var(--hairline) 23px 24px
+    );
+  }
+
   /* Hỏi đáp: a new question slides in from the right; its answer fades up, follow-ups after. */
   .message-in {
-    animation: message-in 400ms var(--ease-board) both;
+    animation: message-in 400ms var(--ease-board) backwards;
   }
 
   .answer-enter > * {
-    animation: enter-up 400ms var(--ease-board) both;
+    animation: enter-up 400ms var(--ease-board) backwards;
   }
 
   .answer-enter [data-slot="chip-button"] {
-    animation: enter-up 400ms var(--ease-board) both;
+    animation: enter-up 400ms var(--ease-board) backwards;
     animation-delay: 250ms;
   }
   .answer-enter [data-slot="chip-button"]:nth-of-type(2) {
@@ -525,6 +546,8 @@ html[data-theme-fading] *::after {
     .enter-stagger > *,
     .enter-rows > tr,
     .feedback-pop,
+    .pop-in,
+    .split-flap-cell,
     .message-in,
     .answer-enter > *,
     .answer-enter [data-slot="chip-button"] {
@@ -533,6 +556,20 @@ html[data-theme-fading] *::after {
 
     .bar-fill {
       transition: none;
+    }
+  }
+
+  @keyframes split-flap {
+    from {
+      opacity: 0.4;
+      transform: rotateX(-90deg);
+    }
+  }
+
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0.5);
     }
   }
 

@@ -136,7 +136,7 @@ export function UploadView() {
         />
 
         {files.length > 0 ? (
-          <Card>
+          <Card className="enter-up">
             <div className="flex items-baseline justify-between gap-md">
               <h2 className="text-title-md">File đã chọn</h2>
               <span className="text-label-md text-on-surface-muted">

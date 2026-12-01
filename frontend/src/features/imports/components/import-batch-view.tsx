@@ -113,7 +113,10 @@ export function ImportBatchView({ batchId }: { batchId: string }) {
       <Header batch={data} />
       <div className="flex flex-col gap-md">
         {rejected ? <BatchFiles batch={data} /> : null}
-        {body}
+        {/* Each phase (reading → confirming → importing → done) fades up as it arrives. */}
+        <div key={data?.status ?? (batch.isPending ? "loading" : "error")} className="enter-up">
+          {body}
+        </div>
       </div>
     </PageContainer>
   );
