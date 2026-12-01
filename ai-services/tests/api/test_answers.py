@@ -122,3 +122,21 @@ async def test_source_rows_endpoint(tmp_path: Path) -> None:
     assert missing.status_code == 404
     assert missing.json()["code"] == "NOT_FOUND"
     assert unauthorized.status_code == 401
+
+
+@pytest.mark.anyio
+async def test_chat_suggestions_are_the_four_starter_questions(tmp_path: Path) -> None:
+    app = create_app(TOKEN, data_root=tmp_path, llm=FakeLLM([]))
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        response = await client.get(
+            f"/internal/v1/workspaces/{uuid4()}/chat/suggestions",
+            headers={"X-Internal-Token": TOKEN},
+        )
+    assert response.status_code == 200
+    assert response.json() == [
+        "Tổng doanh thu tháng vừa rồi là bao nhiêu?",
+        "Doanh thu tháng 2 là bao nhiêu?",
+        "Top 5 sản phẩm bán chạy quý này?",
+        "Ngày nào trong tuần bán được nhiều nhất?",
+    ]

@@ -30,7 +30,13 @@ from shopilot.db.connection import connect
 from shopilot.jobs.clean_staged import clean_staged_files
 from shopilot.llm.client import LLMError, OpenAIStructuredLLM, StructuredLLM
 from shopilot.overview.service import overview, parse_period
-from shopilot.qa.service import TIMEZONE, AnswerStore, answer_question, answer_source_rows
+from shopilot.qa.service import (
+    STARTER_QUESTIONS,
+    TIMEZONE,
+    AnswerStore,
+    answer_question,
+    answer_source_rows,
+)
 from shopilot.recommendations.feedback import parse_feedback, save_feedback, signal_fingerprint
 from shopilot.recommendations.service import (
     find_recommendation,
@@ -179,6 +185,16 @@ def create_app(
             # A missing store is an error, never "empty" (the workspace was not initialized).
             raise RuntimeError("Workspace store is missing")
         return WorkspaceStatus.model_validate({"isEmpty": not has_user_tables(warehouse)})
+
+    @app.get(
+        "/internal/v1/workspaces/{workspaceId}/chat/suggestions",
+        dependencies=[Depends(require_internal_token)],
+    )
+    async def chat_suggestions(
+        workspace_id: Annotated[UUID, ApiPath(alias="workspaceId")],
+    ) -> list[str]:
+        del workspace_id  # the same starter questions for every workspace
+        return list(STARTER_QUESTIONS)
 
     @app.post(
         "/internal/v1/workspaces/{workspaceId}/answers",
