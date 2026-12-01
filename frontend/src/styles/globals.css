@@ -576,10 +576,10 @@ html[data-theme-fading] *::after {
     }
   }
 
+  /* Opacity only: tables scroll inside an overflow box, so a moving row would flash a scrollbar. */
   @keyframes row-in {
     from {
       opacity: 0;
-      transform: translateY(4px);
     }
   }
 

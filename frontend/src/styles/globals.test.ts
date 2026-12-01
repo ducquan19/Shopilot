@@ -11,4 +11,12 @@ describe("globals.css", () => {
     const html = /\n {2}html \{([^}]*)\}/.exec(css)?.[1] ?? "";
     expect(html).toMatch(/scrollbar-gutter:\s*stable/);
   });
+
+  // Tables sit in an overflow-x-auto box, which makes overflow-y auto too: a row that slides in
+  // would overflow it for a moment and flash a vertical scrollbar. Rows only fade.
+  it("table rows fade in without moving", () => {
+    const rowIn = /@keyframes row-in \{([\s\S]*?)\n {2}\}/.exec(css)?.[1] ?? "";
+    expect(rowIn).toContain("opacity: 0");
+    expect(rowIn).not.toMatch(/transform|translate/);
+  });
 });
