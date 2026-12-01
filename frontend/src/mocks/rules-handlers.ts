@@ -131,7 +131,7 @@ export function samplePosQuestions(): MockQuestion[] {
         },
         options: RULE_OPTIONS.duplicate_rows,
       },
-      subject: "Dòng trùng hoàn toàn trong bảng DanhSachHoaDonChiTiet",
+      subject: "Dòng giống hệt nhau trong DanhSachHoaDonChiTiet",
       fileName: "DanhSachHoaDonChiTiet_1.xlsx",
     },
     tablePurpose("q-purpose-soquy", "SoQuy", 78_673, {
@@ -223,7 +223,7 @@ export function statusQuestion(): MockQuestion {
       },
       options: RULE_OPTIONS.unknown_status,
     },
-    subject: "Trạng thái “Giao gấp”",
+    subject: 'Trạng thái "Giao gấp"',
     fileName: "DanhSachHoaDon.xlsx",
   };
 }

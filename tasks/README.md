@@ -102,7 +102,7 @@ Plan: 29/11 foundation · 30/11 data in · 01/12 answers and recommendations · 
 | SHP-026 | Column confirmation and product-merge UI | F04, F05 | frontend | B | P0 | 024 (MSW until 007, 015) | 30/11 | done |
 | SHP-009 | Data catalog and relationship detection | — | ai-services | B | P0 | 007 | 30/11 | done |
 | SHP-012 | Q&A pipeline (ADR-0005) | F07 | ai-services | B | P0 | 010 (009 for live data) | 30/11–01/12 | done |
-| SHP-029 | Conversations and messages API | F07, F08, F11 | backend | B | P0 | 004, 027 (mock until 012) | 01/12 | in_review |
+| SHP-029 | Conversations and messages API | F07, F08, F11 | backend | B | P0 | 004, 027 (mock until 012) | 01/12 | done |
 | SHP-011 | Demo workspace (clone sample, demo login) | F02 | ai-services, backend | B | P0 | 003, 004, 007 | 01/12 | in_progress |
 | SHP-015 | Product merging (suggest, confirm, apply) | F05 | ai-services | B | P0 | 009 | 01/12 | done |
 | SHP-016 | Overview service | F09 | ai-services | B | P0 | 010 | 01/12 | done |
@@ -117,7 +117,7 @@ Plan: 29/11 foundation · 30/11 data in · 01/12 answers and recommendations · 
 | SHP-031 | Manage data page | F06 | frontend | B | P0 | 024 (MSW until 020) | 02/12 | done |
 | SHP-021 | Demo-flow E2E test and hardening | — | all | A | P0 | 011, 013, 014, 018, 030 | 02/12 | todo |
 | SHP-035 | Reader and normalizer fixes for POS exports | F03 | ai-services | A | P0 | 005 | 30/11 | done |
-| SHP-033 | Workspace rulebook (detectors, storage, API) | F04, F06, F08 | ai-services | A | P0 | 006, 009 | 01/12 | todo |
+| SHP-033 | Workspace rulebook (detectors, storage, API) | F04, F06, F08 | ai-services | A, B | P0 | 006, 009 | 01/12 | in_review |
 | SHP-034 | Data questions in F04 and "Quy tắc dữ liệu" tab | F04, F06, F08 | frontend | B | P0 | 026, 031 (MSW until 033) | 01/12 | done |
 | SHP-036 | MSW mocks and landing on the POS sample numbers | F02, F09, F07, F10 | frontend | B | P0 | 003, 034 | 30/11 | done |
 | SHP-022 | Conversation history UI | F11 | frontend | B | P1 | 013, 029 | after P0 | done |

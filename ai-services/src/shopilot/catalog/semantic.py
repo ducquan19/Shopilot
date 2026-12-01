@@ -14,16 +14,23 @@ rules that change what a table contributes are attached for the views and the F0
 
 from __future__ import annotations
 
-import hashlib
 import json
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
-from pathlib import PurePath
 from typing import cast
 
 from shopilot.db.connection import DuckDBConnection
 from shopilot.importing.roles import column_set_fingerprint
 from shopilot.importing.store import ensure_import_schema
+from shopilot.rules.templates import (
+    RuleType,
+    gap_amount,
+    key_part,
+    option_label,
+    parse_rule_type,
+    rule_id,
+    subject,
+)
 from shopilot.semantic.model import (
     AppliedRule,
     FlatTable,
@@ -36,25 +43,6 @@ from shopilot.semantic.views import build_views, ident, order_amount_is_total
 
 LINK_OVERLAP = 0.95
 RELATIONSHIPS_TABLE = "meta.relationships"
-
-GAP_OPTIONS = {
-    "exclude": "Phí thu hộ (ví dụ phí giao hàng), không tính vào doanh thu",
-    "include": "Thu nhập của cửa hàng (phụ thu), tính vào doanh thu",
-}
-DUPLICATE_OPTIONS = {
-    "drop": "Bị trùng, chỉ giữ một dòng",
-    "keep": "Là các lần bán riêng, giữ tất cả",
-}
-DATE_OPTIONS = {
-    "dmy": "Ngày trước, tháng sau (31/01)",
-    "mdy": "Tháng trước, ngày sau (01/31)",
-}
-STATUS_OPTIONS = {
-    "completed": "Hoàn thành",
-    "cancelled": "Đã hủy",
-    "returned": "Trả hàng",
-    "pending": "Đang chờ",
-}
 
 
 @dataclass(frozen=True)
@@ -189,12 +177,15 @@ def detect_relationships(
     return links
 
 
-def _file_label(file_name: str) -> str:
-    return PurePath(file_name).stem or file_name
-
-
-def _rule_id(rule_type: str, rule_key: str) -> str:
-    return f"{rule_type}-" + hashlib.sha256(rule_key.encode("utf-8")).hexdigest()[:12]
+def _applied(
+    rule_type: RuleType, rule_key: str, option: str, source: str, affects: tuple[str, ...] = ()
+) -> AppliedRule:
+    return AppliedRule(
+        rule_id(rule_type, rule_key),
+        subject(rule_type, rule_key, source),
+        option_label(rule_type, option),
+        affects,
+    )
 
 
 def _table_rules(table: CatalogTable, book: Rulebook) -> tuple[list[AppliedRule], list[int]]:
@@ -202,54 +193,29 @@ def _table_rules(table: CatalogTable, book: Rulebook) -> tuple[list[AppliedRule]
     rules: list[AppliedRule] = []
     excluded: list[int] = []
     prefix = f"{table.fingerprint}:"
-    for (rule_type, rule_key), option in sorted(book.options.items()):
-        file_label = _file_label(book.files.get((rule_type, rule_key), table.name))
-        rule_id = _rule_id(rule_type, rule_key)
+    for (raw_type, rule_key), option in sorted(book.options.items()):
+        rule_type = parse_rule_type(raw_type)
+        if rule_type is None:
+            continue
+        source = book.files.get((raw_type, rule_key), table.name)
+        rule = (rule_type, rule_key, option, source)
         if rule_type == "order_amount_gap" and rule_key.startswith(prefix):
-            value = rule_key[len(prefix) :]
-            try:
-                gap = int(float(value))
-            except ValueError:
+            gap = gap_amount(rule_key)
+            if gap is None:
                 continue
             if option == "exclude":
                 excluded.append(gap)
-            amount = f"{gap:,}".replace(",", ".")
-            rules.append(
-                AppliedRule(
-                    rule_id,
-                    f"Khoản {amount}đ ngoài tiền món của đơn ({file_label})",
-                    GAP_OPTIONS.get(option, option),
-                    ("order_amount",),
-                )
-            )
+            rules.append(_applied(*rule, ("order_amount",)))
         elif rule_type == "duplicate_rows" and rule_key == table.fingerprint:
-            rules.append(
-                AppliedRule(
-                    rule_id,
-                    f"Dòng giống hệt nhau trong {file_label}",
-                    DUPLICATE_OPTIONS.get(option, option),
-                )
-            )
-        elif rule_type == "date_order" and rule_key.startswith(prefix):
-            column = rule_key[len(prefix) :]
-            if column in table.columns:
-                rules.append(
-                    AppliedRule(
-                        rule_id,
-                        f'Thứ tự ngày tháng trong cột "{column}" ({file_label})',
-                        DATE_OPTIONS.get(option, option),
-                        ("event_date",),
-                    )
-                )
+            rules.append(_applied(*rule))
+        elif (
+            rule_type == "date_order"
+            and rule_key.startswith(prefix)
+            and key_part(rule_key) in table.columns
+        ):
+            rules.append(_applied(*rule, ("event_date",)))
         elif rule_type == "unknown_status" and table.has("status"):
-            rules.append(
-                AppliedRule(
-                    rule_id,
-                    f'Trạng thái "{rule_key}"',
-                    STATUS_OPTIONS.get(option, option),
-                    ("status",),
-                )
-            )
+            rules.append(_applied(*rule, ("status",)))
     return rules, excluded
 
 

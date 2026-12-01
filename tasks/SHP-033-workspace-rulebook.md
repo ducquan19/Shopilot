@@ -2,11 +2,11 @@
 
 | Field | Value |
 |---|---|
-| Status | todo |
+| Status | in_review |
 | Priority | P0 |
 | Feature | F04, F06, F08 (`specs/features.md`) |
 | Area | ai-services |
-| Owner | A |
+| Owner | B for the rulebook API and view rules (taken over on 01/12); A for detection in the import pipeline |
 | Depends on | SHP-006 (staging), SHP-009 (line → order links for `order_amount_gap`) |
 | Branch | feat/SHP-033-workspace-rulebook |
 
@@ -41,3 +41,5 @@ The import asks the user about shop-specific conventions (fees, status words, no
 
 ## Log
 - 2026-11-30: created with ADR-0007.
+- 2026-12-01 (B): rulebook API and view-time rules. `rules/templates.py` (subjects, options, `appliesTo`, ids shared by the API and the F08 trace), `rules/store.py` (`WorkspaceRule` list newest first with `createdAt` from the asking batch and `updatedAt` in `meta.rule_changes`; change with option validation; delete), `api/rules.py` (`GET /rules`, `PATCH /rules/{ruleId}` → 400 `INVALID_ANSWER` / 404, `DELETE` → 204 / 404) rebuilding the views on every change (`RulesChanged`): `order_amount_gap` and `table_purpose` act at once (the catalog table kind follows `table_purpose`), the others at the next import. MSW subjects aligned with the real wording. Tests: `tests/api/test_rules.py` (list, change at once, invalid option, delete, 404, 401), `tests/rules/test_store.py` (wording per type, newest first, `table_purpose` at once).
+- Still with A (import pipeline): detection fixes on the POS sample (questions for `table_purpose`), and the `grep workspace_rules` criterion (`importing/` still reads and writes `meta.workspace_rules` directly).

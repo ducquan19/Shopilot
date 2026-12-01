@@ -137,7 +137,7 @@ describe("Quy tắc dữ liệu (F06, domains §4.1)", () => {
     ).toHaveValue("exclude");
     expect(within(gap).getByText("Áp dụng ngay")).toBeInTheDocument();
     expect(within(gap).getByText("02/11/2026 08:05")).toBeInTheDocument();
-    const duplicates = ruleRow(table, "Dòng trùng hoàn toàn trong bảng DanhSachHoaDonChiTiet");
+    const duplicates = ruleRow(table, "Dòng giống hệt nhau trong DanhSachHoaDonChiTiet");
     expect(within(duplicates).getByText("Áp dụng cho lần nhập sau")).toBeInTheDocument();
     expect(within(table).getAllByRole("row")).toHaveLength(7);
   });
