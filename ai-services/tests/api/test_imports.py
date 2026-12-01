@@ -1,7 +1,7 @@
 from collections.abc import Callable
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import cast
+from typing import Any, cast
 from uuid import UUID, uuid4
 from zoneinfo import ZoneInfo
 
@@ -644,7 +644,7 @@ async def test_same_key_rows_of_one_batch_are_kept_and_a_later_batch_overwrites(
     first = header + "A,2026-08-01,Trà sữa,1,40000\nA,2026-08-01,Trà sữa,2,80000\n"
     second = header + "A,2026-08-01,Trà sữa,3,120000\n"
     async with client:
-        reports = []
+        reports: list[dict[str, Any]] = []
         for content in (first, second):
             uploaded = await _post_file(client, workspace_id, "orders.csv", content.encode())
             body = (
