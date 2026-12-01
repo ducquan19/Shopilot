@@ -1,9 +1,9 @@
 "use client";
 
-import { Loader2Icon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect } from "react";
 
+import { BrandLoader } from "@/components/shell/brand-loader";
 import { DemoBanner } from "@/components/shell/demo-banner";
 import { TopNav } from "@/components/shell/top-nav";
 import { ErrorState } from "@/components/ui/error-state";
@@ -32,7 +32,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {me.isError && !signedOut ? (
           <ErrorState onRetry={() => void me.refetch()} />
         ) : (
-          <Loader2Icon className="size-6 animate-spin text-primary" aria-label="Đang tải" />
+          <BrandLoader />
         )}
       </div>
     );

@@ -496,6 +496,17 @@ html[data-theme-fading] *::after {
     animation: split-flap 90ms var(--ease-board) backwards;
   }
 
+  /* Session loading (components/shell/brand-loader.tsx): the ember arrow draws, holds, fades. */
+  .brand-loader-arrow {
+    stroke-dasharray: 1;
+    animation: brand-arrow 1.6s var(--ease-board) infinite;
+  }
+
+  /* Route errors: the alert icon shakes once as the screen appears. */
+  .error-shake {
+    animation: error-shake 480ms var(--ease-board) 200ms backwards;
+  }
+
   /* Recommendation feedback: the chosen thumb pops once. */
   .feedback-pop {
     animation: feedback-pop 360ms var(--ease-board);
@@ -550,6 +561,8 @@ html[data-theme-fading] *::after {
     .enter-rows > tr,
     .feedback-pop,
     .pop-in,
+    .brand-loader-arrow,
+    .error-shake,
     .split-flap-cell,
     .message-in,
     .answer-enter > *,
@@ -566,6 +579,43 @@ html[data-theme-fading] *::after {
     from {
       opacity: 0.4;
       transform: rotateX(-90deg);
+    }
+  }
+
+  @keyframes brand-arrow {
+    0% {
+      stroke-dashoffset: 1;
+      opacity: 1;
+    }
+    55% {
+      stroke-dashoffset: 0;
+    }
+    80% {
+      opacity: 1;
+    }
+    100% {
+      stroke-dashoffset: 0;
+      opacity: 0;
+    }
+  }
+
+  @keyframes error-shake {
+    0% {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+    40% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    55% {
+      transform: translateX(-4px);
+    }
+    70% {
+      transform: translateX(4px);
+    }
+    85% {
+      transform: translateX(-2px);
     }
   }
 
