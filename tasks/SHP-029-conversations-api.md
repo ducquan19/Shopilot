@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | in_review |
+| Status | done |
 | Priority | P0 |
 | Feature | F07, F08, F11 (`specs/features.md`) |
 | Area | backend (+ ai-services starter questions) |
@@ -28,3 +28,4 @@ The chatbot works through the backend: conversations and messages are stored per
 
 ## Log
 - 2026-12-01: created; owner changed from A to B. Implemented.
+- 2026-12-01: merged into main; done.
