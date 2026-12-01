@@ -219,6 +219,20 @@
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 }
 
+/* Lenis inertia scrolling on Trang chủ (components/motion/smooth-scroll.tsx); from lenis/dist/lenis.css. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
 @layer base {
   html {
     background-color: var(--color-background);
@@ -386,6 +400,12 @@ html[data-theme-fading] *::after {
     animation: led-on 440ms var(--ease-board) 1080ms forwards;
   }
 
+  .splash-tagline {
+    opacity: 0;
+    transform: translateY(0.5em);
+    animation: led-on 420ms var(--ease-board) 1640ms forwards;
+  }
+
   .splash-line {
     height: 2px;
     width: 100%;
@@ -398,28 +418,6 @@ html[data-theme-fading] *::after {
   @media (prefers-reduced-motion: reduce) {
     .splash {
       display: none;
-    }
-  }
-
-  /* Fade-up on scroll (see components/shell/reveal.tsx). */
-  [data-reveal="pending"] {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-
-  [data-reveal="shown"] {
-    opacity: 1;
-    transform: none;
-    transition:
-      opacity 600ms var(--ease-board),
-      transform 600ms var(--ease-board);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    [data-reveal] {
-      opacity: 1;
-      transform: none;
-      transition: none;
     }
   }
 

@@ -9,19 +9,26 @@ import {
 } from "lucide-react";
 
 import { BarList } from "@/components/charts/bar-list-card";
+import { CountUp } from "@/components/motion/count-up";
+import { MotionSequence } from "@/components/motion/motion-sequence";
+import { SmoothScroll } from "@/components/motion/smooth-scroll";
+import { StatusSwap } from "@/components/motion/status-swap";
 import { Logo, LogoMark } from "@/components/shell/logo";
 import { PublicNav } from "@/components/shell/public-nav";
-import { AnswerCard } from "@/components/ui/answer-card";
-import { Reveal } from "@/components/shell/reveal";
 import { Splash } from "@/components/shell/splash";
+import { AnswerCard } from "@/components/ui/answer-card";
 import { ChatUserBubble } from "@/components/ui/chat-user-bubble";
 import { Chip } from "@/components/ui/chip";
 import { ConfidenceBar } from "@/components/ui/confidence-bar";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { StatusChip } from "@/components/ui/status-chip";
-import { formatMoney, formatNumber, formatPercentChange } from "@/lib/format";
+import { formatPercentChange } from "@/lib/format";
+import { DRAW_DURATION, DRAW_ON, FADE_UP, GROW_X, STAGGER, type SequenceStep } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
+import { TAGLINE } from "@/components/shell/tagline";
+
+import { HangingBag } from "./hanging-bag";
 import { TryNowButton } from "./try-now-button";
 
 const BENEFITS = [
@@ -70,7 +77,16 @@ function UploadScene() {
   return (
     <ul className="flex flex-col gap-sm">
       {[
-        { file: "DanhSachHoaDon.xlsx", chip: <StatusChip status="success" label="Đã đọc" /> },
+        {
+          file: "DanhSachHoaDon.xlsx",
+          chip: (
+            <StatusSwap
+              from={{ status: "processing", label: "Đang xử lý…" }}
+              to={{ status: "success", label: "Đã đọc" }}
+              delay={1.1}
+            />
+          ),
+        },
         {
           file: "don-hang-online.csv",
           chip: <StatusChip status="processing" label="Đang xử lý…" />,
@@ -110,11 +126,16 @@ function ColumnsScene() {
 
 function AskScene() {
   return (
-    <div className="flex flex-col gap-sm">
+    <div data-anim="ask" className="flex flex-col gap-sm">
       <p className="self-end rounded-lg bg-primary-container px-3 py-xs text-label-md text-on-primary-container">
         Top 5 sản phẩm bán chạy quý này?
       </p>
-      <p className="flex items-center gap-sm rounded-md border-l-4 border-accent bg-surface px-3 py-xs text-label-md">
+      <p className="relative flex items-center gap-sm overflow-hidden rounded-md bg-surface py-xs pr-3 pl-4 text-label-md">
+        <span
+          data-anim="accent"
+          aria-hidden="true"
+          className="absolute inset-y-0 left-0 w-1 bg-accent"
+        />
         <LightbulbIcon className="size-4 shrink-0 text-primary" />
         Chuẩn bị thêm Trà sữa trân châu (L) cho tháng 9
       </p>
@@ -127,11 +148,55 @@ const SOURCES = ["Máy bán hàng (POS)", "Shopee", "TikTok Shop", "Excel", "CSV
 
 /** Sample-shop KPIs for the board band (DESIGN.md → Screens 2, Tháng 08/2026). */
 const BOARD = [
-  { label: "Doanh thu", value: formatMoney(421_295_000), change: 17.0 },
-  { label: "Số đơn", value: formatNumber(5_523), change: 12.8 },
-  { label: "Giá trị đơn trung bình", value: formatMoney(76_280), change: 3.7 },
-  { label: "Số lượng bán", value: formatNumber(10_470), change: 12.3 },
+  { label: "Doanh thu", value: 421_295_000, format: "money", change: 17.0 },
+  { label: "Số đơn", value: 5_523, format: "number", change: 12.8 },
+  { label: "Giá trị đơn trung bình", value: 76_280, format: "money", change: 3.7 },
+  { label: "Số lượng bán", value: 10_470, format: "number", change: 12.3 },
 ] as const;
+
+/* Landing choreography (DESIGN.md → Shapes & Motion): sections fade up 16px, 80ms apart. */
+
+const HERO_STEPS: readonly SequenceStep[] = [
+  { target: "[data-anim=rise] > *", ...FADE_UP, stagger: STAGGER },
+  // Product preview: the question, then the answer, then "Xem cách tính"; the bars grow.
+  { target: "[data-anim=chat] > *", ...FADE_UP, delay: 0.5, stagger: 0.3 },
+  { target: "[data-anim=bars] .absolute", ...GROW_X, delay: 1, stagger: 0.15, duration: 0.9 },
+];
+
+const BOARD_STEPS: readonly SequenceStep[] = [
+  {
+    target: "[data-anim=board] > :first-child, [data-anim=board] dl > div",
+    ...FADE_UP,
+    stagger: STAGGER,
+  },
+];
+
+const BENEFITS_STEPS: readonly SequenceStep[] = [
+  { target: "[data-anim=rise] > *", ...FADE_UP, stagger: STAGGER },
+  {
+    target: "[data-anim=icon] svg > *",
+    ...DRAW_ON,
+    draw: true,
+    delay: 0.3,
+    stagger: STAGGER,
+    duration: DRAW_DURATION,
+  },
+];
+
+const STEPS_STEPS: readonly SequenceStep[] = [
+  { target: "[data-anim=rise] > *", ...FADE_UP, stagger: STAGGER },
+  {
+    target: "[data-anim=arrow]",
+    from: { opacity: 0, x: -8 },
+    to: { opacity: 1, x: 0 },
+    delay: 0.5,
+    stagger: 0.15,
+  },
+  { target: "[role=meter] > div", ...GROW_X, delay: 0.6, stagger: 0.15, duration: 0.9 },
+  { target: "[data-anim=ask] > *", ...FADE_UP, delay: 0.6, stagger: 0.3 },
+  // The recommendation's ember bar appears last.
+  { target: "[data-anim=accent]", from: { scaleY: 0, originY: 0 }, to: { scaleY: 1 }, delay: 1.3 },
+];
 
 /** Product preview with the sample question and answer from DESIGN.md → Screens 1 (static). */
 function Preview() {
@@ -148,12 +213,12 @@ function Preview() {
         </span>
         <span className="text-label-md text-on-surface-muted">Shop mẫu</span>
       </div>
-      <div className="flex flex-col gap-md bg-background p-lg">
+      <div data-anim="chat" className="flex flex-col gap-md bg-background p-lg">
         <ChatUserBubble>Tháng vừa rồi doanh thu cao hơn tháng 2 bao nhiêu?</ChatUserBubble>
         <AnswerCard
           meta="Dữ liệu đến 14/09/2026"
           visual={
-            <div className="rounded-md border border-outline bg-background p-md">
+            <div data-anim="bars" className="rounded-md border border-outline bg-background p-md">
               <BarList
                 highlightIndex={1}
                 data={[
@@ -165,8 +230,15 @@ function Preview() {
           }
           onShowCalculation={undefined}
         >
-          Doanh thu tháng 08/2026 là <strong>421.295.000đ</strong>, cao hơn tháng 2/2026 là{" "}
-          <strong>222.089.500đ</strong> (<strong>+111,5%</strong>).
+          Doanh thu tháng 08/2026 là{" "}
+          <strong>
+            <CountUp value={421_295_000} format="money" delay={1} waitForSplash />
+          </strong>
+          , cao hơn tháng 2/2026 là{" "}
+          <strong>
+            <CountUp value={222_089_500} format="money" delay={1.1} waitForSplash />
+          </strong>{" "}
+          (<strong>+111,5%</strong>).
         </AnswerCard>
         <p className="self-end text-title-md text-primary">Xem cách tính</p>
       </div>
@@ -185,11 +257,16 @@ const CELL_BORDERS = [
 /** The price-board band: the sample shop's month in four lit figures. */
 function Board() {
   return (
-    <section aria-label="Ví dụ chỉ số của Shop mẫu" className="border-y border-outline bg-surface">
-      <div className={cn(CONTAINER, "flex flex-col gap-md py-xl")}>
+    <MotionSequence
+      as="section"
+      steps={BOARD_STEPS}
+      aria-label="Ví dụ chỉ số của Shop mẫu"
+      className="border-y border-outline bg-surface"
+    >
+      <div data-anim="board" className={cn(CONTAINER, "flex flex-col gap-md py-xl")}>
         <Eyebrow>Shop mẫu · Tháng 08/2026</Eyebrow>
         <dl className="grid border-outline sm:grid-cols-2 lg:grid-cols-4">
-          {BOARD.map(({ label, value, change }, i) => {
+          {BOARD.map(({ label, value, format, change }, i) => {
             const up = change > 0;
             const TrendIcon = up ? TrendingUpIcon : TrendingDownIcon;
             return (
@@ -201,7 +278,7 @@ function Board() {
                 <dd
                   className={cn("text-display-number whitespace-nowrap", i === 0 && "text-primary")}
                 >
-                  {value}
+                  <CountUp value={value} format={format} delay={0.2 + i * STAGGER} />
                 </dd>
                 <dd
                   className={cn(
@@ -217,7 +294,7 @@ function Board() {
           })}
         </dl>
       </div>
-    </section>
+    </MotionSequence>
   );
 }
 
@@ -227,21 +304,26 @@ const CONTAINER = "mx-auto w-full max-w-[1280px] px-md sm:px-lg xl:px-xl";
 export function LandingPage() {
   return (
     <div className="flex min-h-screen flex-col">
+      <SmoothScroll />
       <Splash />
       <PublicNav />
       <main className="flex flex-1 flex-col">
-        <section
+        <MotionSequence
+          as="section"
+          steps={HERO_STEPS}
+          waitForSplash
           aria-labelledby="hero-title"
-          className={cn(CONTAINER, "flex flex-col gap-xxl py-3xl")}
+          className={cn(CONTAINER, "relative flex flex-col gap-xxl py-3xl")}
         >
-          <div className="flex flex-col gap-lg">
-            <Eyebrow>Cho chủ shop online</Eyebrow>
+          <HangingBag className="pointer-events-none absolute top-0 right-lg hidden w-36 lg:block xl:right-xl" />
+          <div data-anim="rise" className="relative flex flex-col gap-lg">
+            <Eyebrow>{TAGLINE}</Eyebrow>
             <h1 id="hero-title" className="text-headline-lg">
               Nhà phân tích dữ liệu riêng cho cửa hàng của bạn
             </h1>
           </div>
           <div className="grid items-start gap-xxl lg:grid-cols-12">
-            <div className="flex flex-col gap-xl lg:col-span-5 lg:pt-lg">
+            <div data-anim="rise" className="flex flex-col gap-xl lg:col-span-5 lg:pt-lg">
               <p className="max-w-[46ch] text-body-lg text-on-surface-muted">
                 Tải file bán hàng lên, hỏi bằng tiếng Việt, nhận câu trả lời đúng từng đồng và gợi ý
                 nên làm gì tiếp theo.
@@ -261,31 +343,36 @@ export function LandingPage() {
                 </ul>
               </div>
             </div>
-            <div className="lg:col-span-7">
+            <div data-anim="rise" className="relative lg:col-span-7">
               <Preview />
             </div>
           </div>
-        </section>
+        </MotionSequence>
 
         <Board />
 
-        <Reveal
+        <MotionSequence
+          as="section"
+          steps={BENEFITS_STEPS}
           aria-labelledby="benefits-title"
           className={cn(CONTAINER, "grid gap-xxl py-3xl lg:grid-cols-12")}
         >
-          <div className="flex flex-col gap-md lg:col-span-4">
+          <div data-anim="rise" className="flex flex-col gap-md lg:col-span-4">
             <Eyebrow>Lợi ích</Eyebrow>
             <h2 id="benefits-title" className="text-headline-md text-balance">
               Hỏi về cửa hàng như hỏi một người hiểu số liệu
             </h2>
           </div>
-          <ul className="flex flex-col border-t border-outline lg:col-span-8">
+          <ul data-anim="rise" className="flex flex-col border-t border-outline lg:col-span-8">
             {BENEFITS.map(({ icon: Icon, title, text }) => (
               <li
                 key={title}
                 className="grid gap-md border-b border-outline py-lg sm:grid-cols-[48px_1fr_1.4fr] sm:items-start"
               >
-                <span className="inline-flex size-10 items-center justify-center rounded-md border border-outline-strong text-primary">
+                <span
+                  data-anim="icon"
+                  className="inline-flex size-10 items-center justify-center rounded-md border border-outline-strong text-primary"
+                >
                   <Icon className="size-5" aria-hidden="true" />
                 </span>
                 <h3 className="text-title-md sm:pt-sm">{title}</h3>
@@ -293,17 +380,22 @@ export function LandingPage() {
               </li>
             ))}
           </ul>
-        </Reveal>
+        </MotionSequence>
 
-        <Reveal aria-labelledby="how-it-works" className="bg-signal text-on-signal">
+        <MotionSequence
+          as="section"
+          steps={STEPS_STEPS}
+          aria-labelledby="how-it-works"
+          className="bg-signal text-on-signal"
+        >
           <div className={cn(CONTAINER, "flex flex-col gap-xxl py-3xl")}>
-            <div className="flex flex-col gap-md">
+            <div data-anim="rise" className="flex flex-col gap-md">
               <Eyebrow tone="inverse">3 bước</Eyebrow>
               <h2 id="how-it-works" className="text-headline-lg">
                 Cách hoạt động
               </h2>
             </div>
-            <ol className="grid grid-cols-1 gap-xl md:grid-cols-3">
+            <ol data-anim="rise" className="grid grid-cols-1 gap-xl md:grid-cols-3">
               {STEPS.map(({ n, title, text, scene: Scene }) => (
                 <li
                   key={n}
@@ -330,6 +422,7 @@ export function LandingPage() {
                   <p className="p-lg text-body-md text-on-surface-muted">{text}</p>
                   {n < STEPS.length ? (
                     <span
+                      data-anim="arrow"
                       aria-hidden="true"
                       className="absolute top-1/2 -right-7 z-10 hidden size-6 -translate-y-1/2 items-center justify-center rounded-full bg-on-signal text-signal md:flex"
                     >
@@ -340,7 +433,7 @@ export function LandingPage() {
               ))}
             </ol>
           </div>
-        </Reveal>
+        </MotionSequence>
       </main>
       <footer className="border-t border-outline">
         <div
@@ -350,7 +443,7 @@ export function LandingPage() {
           )}
         >
           <Logo />
-          <p>Nhà phân tích dữ liệu riêng cho cửa hàng của bạn</p>
+          <p>{TAGLINE}</p>
         </div>
       </footer>
     </div>

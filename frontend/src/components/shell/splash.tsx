@@ -1,16 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
 import { LOCKUP, LogoMark } from "./logo";
+import { closeSplashGate, openSplashGate } from "./splash-gate";
+import { TAGLINE } from "./tagline";
 
 const SHO = ["S", "h", "o"] as const;
 const ILOT = ["i", "l", "o", "t"] as const;
 
 /** Safety net: unmount even if animationend fired before hydration (> 2.7s CSS timeline). */
 const FALLBACK_MS = 3000;
+/** When the shutter starts rolling up (globals.css → .splash, 2150ms). */
+const SHUTTER_START_MS = 2150;
 
 /**
  * Landing intro (~2.7s), every time Trang chủ loads:
@@ -18,12 +22,27 @@ const FALLBACK_MS = 3000;
  *  2. the shared "p" duplicates: a copy slides out of it, grows into a capital "P" and pushes
  *     "ilot" aside, so the name opens into "Shop Pilot" (the original "p" turns ink and joins
  *     "Shop", the new "P" stays ember and leads "Pilot");
- *  3. an ember line draws underneath, then the roller shutter rolls up into the hero.
+ *  3. an ember line draws underneath and the tagline lights up below it, then the roller
+ *     shutter rolls up into the hero.
  * Timing is pure CSS (globals.css → .splash), so it also ends without JavaScript.
  * A click anywhere, any key or "Bỏ qua" skips it; reduced motion never shows it.
  */
 export function Splash() {
   const [state, setState] = useState<"play" | "skip" | "done">("play");
+
+  // Hold hero animations until the shutter starts rolling up (reduced motion: no splash).
+  useLayoutEffect(() => {
+    if (!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) closeSplashGate();
+    const timer = window.setTimeout(openSplashGate, SHUTTER_START_MS);
+    return () => {
+      window.clearTimeout(timer);
+      openSplashGate();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (state !== "play") openSplashGate();
+  }, [state]);
 
   useEffect(() => {
     const skip = () => setState((s) => (s === "play" ? "skip" : s));
@@ -80,6 +99,9 @@ export function Splash() {
           </p>
         </div>
         <span className="splash-line" />
+        <p className="splash-tagline text-center text-label-md tracking-[0.18em] text-on-surface-muted uppercase">
+          {TAGLINE}
+        </p>
       </div>
       <button
         type="button"
