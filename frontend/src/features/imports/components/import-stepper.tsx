@@ -16,13 +16,13 @@ export function ImportStepper({ current }: { current: 0 | 1 | 2 }) {
             key={step}
             aria-current={index === current ? "step" : undefined}
             className={cn(
-              "inline-flex items-center gap-xs rounded-full px-3 py-xs",
+              "inline-flex items-center gap-xs rounded-full px-3 py-xs transition-colors",
               done && "bg-success-container text-label-md text-success",
               active && "bg-primary-container text-title-md text-primary",
               !done && !active && "bg-surface-muted text-body-md text-on-surface-muted",
             )}
           >
-            {done ? <CheckIcon className="size-4" aria-hidden="true" /> : null}
+            {done ? <CheckIcon className="pop-in size-4" aria-hidden="true" /> : null}
             {step}
           </li>
         );

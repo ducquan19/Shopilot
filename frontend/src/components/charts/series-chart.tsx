@@ -15,6 +15,8 @@ import {
 
 import { cn } from "@/lib/utils";
 
+import { useChartAnimation } from "./chart-animation";
+
 import {
   chartColor,
   chartSwatch,
@@ -112,6 +114,7 @@ export function LineSeriesChart({
   labelPrefix,
   className,
 }: SeriesChartProps) {
+  const animation = useChartAnimation();
   return (
     <div className={cn("flex flex-col gap-sm", className)}>
       <div className={cn("w-full", heightClass)} role="img" aria-label={label}>
@@ -159,7 +162,7 @@ export function LineSeriesChart({
                   strokeWidth={2.5}
                   dot={{ r: 3.5, fill: "var(--color-surface)", stroke: color, strokeWidth: 2 }}
                   activeDot={{ r: 5, fill: color, stroke: "var(--color-surface)", strokeWidth: 2 }}
-                  isAnimationActive={false}
+                  {...animation}
                 />
               );
             })}
@@ -188,6 +191,7 @@ export function BarSeriesChart({
   highlightIndex,
   className,
 }: BarSeriesChartProps) {
+  const animation = useChartAnimation();
   const single = series.length === 1;
   return (
     <div className={cn("flex flex-col gap-sm", className)}>
@@ -230,7 +234,7 @@ export function BarSeriesChart({
                 fill={chartColor(seriesIndex)}
                 radius={[6, 6, 0, 0]}
                 maxBarSize={56}
-                isAnimationActive={false}
+                {...animation}
               >
                 {single
                   ? data.map((row, index) => (

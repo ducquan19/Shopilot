@@ -60,11 +60,12 @@ export function DropZone({
         emit(event.dataTransfer.files);
       }}
       className={cn(
-        "flex cursor-pointer flex-col items-center gap-sm rounded-lg border-2 border-dashed border-outline-strong bg-surface p-xxl text-center text-on-surface-muted transition-colors hover:border-primary data-[dragging]:border-primary data-[dragging]:bg-primary-container aria-disabled:cursor-not-allowed aria-disabled:opacity-50",
+        "group flex cursor-pointer flex-col items-center gap-sm rounded-lg border-2 border-dashed border-outline-strong bg-surface p-xxl text-center text-on-surface-muted transition-colors hover:border-primary data-[dragging]:border-primary data-[dragging]:bg-primary-container aria-disabled:cursor-not-allowed aria-disabled:opacity-50",
         className,
       )}
     >
-      <span className="inline-flex size-12 items-center justify-center rounded-full bg-primary-container text-primary">
+      {/* The icon lifts on hover and lifts further while a file is dragged over. */}
+      <span className="inline-flex size-12 items-center justify-center rounded-full bg-primary-container text-primary transition-transform group-hover:-translate-y-1 group-aria-disabled:translate-y-0 group-data-[dragging]:-translate-y-1.5 group-data-[dragging]:scale-110 motion-reduce:transition-none">
         <UploadIcon className="size-6" aria-hidden="true" />
       </span>
       <span className="text-title-md text-on-surface">{title}</span>

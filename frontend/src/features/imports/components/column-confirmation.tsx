@@ -73,7 +73,7 @@ export function ColumnConfirmation({ batch }: { batch: ImportBatch }) {
     : null;
 
   return (
-    <div className="flex flex-col gap-md pb-xxl">
+    <div className="enter-stagger flex flex-col gap-md pb-xxl">
       {batch.tables.map((table) => (
         <StagedTableCard
           key={table.stagedTableId}

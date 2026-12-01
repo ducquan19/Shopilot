@@ -2,13 +2,17 @@ import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 
+import { AutoHideHeader } from "./auto-hide-header";
 import { Logo } from "./logo";
 import { ThemeToggle } from "./theme-toggle";
 
-/** Top nav of public pages: logo left; "Đăng nhập" link and "Đăng ký" button right (DESIGN.md → Screens 1). */
+/**
+ * Top nav of public pages: logo left; "Đăng nhập" link and "Đăng ký" button right
+ * (DESIGN.md → Screens 1). Slides away while scrolling down, back on scroll up.
+ */
 export function PublicNav() {
   return (
-    <header className="sticky top-0 z-40 flex h-16 w-full items-center justify-between gap-md border-b border-outline bg-surface px-md sm:px-lg xl:px-xl">
+    <AutoHideHeader className="sticky top-0 z-40 flex h-16 w-full items-center justify-between gap-md border-b border-outline bg-surface px-md sm:px-lg xl:px-xl">
       <Logo compact />
       <nav aria-label="Tài khoản" className="flex items-center gap-sm sm:gap-md">
         <Link
@@ -22,6 +26,6 @@ export function PublicNav() {
         </Button>
         <ThemeToggle />
       </nav>
-    </header>
+    </AutoHideHeader>
   );
 }

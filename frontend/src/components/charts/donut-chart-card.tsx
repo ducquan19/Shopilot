@@ -5,6 +5,7 @@ import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { formatMoneyShort, formatPercent } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
+import { useChartAnimation } from "./chart-animation";
 import { ChartCard, type ChartCardStateProps } from "./chart-card";
 import { chartColor, chartSwatch, formatValue, type ValueFormat } from "./value-format";
 
@@ -31,6 +32,7 @@ export function DonutChartCard({
   className,
   ...state
 }: DonutChartCardProps) {
+  const animation = useChartAnimation();
   const total = data.reduce((sum, slice) => sum + slice.value, 0);
   const share = (slice: DonutSlice) =>
     slice.sharePct ?? (total > 0 ? Math.round((slice.value / total) * 100) : 0);
@@ -50,7 +52,7 @@ export function DonutChartCard({
               stroke="var(--color-surface)"
               startAngle={90}
               endAngle={-270}
-              isAnimationActive={false}
+              {...animation}
             >
               {data.map((slice, index) => (
                 <Cell key={slice.label} fill={chartColor(index)} />

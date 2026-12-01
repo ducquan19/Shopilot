@@ -11,6 +11,10 @@ describe("cn", () => {
     ["spacing-token-conflict", "p-md p-lg", "p-lg"],
     ["spacing-3xl-conflict", "py-xxl py-3xl", "py-3xl"],
     ["shadow-token-conflict", "shadow-card shadow-overlay", "shadow-overlay"],
+    // A later numeric spacing class must replace a token (PageContainer "pb-xxl" + "pb-0").
+    ["numeric-spacing-overrides-token", "px-lg pb-xxl pb-0", "px-lg pb-0"],
+    ["token-overrides-numeric-spacing", "pb-0 pb-xxl", "pb-xxl"],
+    ["numeric-gap-overrides-token", "gap-md gap-2", "gap-2"],
   ])("%s", (_id, input, expected) => {
     expect(cn(input)).toBe(expected);
   });

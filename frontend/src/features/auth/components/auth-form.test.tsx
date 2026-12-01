@@ -17,6 +17,7 @@ function renderForm(mode: "login" | "signup") {
       <AuthForm mode={mode} />
     </QueryClientProvider>,
   );
+  return client;
 }
 
 function fill(email: string, password: string) {
@@ -65,6 +66,21 @@ describe("AuthForm (F01)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Đăng ký" }));
     expect(await screen.findByText("Email này đã được đăng ký")).toBeInTheDocument();
   });
+
+  // A demo user signing up from the banner must not keep seeing Shop mẫu's cached data.
+  it.each(["signup", "login"] as const)(
+    "drops the previous session's cached data after %s",
+    async (mode) => {
+      const client = renderForm(mode);
+      client.setQueryData(["overview", "last_month"], { stale: "Shop mẫu" });
+      fill(mode === "signup" ? "moi@cuahang.vn" : MOCK_OWNER.email, MOCK_OWNER.password);
+      fireEvent.click(
+        screen.getByRole("button", { name: mode === "signup" ? "Đăng ký" : "Đăng nhập" }),
+      );
+      await waitFor(() => expect(router.replace).toHaveBeenCalled());
+      expect(client.getQueryData(["overview", "last_month"])).toBeUndefined();
+    },
+  );
 
   it("“Dùng thử ngay” signs in as a demo user and opens Tổng quan (F02)", async () => {
     renderForm("login");

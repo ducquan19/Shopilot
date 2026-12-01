@@ -22,7 +22,7 @@ export function ImportCompleted({ batch }: { batch: ImportBatch }) {
     <div className="flex flex-col gap-md">
       <Card>
         <div className="flex items-center gap-sm">
-          <CircleCheckIcon className="size-6 text-success" aria-hidden="true" />
+          <CircleCheckIcon className="pop-in size-6 text-success" aria-hidden="true" />
           <h2 className="text-headline-md">Nhập dữ liệu xong</h2>
         </div>
         {batch.report ? <ImportReportTable report={batch.report} /> : null}
@@ -31,7 +31,8 @@ export function ImportCompleted({ batch }: { batch: ImportBatch }) {
       {suggestions > 0 ? (
         <div
           role="status"
-          className="flex flex-wrap items-center justify-between gap-md rounded-lg border border-accent bg-accent-container px-lg py-md text-on-accent-container"
+          style={{ ["--base" as string]: 2 }}
+          className="enter-up flex flex-wrap items-center justify-between gap-md rounded-lg border border-accent bg-accent-container px-lg py-md text-on-accent-container"
         >
           <p className="flex items-center gap-sm text-title-md">
             <TriangleAlertIcon className="size-5 shrink-0" aria-hidden="true" />
