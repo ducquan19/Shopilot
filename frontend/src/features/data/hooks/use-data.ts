@@ -88,7 +88,9 @@ export function useUpdateRule() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ ruleId, option }: { ruleId: string; option: string }) =>
-      unwrap(api.PATCH("/api/v1/rules/{ruleId}", { params: { path: { ruleId } }, body: { option } })),
+      unwrap(
+        api.PATCH("/api/v1/rules/{ruleId}", { params: { path: { ruleId } }, body: { option } }),
+      ),
     onSuccess: () => queryClient.invalidateQueries(),
   });
 }
