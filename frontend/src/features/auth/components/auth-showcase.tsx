@@ -98,91 +98,97 @@ export function AuthShowcase({ className }: { className?: string }) {
         className,
       )}
     >
-      <HangingBag files className="pointer-events-none absolute top-0 right-xl w-28 xl:right-xxl" />
-      <ReceiptPrint className="pointer-events-none absolute right-xl bottom-0 w-24 xl:right-xxl" />
+      <HangingBag files className="pointer-events-none absolute top-0 right-lg w-28" />
 
-      <div className="relative flex flex-col gap-sm">
-        <Eyebrow>Shop mẫu · Hỏi đáp</Eyebrow>
-        <p className="text-headline-md">{TAGLINE}</p>
-      </div>
-
-      {/* The looping "Hỏi đáp" demo. */}
-      <div className="relative flex w-full max-w-[560px] flex-col rounded-lg border border-outline-strong bg-surface shadow-overlay">
-        <div className="flex items-center justify-between gap-md border-b border-outline px-lg py-sm">
-          <span className="flex items-center gap-sm text-title-md">
-            <LogoMark className="size-5" />
-            Hỏi đáp
-          </span>
-          <span className="text-label-md text-on-surface-muted">Shop mẫu</span>
+      <div className="relative mx-auto flex w-full max-w-[560px] flex-col gap-xl">
+        <div className="flex flex-col gap-sm">
+          <Eyebrow>Shop mẫu · Hỏi đáp</Eyebrow>
+          <p className="text-headline-md">{TAGLINE}</p>
         </div>
-        <div
-          className={cn(
-            "flex flex-col gap-md bg-background p-lg transition-opacity duration-500",
-            shown === "reset" && !reduced && "opacity-0",
-          )}
-        >
-          {/* The question types itself; the full text underneath reserves its size. */}
-          <ChatUserBubble className={slot(shown !== "reset" && (typed > 0 || reduced))}>
-            <span className="grid">
-              <span className="invisible [grid-area:1/1]">{QUESTION}</span>
-              <span className="[grid-area:1/1]">
-                {typedText}
-                {shown === "typing" ? (
-                  <span className="ml-0.5 inline-block h-[1em] w-px translate-y-0.5 animate-pulse bg-current" />
-                ) : null}
+
+        {/* The looping "Hỏi đáp" demo; a receipt prints out from under its bottom edge. */}
+        <div className="relative mb-28">
+          <ReceiptPrint className="pointer-events-none absolute top-full right-lg -mt-1.5 w-20" />
+          <div className="relative flex w-full flex-col rounded-lg border border-outline-strong bg-surface shadow-overlay">
+            <div className="flex items-center justify-between gap-md border-b border-outline px-lg py-sm">
+              <span className="flex items-center gap-sm text-title-md">
+                <LogoMark className="size-5" />
+                Hỏi đáp
               </span>
-            </span>
-          </ChatUserBubble>
-
-          {/* "Đang phân tích…" and the answer share one cell. */}
-          <div className="grid">
-            <div className={cn("[grid-area:1/1]", slot(shown === "thinking"))}>
-              <AnswerLoading />
+              <span className="text-label-md text-on-surface-muted">Shop mẫu</span>
             </div>
-            <div className={cn("[grid-area:1/1]", slot(reached(shown, "answer")))}>
-              {/* Always rendered so it holds its size; remounted when it shows, so the
+            <div
+              className={cn(
+                "flex flex-col gap-md bg-background p-lg transition-opacity duration-500",
+                shown === "reset" && !reduced && "opacity-0",
+              )}
+            >
+              {/* The question types itself; the full text underneath reserves its size. */}
+              <ChatUserBubble className={slot(shown !== "reset" && (typed > 0 || reduced))}>
+                <span className="grid">
+                  <span className="invisible [grid-area:1/1]">{QUESTION}</span>
+                  <span className="[grid-area:1/1]">
+                    {typedText}
+                    {shown === "typing" ? (
+                      <span className="ml-0.5 inline-block h-[1em] w-px translate-y-0.5 animate-pulse bg-current" />
+                    ) : null}
+                  </span>
+                </span>
+              </ChatUserBubble>
+
+              {/* "Đang phân tích…" and the answer share one cell. */}
+              <div className="grid">
+                <div className={cn("[grid-area:1/1]", slot(shown === "thinking"))}>
+                  <AnswerLoading />
+                </div>
+                <div className={cn("[grid-area:1/1]", slot(reached(shown, "answer")))}>
+                  {/* Always rendered so it holds its size; remounted when it shows, so the
                   amounts count up and the bars grow again on every loop. */}
-              <AnswerCard
-                key={`${cycle}-${reached(shown, "answer") ? "shown" : "hidden"}`}
-                meta="Dữ liệu đến 14/09/2026"
-                visual={
-                  <div className="rounded-md border border-outline bg-background p-md">
-                    <BarList
-                      highlightIndex={1}
-                      data={[
-                        { label: "02/2026", value: 199_205_500 },
-                        { label: "08/2026", value: 421_295_000 },
-                      ]}
-                    />
-                  </div>
-                }
-              >
-                Doanh thu tháng 08/2026 là{" "}
-                <strong>
-                  <CountUp value={421_295_000} format="money" />
-                </strong>
-                , cao hơn tháng 2/2026 là{" "}
-                <strong>
-                  <CountUp value={222_089_500} format="money" delay={0.1} />
-                </strong>{" "}
-                (<strong>+111,5%</strong>).
-              </AnswerCard>
-            </div>
-          </div>
+                  <AnswerCard
+                    key={`${cycle}-${reached(shown, "answer") ? "shown" : "hidden"}`}
+                    meta="Dữ liệu đến 14/09/2026"
+                    visual={
+                      <div className="rounded-md border border-outline bg-background p-md">
+                        <BarList
+                          highlightIndex={1}
+                          data={[
+                            { label: "02/2026", value: 199_205_500 },
+                            { label: "08/2026", value: 421_295_000 },
+                          ]}
+                        />
+                      </div>
+                    }
+                  >
+                    Doanh thu tháng 08/2026 là{" "}
+                    <strong>
+                      <CountUp value={421_295_000} format="money" />
+                    </strong>
+                    , cao hơn tháng 2/2026 là{" "}
+                    <strong>
+                      <CountUp value={222_089_500} format="money" delay={0.1} />
+                    </strong>{" "}
+                    (<strong>+111,5%</strong>).
+                  </AnswerCard>
+                </div>
+              </div>
 
-          {/* Screens 2 → "Đề xuất nổi bật", first item. */}
-          <div
-            className={cn(
-              "relative flex items-start gap-sm overflow-hidden rounded-md border border-outline bg-surface py-sm pr-md pl-lg",
-              slot(reached(shown, "recommendation")),
-            )}
-          >
-            <span className="absolute inset-y-0 left-0 w-1 bg-accent" />
-            <LightbulbIcon className="mt-0.5 size-4 shrink-0 text-primary" />
-            <span className="flex flex-col gap-xs">
-              <span className="text-title-md">Chuẩn bị thêm Trà sữa trân châu (L) cho tháng 9</span>
-              <span className="text-label-md text-success">+44,4 triệu doanh thu dự kiến</span>
-            </span>
+              {/* Screens 2 → "Đề xuất nổi bật", first item. */}
+              <div
+                className={cn(
+                  "relative flex items-start gap-sm overflow-hidden rounded-md border border-outline bg-surface py-sm pr-md pl-lg",
+                  slot(reached(shown, "recommendation")),
+                )}
+              >
+                <span className="absolute inset-y-0 left-0 w-1 bg-accent" />
+                <LightbulbIcon className="mt-0.5 size-4 shrink-0 text-primary" />
+                <span className="flex flex-col gap-xs">
+                  <span className="text-title-md">
+                    Chuẩn bị thêm Trà sữa trân châu (L) cho tháng 9
+                  </span>
+                  <span className="text-label-md text-success">+44,4 triệu doanh thu dự kiến</span>
+                </span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
