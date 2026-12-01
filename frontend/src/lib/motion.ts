@@ -21,6 +21,22 @@ export const COUNT_DURATION = 1.2;
 /** Trang chủ inertia scrolling (Lenis): how long a wheel or anchor scroll glides, in s. */
 export const SCROLL_DURATION = 1.1;
 
+/** App page enter: fade up 8px. */
+export const PAGE_ENTER_Y = 8;
+export const PAGE_ENTER_DURATION = 0.35;
+
+/** Indicators that slide between tabs / segments (nav underline, period picker). */
+export const INDICATOR_DURATION = 0.4;
+
+/** Figures gliding to a new value when data changes. */
+export const NUMBER_TWEEN_DURATION = 0.6;
+
+/** Hỏi đáp: "Cách tính" panel sliding in/out and the chat column gliding aside. */
+export const PANEL_DURATION = 0.4;
+
+/** Recharts series animating in / to new data, in ms. */
+export const CHART_ANIMATION_MS = 700;
+
 /** Public top bar sliding away / back while scrolling. */
 export const NAV_HIDE_DURATION = 0.35;
 

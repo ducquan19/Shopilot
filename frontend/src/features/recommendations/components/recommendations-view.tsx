@@ -97,7 +97,7 @@ function HorizonPanel({ horizon, onShowMonth }: { horizon: Horizon; onShowMonth:
   }
 
   return (
-    <div className="grid grid-cols-1 items-stretch gap-md lg:grid-cols-2">
+    <div className="enter-stagger grid grid-cols-1 items-stretch gap-md lg:grid-cols-2">
       {data.items.map((item) => {
         const question = item.evidence[0]?.question;
         return (

@@ -1,12 +1,13 @@
 import { TrendingDownIcon, TrendingUpIcon } from "lucide-react";
 
+import { AnimatedNumber } from "@/components/motion/animated-number";
 import { ErrorState } from "@/components/ui/error-state";
 import { SkeletonKpiCard } from "@/components/ui/skeleton";
 import { formatPercentChange } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 import type { DataStatus } from "./chart-card";
-import { formatValue, type ValueFormat } from "./value-format";
+import type { ValueFormat } from "./value-format";
 
 type KpiCardProps = {
   label: string;
@@ -67,7 +68,7 @@ export function KpiCard({
       ) : (
         <>
           <p className="text-display-number whitespace-nowrap tabular-nums">
-            {formatValue(value, format)}
+            <AnimatedNumber value={value} format={format} />
           </p>
           {change !== null ? (
             <p

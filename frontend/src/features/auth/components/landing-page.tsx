@@ -160,7 +160,7 @@ const HERO_STEPS: readonly SequenceStep[] = [
   { target: "[data-anim=rise] > *", ...FADE_UP, stagger: STAGGER },
   // Product preview: the question, then the answer, then "Xem cách tính"; the bars grow.
   { target: "[data-anim=chat] > *", ...FADE_UP, delay: 0.5, stagger: 0.3 },
-  { target: "[data-anim=bars] .absolute", ...GROW_X, delay: 1, stagger: 0.15, duration: 0.9 },
+  { target: "[data-anim=bars] .bar-fill", ...GROW_X, delay: 1, stagger: 0.15, duration: 0.9 },
 ];
 
 const BOARD_STEPS: readonly SequenceStep[] = [

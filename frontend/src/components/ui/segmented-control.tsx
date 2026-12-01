@@ -1,7 +1,10 @@
 "use client";
 
+import { motion, useReducedMotion } from "motion/react";
 import { ToggleGroup as ToggleGroupPrimitive } from "radix-ui";
+import { useId } from "react";
 
+import { EASE_BOARD, INDICATOR_DURATION } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 export type SegmentedOption<T extends string> = { value: T; label: string; disabled?: boolean };
@@ -23,6 +26,8 @@ export function SegmentedControl<T extends string>({
   label,
   className,
 }: SegmentedControlProps<T>) {
+  const indicatorId = useId();
+  const reduced = useReducedMotion();
   return (
     <ToggleGroupPrimitive.Root
       type="single"
@@ -43,9 +48,20 @@ export function SegmentedControl<T extends string>({
           key={option.value}
           value={option.value}
           disabled={option.disabled}
-          className="cursor-pointer rounded-sm px-3 py-1.5 text-body-md whitespace-nowrap text-on-surface-muted transition-colors hover:text-on-surface disabled:cursor-not-allowed disabled:opacity-50 data-[state=on]:bg-surface data-[state=on]:text-title-md data-[state=on]:text-on-surface data-[state=on]:shadow-card"
+          className="relative cursor-pointer rounded-sm px-3 py-1.5 text-body-md whitespace-nowrap text-on-surface-muted transition-colors hover:text-on-surface disabled:cursor-not-allowed disabled:opacity-50 data-[state=on]:text-title-md data-[state=on]:text-on-surface"
         >
-          {option.label}
+          {/* The selected pill slides to the new option (DESIGN.md → Shapes & Motion). */}
+          {option.value === value ? (
+            <motion.span
+              layoutId={indicatorId}
+              aria-hidden="true"
+              className="absolute inset-0 rounded-sm bg-surface shadow-card"
+              transition={
+                reduced ? { duration: 0 } : { duration: INDICATOR_DURATION, ease: EASE_BOARD }
+              }
+            />
+          ) : null}
+          <span className="relative">{option.label}</span>
         </ToggleGroupPrimitive.Item>
       ))}
     </ToggleGroupPrimitive.Root>
