@@ -39,6 +39,7 @@ def test_shp003_sample_file_fixtures_are_read_with_expected_columns() -> None:
     facebook = read_file(FIXTURES / "so-ban-hang-facebook.xlsx")[0]
     products = read_file(FIXTURES / "danh-muc-san-pham.xlsx")[0]
     assert shopee.sheet_name == "Orders"
+    assert shopee.name == "shopee-don-hang"  # one sheet: named after the file
     assert shopee.columns[1].inferred_type == "date"
     assert shopee.columns[2].inferred_type == "status"
     assert tiktok.columns[1].inferred_type == "date"

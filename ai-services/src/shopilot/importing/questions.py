@@ -87,7 +87,10 @@ def needs_table_purpose_question(
 ) -> bool:
     roles = {column.detected_role for column in staged.columns}
     has_time = "event_time" in roles
-    has_money = bool({"amount", "unit_price", "cost"}.intersection(roles))
+    # A money column is one with a money role or with money values (§4 "Non-sales tables").
+    has_money = bool({"amount", "unit_price", "cost"}.intersection(roles)) or any(
+        column.inferred_type == "money" for column in raw.columns
+    )
     if not has_time or not has_money:
         return False
     names = " ".join(
@@ -98,7 +101,11 @@ def needs_table_purpose_question(
             *(column.original_name for column in raw.columns),
         ]
     )
-    has_non_sales_hint = any(term in _norm(names) for term in _NON_SALES_TERMS)
+    # File names are often written without spaces ("DanhSachNhapHang", "SoQuy", "BaoCaoTonKho").
+    compact = _norm(names).replace(" ", "").replace("_", "").replace("-", "")
+    has_non_sales_hint = any(
+        term in _norm(names) or term.replace(" ", "") in compact for term in _NON_SALES_TERMS
+    )
     return has_non_sales_hint or has_order_relationship(raw, staged, order_tables)
 
 

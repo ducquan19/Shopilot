@@ -68,6 +68,8 @@ def read_excel(
             path, sheet_name=None, header=None, dtype=object, engine="calamine"
         )
         tables: list[RawTable] = []
+        # One sheet: the table is named after the file ("DanhSachHoaDon"), not "Sheet1".
+        single_sheet = len(sheets) == 1
         for sheet_name, sheet in sheets.items():
             raw_rows = [
                 [_value_or_none(value) for value in row]
@@ -80,7 +82,7 @@ def read_excel(
             headers = raw_rows[header_index]
             tables.append(
                 normalize_table(
-                    name=sheet_name,
+                    name=Path(source_file or path.name).stem if single_sheet else sheet_name,
                     source_file=source_file or path.name,
                     sheet_name=sheet_name,
                     headers=headers,

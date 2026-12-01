@@ -140,12 +140,14 @@ class _ColumnDetection:
     confidence: float
     candidate_for: set[SemanticRole]
     collision: bool = False
+    secondary: bool = False
 
 
 _ROLE_ALIASES: dict[SemanticRole, tuple[str, ...]] = {
     "record_id": (
         "mã đơn hàng",
         "mã hóa đơn",
+        "mã đơn",
         "số hóa đơn",
         "số hđ",
         "order id",
@@ -158,6 +160,7 @@ _ROLE_ALIASES: dict[SemanticRole, tuple[str, ...]] = {
         "ngày đặt",
         "ngày bán",
         "ngày tạo",
+        "thời gian tạo",
         "ngày giao dịch",
         "thời gian",
         "order date",
@@ -195,6 +198,9 @@ _ROLE_ALIASES: dict[SemanticRole, tuple[str, ...]] = {
     "product": (
         "tên sản phẩm",
         "tên sp",
+        "tên hàng",
+        "tên món",
+        "món",
         "mã hàng",
         "product name",
         "product",
@@ -204,6 +210,8 @@ _ROLE_ALIASES: dict[SemanticRole, tuple[str, ...]] = {
     ),
     "category": ("danh mục", "loại hàng", "product category", "category"),
     "customer": (
+        "mã khách hàng",
+        "mã kh",
         "tên khách hàng",
         "khách hàng",
         "số điện thoại",
@@ -217,10 +225,72 @@ _ROLE_ALIASES: dict[SemanticRole, tuple[str, ...]] = {
     "status": ("trạng thái đơn", "trạng thái", "order status", "status"),
     "cost": ("giá vốn", "giá nhập", "giá mua", "unit cost", "cost price", "cost"),
 }
+# Aliases of a role that are second choice: when a primary alias of the same role is in the
+# table, the secondary column gets no role (codes vs. names, totals before discount, ids vs.
+# names). Time columns are not resolved this way: the user chooses (DESIGN.md → Screens 6).
+_SECONDARY_ALIASES: dict[SemanticRole, tuple[str, ...]] = {
+    "event_time": ("ngày tạo", "thời gian tạo", "created at", "created date"),
+    "amount": ("tổng tiền hàng", "subtotal"),
+    "product": ("mã hàng", "sku"),
+    "customer": ("tên khách hàng", "khách hàng", "customer name", "số điện thoại", "sđt", "phone"),
+}
+# Columns that carry none of the roles even though they look like one (payment method is not a
+# sales channel, a discount or a paid-so-far amount is not the order amount, stock is not a
+# quantity sold...). They are not sent to the LLM.
+_NO_ROLE_NAMES: tuple[str, ...] = (
+    "phương thức thanh toán",
+    "hình thức thanh toán",
+    "payment method",
+    "ghi chú",
+    "note",
+    "mô tả",
+    "description",
+    "hình ảnh",
+    "image",
+    "barcode",
+    "liên quan",
+    "định mức",
+    "tồn",
+    "ngày sinh",
+    "email",
+    "mã số thuế",
+    "cmnd",
+    "cccd",
+    "người tạo",
+    "vị trí",
+    "thương hiệu",
+    "tổng điểm",
+    "điểm tích lũy",
+    "stt",
+    "đơn vị tính",
+    "đvt",
+    "quy đổi",
+    "số lượng quy đổi",
+    "giảm giá",
+    "khách đã trả",
+    "ncc",
+    "nhà cung cấp",
+    "tên công ty",
+    "thuộc tính",
+    "bảo hành",
+    "trọng lượng",
+    "đang kinh doanh",
+    "được bán trực tiếp",
+)
+_GENERIC_TIME_NAMES = frozenset({"thoi gian", "ngay", "date"})
 _NORMALIZED_ALIASES: dict[SemanticRole, tuple[str, ...]] = {
     role: tuple(_normalize_name(alias) for alias in aliases)
     for role, aliases in _ROLE_ALIASES.items()
 }
+
+
+_NORMALIZED_SECONDARY: dict[SemanticRole, frozenset[str]] = {
+    role: frozenset(_normalize_name(alias) for alias in aliases)
+    for role, aliases in _SECONDARY_ALIASES.items()
+}
+_NORMALIZED_NO_ROLE: tuple[str, ...] = tuple(_normalize_name(name) for name in _NO_ROLE_NAMES)
+PRIMARY_CONFIDENCE = 0.96
+SECONDARY_CONFIDENCE = 0.92
 
 
 def _canonical_column_set(columns: Sequence[str]) -> list[str]:
@@ -322,11 +392,21 @@ def _header_matches(normalized_name: str, alias: str) -> bool:
 
 def _rule_detection(column_name: str, inferred_type: str) -> _ColumnDetection:
     normalized_name = _normalize_name(column_name)
+    if normalized_name in _GENERIC_TIME_NAMES and inferred_type == "date":
+        return _ColumnDetection("event_time", PRIMARY_CONFIDENCE, set())
     alias_matches: list[tuple[int, SemanticRole, str]] = []
     for role, aliases in _NORMALIZED_ALIASES.items():
         for alias in aliases:
             if alias and _header_matches(normalized_name, alias):
                 alias_matches.append((len(alias), role, alias))
+    # A no-role phrase wins unless a longer role alias matches ("Tổng sau giảm giá" is the
+    # amount although it contains "giảm giá"; "Ngày sinh" is no time although it has "ngày").
+    longest_alias = max((match[0] for match in alias_matches), default=0)
+    if any(
+        _header_matches(normalized_name, name) and len(name) >= longest_alias
+        for name in _NORMALIZED_NO_ROLE
+    ):
+        return _ColumnDetection(None, 0.95, set())
 
     if alias_matches:
         longest = max(match[0] for match in alias_matches)
@@ -341,10 +421,13 @@ def _rule_detection(column_name: str, inferred_type: str) -> _ColumnDetection:
             if "total" in matched_aliases:
                 possible_roles.add("amount")
             return _ColumnDetection(None, 0.75, possible_roles)
-        confidence = 0.96 if longest > 4 else 0.90
+        confidence = PRIMARY_CONFIDENCE if longest > 4 else 0.90
         if len(roles) == 1:
             role = next(iter(roles))
-            return _ColumnDetection(role, confidence, set())
+            secondary = bool(matched_aliases & _NORMALIZED_SECONDARY.get(role, frozenset()))
+            if secondary:
+                confidence = SECONDARY_CONFIDENCE
+            return _ColumnDetection(role, confidence, set(), secondary=secondary)
         return _ColumnDetection(None, 0.65, roles)
 
     if inferred_type == "status":
@@ -381,11 +464,11 @@ def _apply_llm_fallback(
         if detection.role is not None:
             role_columns[detection.role].append(index)
 
+    # Several confident columns for one role are left to the user (collision), not to the LLM.
     uncertain = [
         index
         for index, detection in enumerate(detections)
         if detection.confidence < CONFIDENCE_THRESHOLD
-        or (detection.role is not None and len(role_columns.get(detection.role, [])) > 1)
     ]
     name_counts: dict[str, int] = defaultdict(int)
     for index in uncertain:
@@ -435,6 +518,21 @@ def _apply_llm_fallback(
             detection.candidate_for.add(suggestion.role)
         if detection.role is not None:
             detection.candidate_for.discard(detection.role)
+
+
+def _prefer_primary(detections: list[_ColumnDetection]) -> None:
+    """A secondary column (e.g. "Mã hàng", "Tổng tiền hàng") gets no role when a primary column
+    of the same role is in the table; time columns are left to the user."""
+    for role in _SECONDARY_ALIASES:
+        if role == "event_time":
+            continue
+        assigned = [d for d in detections if d.role == role]
+        if any(not d.secondary for d in assigned):
+            for detection in assigned:
+                if detection.secondary:
+                    detection.role = None
+                    detection.confidence = 0.95
+                    detection.candidate_for.discard(role)
 
 
 def _mark_collisions(detections: list[_ColumnDetection]) -> bool:
@@ -622,6 +720,7 @@ def stage_table(
         ]
 
     if mapped_roles is None:
+        _prefer_primary(detections)
         _apply_llm_fallback(table, detections, samples)
 
     collision = _mark_collisions(detections)

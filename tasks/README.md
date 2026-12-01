@@ -96,14 +96,14 @@ Plan: 29/11 foundation · 30/11 data in · 01/12 answers and recommendations · 
 | SHP-002 | Deploy skeleton over HTTPS | — | infra | A | P0 | 001 | 29/11 PM | todo |
 | SHP-005 | File reading and value normalization | F03 | ai-services | A | P0 | 001 | 30/11 | done |
 | SHP-010 | Semantic views, metrics and time resolution | — | ai-services | B | P0 | 001, 003 | 30/11 | done |
-| SHP-006 | Column role detection and staging | F04 | ai-services | A | P0 | 005 | 30/11 | todo |
+| SHP-006 | Column role detection and staging | F04 | ai-services | A, B | P0 | 005 | 30/11 | done |
 | SHP-007 | Column confirmation and commit (API, events) | F04 | ai-services | A | P0 | 006 | 30/11 | done |
 | SHP-008 | Upload page and import report | F03 | frontend | B | P0 | 024 (MSW until 007) | 30/11 | done |
 | SHP-026 | Column confirmation and product-merge UI | F04, F05 | frontend | B | P0 | 024 (MSW until 007, 015) | 30/11 | done |
 | SHP-009 | Data catalog and relationship detection | — | ai-services | B | P0 | 007 | 30/11 | done |
 | SHP-012 | Q&A pipeline (ADR-0005) | F07 | ai-services | B | P0 | 010 (009 for live data) | 30/11–01/12 | done |
 | SHP-029 | Conversations and messages API | F07, F08, F11 | backend | B | P0 | 004, 027 (mock until 012) | 01/12 | done |
-| SHP-011 | Demo workspace (clone sample, demo login) | F02 | ai-services, backend | B | P0 | 003, 004, 007 | 01/12 | in_progress |
+| SHP-011 | Demo workspace (clone sample, demo login) | F02 | ai-services, backend | B | P0 | 003, 004, 007 | 01/12 | in_review |
 | SHP-015 | Product merging (suggest, confirm, apply) | F05 | ai-services | B | P0 | 009 | 01/12 | done |
 | SHP-016 | Overview service | F09 | ai-services | B | P0 | 010 | 01/12 | done |
 | SHP-017 | Signals and recommendations engine | F10 | ai-services | B | P0 | 010 | 01/12 | done |

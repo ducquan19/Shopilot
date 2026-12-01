@@ -1,7 +1,7 @@
 from collections.abc import Callable
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import cast
+from typing import Any, cast
 from uuid import UUID, uuid4
 from zoneinfo import ZoneInfo
 
@@ -630,3 +630,37 @@ async def test_unmatched_line_rows_are_kept_and_reported(tmp_path: Path) -> None
         assert line_report["skipReasons"] == [
             {"reason": "Dòng không có đơn tương ứng.", "count": 1}
         ], body["tables"]
+
+
+@pytest.mark.anyio
+async def test_same_key_rows_of_one_batch_are_kept_and_a_later_batch_overwrites(
+    tmp_path: Path,
+) -> None:
+    """§4: rows of a new batch overwrite earlier batches' rows with the same record_id + product;
+    rows inside one batch never overwrite each other (two lines of the same item in one order)."""
+    workspace_id = str(uuid4())
+    client = await _client(tmp_path, workspace_id)
+    header = "order_id,event_time,product,quantity,amount\n"
+    first = header + "A,2026-08-01,Trà sữa,1,40000\nA,2026-08-01,Trà sữa,2,80000\n"
+    second = header + "A,2026-08-01,Trà sữa,3,120000\n"
+    async with client:
+        reports: list[dict[str, Any]] = []
+        for content in (first, second):
+            uploaded = await _post_file(client, workspace_id, "orders.csv", content.encode())
+            body = (
+                await client.get(
+                    f"/internal/v1/workspaces/{workspace_id}/imports/{uploaded.json()['id']}",
+                    headers=HEADERS,
+                )
+            ).json()
+            assert body["status"] == "completed", body
+            reports.append(body["report"]["tables"][0])
+        overview = (
+            await client.get(
+                f"/internal/v1/workspaces/{workspace_id}/overview?period=all", headers=HEADERS
+            )
+        ).json()
+    assert (reports[0]["rowsAdded"], reports[0]["rowsOverwritten"]) == (2, 0)
+    assert (reports[1]["rowsAdded"], reports[1]["rowsOverwritten"]) == (0, 1)
+    units = next(k for k in overview["kpis"] if k["metric"] == "units_sold")
+    assert units["value"] == 3  # both lines of batch 1 replaced by the line of batch 2

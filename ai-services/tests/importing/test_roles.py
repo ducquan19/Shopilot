@@ -92,11 +92,11 @@ def test_exactly_threshold_confidence_does_not_require_confirmation(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     def fake_role_response(columns: list[PromptColumn]) -> RoleDetectionResponse:
-        assert columns == [{"name": "Date", "samples": ["2026-11-30"]}]
+        assert columns == [{"name": "Thời điểm ghi nhận", "samples": ["2026-11-30"]}]
         return RoleDetectionResponse(
             columns=[
                 RoleSuggestion(
-                    name="Date",
+                    name="Thời điểm ghi nhận",
                     role="event_time",
                     confidence=0.90,
                     candidateFor=[],
@@ -106,7 +106,7 @@ def test_exactly_threshold_confidence_does_not_require_confirmation(
 
     monkeypatch.setattr(roles, "_role_response", fake_role_response)
     staged = stage_table(
-        _raw_table([("Date", "date")], [[date(2026, 11, 30)]]),
+        _raw_table([("Thời điểm ghi nhận", "date")], [[date(2026, 11, 30)]]),
         staged_table_id="staged-1",
     )
 
@@ -553,3 +553,71 @@ def test_transaction_warnings_name_affected_metrics_without_blocking_staging() -
         for warning in staged.warnings
     )
     assert not staged.requires_confirmation
+
+
+def _no_llm(columns: list[PromptColumn]) -> RoleDetectionResponse:
+    raise AssertionError(f"the LLM must not be asked about {columns}")
+
+
+@pytest.mark.parametrize(
+    ("header", "inferred", "role"),
+    [
+        ("Mã đơn", "text", "record_id"),
+        ("Mã KH", "text", "customer"),
+        ("Tên hàng", "text", "product"),
+        ("Món", "text", "product"),
+        ("Thời gian", "date", "event_time"),
+        ("Ngày", "date", "event_time"),
+        # Look like a role but carry none (POS exports).
+        ("Phương thức thanh toán", "text", None),
+        ("Mô tả sản phẩm", "text", None),
+        ("Định mức tồn tối thiểu", "number", None),
+        ("Giảm giá", "money", None),
+        ("Khách đã trả", "number", None),
+        ("Cần trả NCC", "number", None),
+        ("Ngày sinh", "date", None),
+        ("Số lượng quy đổi", "number", None),
+    ],
+)
+def test_pos_headers_are_decided_by_rules(
+    monkeypatch: pytest.MonkeyPatch, header: str, inferred: str, role: SemanticRole | None
+) -> None:
+    monkeypatch.setattr(roles, "_role_response", _no_llm)
+    staged = stage_table(_raw_table([(header, inferred)], [["x"]]), staged_table_id="s")
+    assert staged.columns[0].detected_role == role
+    assert staged.columns[0].confidence >= 0.90
+
+
+@pytest.mark.parametrize(
+    ("primary", "secondary", "role"),
+    [
+        ("Tên hàng", "Mã hàng", "product"),
+        ("Tổng sau giảm giá", "Tổng tiền hàng", "amount"),
+        ("Mã KH", "Khách hàng", "customer"),
+    ],
+)
+def test_a_primary_column_wins_without_asking(
+    monkeypatch: pytest.MonkeyPatch, primary: str, secondary: str, role: SemanticRole
+) -> None:
+    monkeypatch.setattr(roles, "_role_response", _no_llm)
+    staged = stage_table(
+        _raw_table([(secondary, "text"), (primary, "text")], [["a", "b"]]), staged_table_id="s"
+    )
+    assert [(c.detected_role, c.candidate_for) for c in staged.columns] == [
+        (None, []),
+        (role, []),
+    ]
+
+
+def test_two_time_columns_are_left_to_the_user(monkeypatch: pytest.MonkeyPatch) -> None:
+    """DESIGN.md → Screens 6: "Có 2 cột có thể là Thời điểm — hãy chọn một"."""
+    monkeypatch.setattr(roles, "_role_response", _no_llm)
+    staged = stage_table(
+        _raw_table([("Thời gian", "date"), ("Thời gian tạo", "date")], [["d1", "d2"]]),
+        staged_table_id="s",
+    )
+    (created,) = (c for c in staged.columns if c.name == "Thời gian tạo")
+    (time,) = (c for c in staged.columns if c.name == "Thời gian")
+    assert time.detected_role == "event_time"
+    assert created.detected_role is None and created.candidate_for == ["event_time"]
+    assert staged.requires_confirmation

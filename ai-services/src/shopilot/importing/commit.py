@@ -239,28 +239,96 @@ def _ensure_table(
     return table_id, physical_name, is_new_table
 
 
-def _insert_row(
+INSERT_CHUNK = 5_000
+
+
+def _insert_rows(
     connection: DuckDBConnection,
     physical_name: str,
     names: Sequence[str],
-    row: Sequence[Scalar],
+    rows: Sequence[Sequence[Scalar]],
     *,
     batch_id: str,
     source_file: str,
 ) -> None:
+    """Insert rows in bulk with consecutive `_row_id`s after the table's current maximum."""
+    if not rows:
+        return
+    table = f"main.{_quote_identifier(physical_name)}"
     row_id_result = connection.execute(
-        f'SELECT COALESCE(max("_row_id"), 0) + 1 FROM main.{_quote_identifier(physical_name)}'
+        f'SELECT COALESCE(max("_row_id"), 0) FROM {table}'
     ).fetchone()
-    next_id = 1 if row_id_result is None else int(row_id_result[0])
+    next_id = 1 if row_id_result is None else int(row_id_result[0]) + 1
     columns = [*names, "_row_id", "_batch_id", "_source_file"]
-    values = [*(row[index] if index < len(row) else None for index in range(len(names)))]
-    values.extend([next_id, batch_id, source_file])
     quoted = ", ".join(_quote_identifier(column) for column in columns)
     placeholders = ", ".join("?" for _ in columns)
+    statement = f"INSERT INTO {table} ({quoted}) VALUES ({placeholders})"
+    values = [
+        [
+            *(row[index] if index < len(row) else None for index in range(len(names))),
+            next_id + offset,
+            batch_id,
+            source_file,
+        ]
+        for offset, row in enumerate(rows)
+    ]
+    for start in range(0, len(values), INSERT_CHUNK):
+        connection.executemany(statement, values[start : start + INSERT_CHUNK])
+
+
+def _key_sql(column: str) -> str:
+    return f"NULLIF(trim(CAST({_quote_identifier(column)} AS VARCHAR)), '')"
+
+
+def _existing_keys(
+    connection: DuckDBConnection,
+    physical_name: str,
+    names: Sequence[str],
+    record_index: int,
+    product_index: int | None,
+    batch_id: str,
+) -> set[tuple[Scalar, ...]]:
+    """(record_id[, product]) keys of rows imported by earlier batches."""
+    parts = [_key_sql(names[record_index])]
+    if product_index is not None:
+        parts.append(f"trim(CAST({_quote_identifier(names[product_index])} AS VARCHAR))")
+    rows = connection.execute(
+        f"SELECT DISTINCT {', '.join(parts)} FROM main.{_quote_identifier(physical_name)} "
+        f'WHERE "_batch_id" <> ? AND {parts[0]} IS NOT NULL',
+        [batch_id],
+    ).fetchall()
+    return {tuple(cast(Scalar, value) for value in row) for row in rows}
+
+
+def _delete_keys(
+    connection: DuckDBConnection,
+    physical_name: str,
+    names: Sequence[str],
+    record_index: int,
+    product_index: int | None,
+    batch_id: str,
+    keys: set[tuple[Scalar, ...]],
+) -> None:
+    """Delete the earlier batches' rows whose key a new row replaces (one statement)."""
     connection.execute(
-        f"INSERT INTO main.{_quote_identifier(physical_name)} ({quoted}) VALUES ({placeholders})",
-        values,
+        "CREATE OR REPLACE TEMP TABLE _replaced_keys (record_id VARCHAR, product VARCHAR)"
     )
+    connection.executemany(
+        "INSERT INTO _replaced_keys VALUES (?, ?)",
+        [[str(key[0]), "" if len(key) < 2 or key[1] is None else str(key[1])] for key in keys],
+    )
+    record = _key_sql(names[record_index])
+    product = (
+        f"COALESCE(trim(CAST({_quote_identifier(names[product_index])} AS VARCHAR)), '')"
+        if product_index is not None
+        else "''"
+    )
+    connection.execute(
+        f'DELETE FROM main.{_quote_identifier(physical_name)} WHERE "_batch_id" <> ? AND '
+        f"({record}, {product}) IN (SELECT record_id, product FROM _replaced_keys)",
+        [batch_id],
+    )
+    connection.execute("DROP TABLE _replaced_keys")
 
 
 def _existing_signatures(
@@ -323,21 +391,38 @@ def _write_table(
     orphan_line_count = 0
     fingerprint = column_set_fingerprint([column.original_name for column in raw.columns])
     duplicate_option = workspace_rules.get(("duplicate_rows", fingerprint), "drop")
-    signatures = _existing_signatures(connection, physical_name, names)
+    # Tables without record_id deduplicate by full row content against existing rows (§4).
+    signatures: set[tuple[Scalar, ...]] = (
+        _existing_signatures(connection, physical_name, names) if record_index is None else set()
+    )
     signatures_from_existing = set(signatures)
     seen_batch_signatures: set[tuple[Scalar, ...]] = set()
-    handled_keys: set[tuple[Scalar, ...]] = set()
+    # Rows of *earlier* batches with the same record_id (+ product) are overwritten (§4); rows of
+    # this batch never overwrite each other. Existing keys are read once, replaced keys deleted
+    # once, and new rows inserted in bulk.
+    existing_keys: set[tuple[Scalar, ...]] = (
+        _existing_keys(connection, physical_name, names, record_index, product_index, batch.id)
+        if record_index is not None
+        else set()
+    )
+    replaced_keys: set[tuple[Scalar, ...]] = set()
+    pending: list[list[Scalar]] = []
     rows_added = 0
     rows_overwritten = 0
     rows_skipped = 0
     duplicate_drop = False
     date_values: list[date] = []
 
+    status_index = _index_for_role(staged, "status")
+    date_option = (
+        workspace_rules.get(("date_order", f"{fingerprint}:{names[date_index]}"))
+        if date_index is not None
+        else None
+    )
     for row in raw.rows:
         padded: list[Scalar] = [
             _as_scalar(row[index]) if index < len(row) else None for index in range(len(names))
         ]
-        status_index = _index_for_role(staged, "status")
         if status_index is not None and status_index < len(padded):
             status_value = padded[status_index]
             if isinstance(status_value, str):
@@ -348,7 +433,6 @@ def _write_table(
                     padded[status_index] = status_rule
         if date_index is not None and date_index < len(padded):
             raw_date = padded[date_index]
-            date_option = workspace_rules.get(("date_order", f"{fingerprint}:{names[date_index]}"))
             if isinstance(raw_date, str) and date_option in {"dmy", "mdy"}:
                 padded[date_index] = _as_scalar(
                     normalize_value(raw_date, "date", day_first=date_option == "dmy")
@@ -375,7 +459,6 @@ def _write_table(
             duplicate_drop = True
             continue
         if record_index is None:
-            signature = _row_signature(padded)
             if signature in signatures:
                 is_same_batch_duplicate = signature not in signatures_from_existing
                 if not (is_same_batch_duplicate and duplicate_option == "keep"):
@@ -384,54 +467,27 @@ def _write_table(
                     continue
             signatures.add(signature)
             rows_added += 1
-        elif is_batch_duplicate and duplicate_option == "keep":
-            rows_added += 1
         else:
             key = _row_key(padded, record_index, product_index)
-            if key is not None:
-                key_columns = [names[record_index]]
-                key_values: list[Scalar] = [padded[record_index]]
-                if product_index is not None:
-                    key_columns.append(names[product_index])
-                    key_values.append(padded[product_index])
-                predicate = " AND ".join(
-                    f"{_quote_identifier(column)} IS NOT DISTINCT FROM ?" for column in key_columns
-                )
-                found = connection.execute(
-                    f"SELECT count(*) FROM main.{_quote_identifier(physical_name)} "
-                    f"WHERE {predicate}",
-                    key_values,
-                ).fetchone()
-                count = 0 if found is None else int(found[0])
-                if count:
-                    connection.execute(
-                        f"DELETE FROM main.{_quote_identifier(physical_name)} WHERE {predicate}",
-                        key_values,
-                    )
-                    rows_overwritten += 1
-                elif key in handled_keys:
-                    connection.execute(
-                        f"DELETE FROM main.{_quote_identifier(physical_name)} WHERE "
-                        f'{predicate} AND "_batch_id" = ?',
-                        [*key_values, batch.id],
-                    )
-                    rows_overwritten += 1
-                else:
-                    rows_added += 1
-                handled_keys.add(key)
+            if key is not None and key in existing_keys:
+                replaced_keys.add(key)
+                rows_overwritten += 1
             else:
                 rows_added += 1
+        pending.append(padded)
 
-        _insert_row(
-            connection,
-            physical_name,
-            names,
-            padded,
-            batch_id=batch.id,
-            source_file=raw.source_file,
+    if replaced_keys and record_index is not None:
+        _delete_keys(
+            connection, physical_name, names, record_index, product_index, batch.id, replaced_keys
         )
-        if record_index is None:
-            signatures.add(_row_signature(padded))
+    _insert_rows(
+        connection,
+        physical_name,
+        names,
+        pending,
+        batch_id=batch.id,
+        source_file=raw.source_file,
+    )
 
     actual_count = connection.execute(
         f"SELECT count(*) FROM main.{_quote_identifier(physical_name)}"
