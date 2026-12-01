@@ -47,7 +47,7 @@ Run from the repository root unless noted. The scaffolding task must create thes
 |---|---|
 | Install (TS) | `pnpm install` |
 | Install (Python) | `cd ai-services && uv sync` |
-| Dev servers | `pnpm dev` (frontend + backend), `cd ai-services && uv run fastapi dev` |
+| Dev servers | `pnpm dev` (frontend + backend), `cd ai-services && uv run fastapi dev src/shopilot/main.py` |
 | Test (TS) | `pnpm test` |
 | Lint + typecheck (TS) | `pnpm lint && pnpm typecheck` |
 | Run a single package | `pnpm --filter <package> <script>` |
