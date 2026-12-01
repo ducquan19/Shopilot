@@ -30,6 +30,7 @@ Detailed business rules are in `domains.md`; roles and permissions are in `user-
 
 ### F01 - Sign up, sign in
 - Sign up with email + password (≥ 8 characters). A duplicate email shows an error.
+- Sign up asks for the password twice ("Xác nhận mật khẩu"). If the two do not match, the form shows "Mật khẩu xác nhận không khớp" and nothing is sent; the API still takes only email + password.
 - After sign-up, the user is signed in automatically, an empty workspace is created, and the user goes to the upload screen.
 - A failed sign-in shows "Email hoặc mật khẩu không đúng" (incorrect email or password).
 - Sign out is available on every page.

@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { errorBody, errorCode, GENERIC_ERROR_MESSAGE } from "@/lib/api-errors";
 import { zodResolver } from "@/lib/form-resolver";
 
-import { type Credentials, loginSchema, signupSchema } from "../auth.schemas";
+import { type AuthFormValues, loginSchema, signupFormSchema } from "../auth.schemas";
 import { useLogin, useSignup } from "../hooks/use-auth-mutations";
 import { AuthShowcase } from "./auth-showcase";
 import { TryNowButton } from "./try-now-button";
@@ -58,29 +58,33 @@ function formErrorMessage(error: unknown): string {
 /** Sign-in / sign-up card (F01, DESIGN.md → login, signup). */
 export function AuthForm({ mode }: { mode: Mode }) {
   const copy = COPY[mode];
-  const ids = { email: useId(), password: useId() };
+  const ids = { email: useId(), password: useId(), confirmPassword: useId() };
   const login = useLogin();
   const signup = useSignup();
   const mutation = mode === "login" ? login : signup;
   const [showPassword, setShowPassword] = useState(false);
 
-  const form = useForm<Credentials>({
-    resolver: zodResolver(mode === "login" ? loginSchema : signupSchema),
-    defaultValues: { email: "", password: "" },
+  const form = useForm<AuthFormValues>({
+    resolver: zodResolver<AuthFormValues>(mode === "login" ? loginSchema : signupFormSchema),
+    defaultValues: { email: "", password: "", confirmPassword: "" },
   });
   const { errors } = form.formState;
 
-  const onSubmit = form.handleSubmit((values) => {
-    mutation.mutate(values, {
-      onError: (error) => {
-        // Field errors from the API (VALIDATION_ERROR details) go under each field.
-        for (const detail of errorBody(error)?.details ?? []) {
-          if (detail.field === "email" || detail.field === "password") {
-            form.setError(detail.field, { message: detail.message });
+  const onSubmit = form.handleSubmit(({ email, password }) => {
+    // The confirmation is checked in the browser only; the API takes email + password.
+    mutation.mutate(
+      { email, password },
+      {
+        onError: (error) => {
+          // Field errors from the API (VALIDATION_ERROR details) go under each field.
+          for (const detail of errorBody(error)?.details ?? []) {
+            if (detail.field === "email" || detail.field === "password") {
+              form.setError(detail.field, { message: detail.message });
+            }
           }
-        }
+        },
       },
-    });
+    );
   });
 
   const pending = mutation.isPending;
@@ -149,6 +153,26 @@ export function AuthForm({ mode }: { mode: Mode }) {
                   </button>
                 </div>
               </FormField>
+              {mode === "signup" ? (
+                <FormField
+                  id={ids.confirmPassword}
+                  label="Xác nhận mật khẩu"
+                  error={errors.confirmPassword?.message}
+                >
+                  {/* Follows the eye toggle above, so both fields show or hide together. */}
+                  <Input
+                    id={ids.confirmPassword}
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="new-password"
+                    placeholder="Nhập lại mật khẩu"
+                    aria-invalid={errors.confirmPassword ? true : undefined}
+                    aria-describedby={
+                      errors.confirmPassword ? `${ids.confirmPassword}-error` : undefined
+                    }
+                    {...form.register("confirmPassword")}
+                  />
+                </FormField>
+              ) : null}
 
               {requestError ? (
                 <p

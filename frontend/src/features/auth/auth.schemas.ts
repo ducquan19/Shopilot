@@ -20,3 +20,17 @@ export const signupSchema = z.object({
 });
 
 export type Credentials = z.infer<typeof signupSchema>;
+
+/**
+ * Sign-up form (F01): the password typed twice. Only `Credentials` is sent to the API; the
+ * confirmation stays in the browser.
+ */
+export const signupFormSchema = signupSchema
+  .extend({ confirmPassword: z.string().min(1, "Vui lòng nhập lại mật khẩu") })
+  .refine((values) => values.password === values.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "Mật khẩu xác nhận không khớp",
+  });
+
+/** Values of the sign-in / sign-up form; `confirmPassword` is only filled on sign-up. */
+export type AuthFormValues = Credentials & { confirmPassword?: string };

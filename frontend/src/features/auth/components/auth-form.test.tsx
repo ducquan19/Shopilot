@@ -20,9 +20,12 @@ function renderForm(mode: "login" | "signup") {
   return client;
 }
 
-function fill(email: string, password: string) {
+/** Fills the form; on sign-up the confirmation repeats the password unless given. */
+function fill(email: string, password: string, confirmPassword = password) {
   fireEvent.change(screen.getByLabelText("Email"), { target: { value: email } });
   fireEvent.change(screen.getByLabelText("Mật khẩu"), { target: { value: password } });
+  const confirm = screen.queryByLabelText("Xác nhận mật khẩu");
+  if (confirm) fireEvent.change(confirm, { target: { value: confirmPassword } });
 }
 
 beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
@@ -41,6 +44,19 @@ describe("AuthForm (F01)", () => {
     expect(await screen.findByText("Email không hợp lệ")).toBeInTheDocument();
     expect(screen.getByText("Mật khẩu cần ít nhất 8 ký tự")).toBeInTheDocument();
     expect(router.replace).not.toHaveBeenCalled();
+  });
+
+  it("does not sign up when the confirmation does not match", async () => {
+    renderForm("signup");
+    fill("moi@shopilot.test", "12345678", "12345679");
+    fireEvent.click(screen.getByRole("button", { name: "Đăng ký" }));
+    expect(await screen.findByText("Mật khẩu xác nhận không khớp")).toBeInTheDocument();
+    expect(router.replace).not.toHaveBeenCalled();
+  });
+
+  it("asks for the password confirmation only on sign-up", () => {
+    renderForm("login");
+    expect(screen.queryByLabelText("Xác nhận mật khẩu")).not.toBeInTheDocument();
   });
 
   it('shows "Email hoặc mật khẩu không đúng" on a failed sign-in', async () => {
