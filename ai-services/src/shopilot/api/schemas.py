@@ -152,12 +152,15 @@ class DataQuestionType(Enum):
     table_purpose = "table_purpose"
     duplicate_rows = "duplicate_rows"
     date_order = "date_order"
+    unparsed_values = "unparsed_values"
 
 
 class DataQuestionOption(BaseModel):
     value: Annotated[
         str,
-        Field(description="Stored value, e.g. `exclude`, `completed`, `not_sales`, `drop`, `dmy`."),
+        Field(
+            description="Stored value, e.g. `exclude`, `completed`, `not_sales`, `drop`, `dmy`, `blank`."
+        ),
     ]
     label: Annotated[str, Field(description="Vietnamese, from `specs/domains.md` §4.1.")]
 

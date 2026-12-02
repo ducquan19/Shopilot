@@ -1,5 +1,7 @@
 from datetime import date
 
+import pytest
+
 from shopilot.api.schemas import DataQuestionType
 from shopilot.importing.models import RawColumn, RawTable
 from shopilot.importing.normalize import normalize_table
@@ -185,8 +187,6 @@ def test_order_amount_gap_question_uses_both_staged_tables() -> None:
     assert [option.value for option in question.options] == ["exclude", "include"]
 
 
-import pytest  # noqa: E402
-
 from shopilot.importing.questions import needs_table_purpose_question  # noqa: E402
 
 
@@ -212,3 +212,50 @@ def test_table_purpose_hints_match_file_names_without_spaces(file_name: str, ask
     )
     staged = _stage(raw, ["event_time", None])  # "Giá trị": money values, no role
     assert needs_table_purpose_question(raw, staged, []) is asked
+
+
+_UNPARSED_CASES: list[tuple[str, list[object], int]] = [
+    # (header, values, unreadable cells) — §4.1 `unparsed_values`
+    ("Ngày bán", ["1 thg 6 2025", "Tổng cộng", "3 thg 6 2025"], 1),
+    ("Thành tiền", ["120.000đ", "khong-ro", "1tr2"], 1),
+    ("Cột số", ["1", "2", "3"], 0),
+    ("Ngày bán", ["1 thg 6 2025", "-", None], 0),
+    ("Ngày", ["04/05/2026", "03/04/2026"], 0),
+]
+
+
+@pytest.mark.parametrize(
+    ("header", "values", "unreadable"),
+    _UNPARSED_CASES,
+    ids=["date-detected", "money-detected", "all-readable", "placeholders", "ambiguous-order"],
+)
+def test_unparsed_values_question(header: str, values: list[object], unreadable: int) -> None:
+    raw = normalize_table(
+        name="orders",
+        source_file="orders.csv",
+        sheet_name=None,
+        headers=["Order ID", header],
+        rows=[[str(index), value] for index, value in enumerate(values)],
+    )
+    staged = _stage(raw, ["record_id", None])
+    questions = [
+        item
+        for item in detect_table_questions([(staged, raw)], {}, {})
+        if item.type == DataQuestionType.unparsed_values
+    ]
+    if not unreadable:
+        assert questions == []
+        return
+    [question] = questions
+    assert question.column == header
+    assert question.affected_rows == unreadable
+    assert [option.value for option in question.options] == ["blank", "drop_rows"]
+    assert len(question.examples.rows) == unreadable
+    rule = rule_key_for_question(question, [(staged, raw)])
+    assert rule[0] == "unparsed_values"
+    assert rule[1].endswith(f":{header}")
+    # Already covered by a workspace rule → not asked again.
+    assert not any(
+        item.type == DataQuestionType.unparsed_values
+        for item in detect_table_questions([(staged, raw)], {}, {rule: "blank"})
+    )

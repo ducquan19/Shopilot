@@ -560,8 +560,15 @@ async def test_duplicate_rows_keep_answer_is_applied_at_commit(tmp_path: Path) -
         assert rows == (2,)
 
 
+@pytest.mark.parametrize(
+    ("option", "expected_values", "expected_skipped"),
+    [("blank", [(10,), (None,)], 0), ("drop_rows", [(10,)], 1)],
+    ids=["4.1-unparsed-values-blank", "4.1-unparsed-values-drop-rows"],
+)
 @pytest.mark.anyio
-async def test_unconvertible_money_is_preserved_without_failing_commit(tmp_path: Path) -> None:
+async def test_unreadable_money_cells_are_asked_and_answer_applied_at_commit(
+    tmp_path: Path, option: str, expected_values: list[tuple[int | None]], expected_skipped: int
+) -> None:
     workspace_id = str(uuid4())
     client = await _client(tmp_path, workspace_id)
     async with client:
@@ -572,25 +579,82 @@ async def test_unconvertible_money_is_preserved_without_failing_commit(tmp_path:
             b"order_id,amount\nA,10\nB,khong-ro\n",
         )
         batch_id = uploaded.json()["id"]
-        completed = await client.get(
+        pending = await client.get(
             f"/internal/v1/workspaces/{workspace_id}/imports/{batch_id}", headers=HEADERS
         )
-        body = completed.json()
-        assert body["status"] == "completed"
+        body = pending.json()
+        assert body["status"] == "needs_confirmation"
+        question = next(item for item in body["questions"] if item["type"] == "unparsed_values")
+        assert question["column"] == "amount"
+        assert question["affectedRows"] == 1
+        assert [item["value"] for item in question["options"]] == ["blank", "drop_rows"]
+        staged = body["tables"][0]
+        confirmed = await client.post(
+            f"/internal/v1/workspaces/{workspace_id}/imports/{batch_id}/confirm",
+            headers=HEADERS,
+            json={
+                "tables": [
+                    {
+                        "stagedTableId": staged["stagedTableId"],
+                        "columns": [
+                            {"name": column["name"], "role": column["detectedRole"]}
+                            for column in staged["columns"]
+                        ],
+                    }
+                ],
+                "answers": [{"questionId": question["id"], "option": option}],
+            },
+        )
+        assert confirmed.status_code == 202
+        finished = await client.get(
+            f"/internal/v1/workspaces/{workspace_id}/imports/{batch_id}", headers=HEADERS
+        )
+        report = finished.json()["report"]["tables"][0]
+        assert finished.json()["status"] == "completed"
+        assert report["rowsSkipped"] == expected_skipped
         database = tmp_path / "workspaces" / workspace_id / "warehouse.duckdb"
         connection = connect(database, read_only=True)
         try:
             physical = connection.execute(
                 "SELECT physical_name FROM meta.catalog_tables WHERE table_id = ?",
-                [body["report"]["tables"][0]["tableId"]],
+                [report["tableId"]],
             ).fetchone()
             assert physical is not None
             values = connection.execute(
                 f'SELECT amount FROM main."{physical[0]}" ORDER BY order_id'
             ).fetchall()
+            column_type = connection.execute(
+                f'SELECT column_type FROM (DESCRIBE main."{physical[0]}") '
+                "WHERE column_name = 'amount'"
+            ).fetchone()
         finally:
             connection.close()
-        assert values == [("10",), ("khong-ro",)]
+        # The column stays a money column: one unreadable cell no longer turns it into text.
+        assert column_type == ("BIGINT",)
+        assert values == expected_values
+
+
+@pytest.mark.anyio
+async def test_vietnamese_short_month_dates_import_without_questions(tmp_path: Path) -> None:
+    workspace_id = str(uuid4())
+    client = await _client(tmp_path, workspace_id)
+    async with client:
+        uploaded = await _post_file(
+            client,
+            workspace_id,
+            "thang.csv",
+            "Mã đơn,Ngày bán,Thành tiền\nA,1 thg 6 2025,120.000đ\nB,15 thg 6 2025,1tr2\n".encode(),
+        )
+        batch_id = uploaded.json()["id"]
+        finished = await client.get(
+            f"/internal/v1/workspaces/{workspace_id}/imports/{batch_id}", headers=HEADERS
+        )
+        body = finished.json()
+        assert body["status"] == "completed", body["questions"]
+        assert body["report"]["tables"][0]["dateRange"] == {
+            "start": "2025-06-01",
+            "end": "2025-06-15",
+        }
 
 
 @pytest.mark.anyio

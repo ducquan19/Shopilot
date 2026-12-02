@@ -37,6 +37,10 @@ export const RULE_OPTIONS: Record<DataQuestionType, DataQuestionOption[]> = {
     { value: "dmy", label: "Ngày trước, tháng sau (31/01)" },
     { value: "mdy", label: "Tháng trước, ngày sau (01/31)" },
   ],
+  unparsed_values: [
+    { value: "blank", label: "Để trống các ô này, vẫn giữ dòng" },
+    { value: "drop_rows", label: "Bỏ các dòng có ô này" },
+  ],
 };
 
 /** Rules acting on the views take effect at once; the others at the next import (§4.1). */
@@ -46,6 +50,7 @@ const APPLIES_TO: Record<DataQuestionType, WorkspaceRule["appliesTo"]> = {
   unknown_status: "next_import",
   duplicate_rows: "next_import",
   date_order: "next_import",
+  unparsed_values: "next_import",
 };
 
 /** A data question together with the rule subject its answer creates (mock of `rules/templates.py`). */

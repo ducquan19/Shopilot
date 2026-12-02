@@ -2,7 +2,6 @@
 
 import hashlib
 import json
-import re
 import unicodedata
 from collections import Counter
 from collections.abc import Mapping, Sequence
@@ -18,6 +17,7 @@ from shopilot.api.schemas import (
     RowSet,
 )
 from shopilot.importing.models import RawTable
+from shopilot.importing.normalize import is_unparsed, numeric_day_month
 from shopilot.importing.roles import ExistingOrderTable, StagedTable, column_set_fingerprint
 
 _NON_SALES_TERMS = (
@@ -188,6 +188,8 @@ def rule_key_for_question(
         return "duplicate_rows", fingerprint
     if question.type == DataQuestionType.date_order:
         return "date_order", _key(fingerprint, question.column or "")
+    if question.type == DataQuestionType.unparsed_values:
+        return "unparsed_values", _key(fingerprint, question.column or "")
     if question.type == DataQuestionType.order_amount_gap:
         return "order_amount_gap", _key(fingerprint, question.value or "")
     raise ValueError("Unsupported import question type")
@@ -301,12 +303,10 @@ def detect_table_questions(
             ambiguous_values: list[object] = []
             for row in raw.rows:
                 value = row[index] if index < len(row) else None
-                if not isinstance(value, str):
+                parts = numeric_day_month(value)
+                if parts is None:
                     continue
-                match = re.fullmatch(r"\s*(\d{1,2})/(\d{1,2})/\d{4}(?:.*)?\s*", value)
-                if match is None:
-                    continue
-                first, second = int(match.group(1)), int(match.group(2))
+                first, second = parts
                 if first > 12 and second <= 12:
                     proven = True
                 elif second > 12 and first <= 12:
@@ -342,6 +342,8 @@ def detect_table_questions(
                     )
                 )
 
+        questions.extend(_unparsed_questions(staged, raw, fingerprint, known_rules))
+
     questions.extend(_order_gap_questions(staged_tables, known_rules))
     merged: dict[tuple[str, str], DataQuestion] = {}
     for question in questions:
@@ -362,6 +364,56 @@ def detect_table_questions(
             }
         )
     return list(merged.values())
+
+
+_PARSED_KIND = {"date": "ngày", "money": "số tiền", "number": "số"}
+
+
+def _unparsed_questions(
+    staged: StagedTable,
+    raw: RawTable,
+    fingerprint: str,
+    known_rules: Mapping[tuple[str, str], str],
+) -> list[DataQuestion]:
+    """`unparsed_values` (§4.1): cells of a date, money or number column that cannot be read."""
+    questions: list[DataQuestion] = []
+    for index, raw_column in enumerate(raw.columns):
+        kind = _PARSED_KIND.get(raw_column.inferred_type)
+        if kind is None:
+            continue
+        rule_key = ("unparsed_values", _key(fingerprint, raw_column.original_name))
+        if rule_key in known_rules:
+            continue
+        unreadable = [
+            row
+            for row in raw.rows
+            if index < len(row) and is_unparsed(row[index], raw_column.inferred_type)
+        ]
+        if not unreadable:
+            continue
+        question_id = hashlib.sha256(
+            f"unparsed:{fingerprint}:{raw_column.original_name}".encode()
+        ).hexdigest()[:24]
+        questions.append(
+            _row_question(
+                question_id=f"unparsed-values-{question_id}",
+                question_type=DataQuestionType.unparsed_values,
+                prompt=(
+                    f'Cột "{raw_column.original_name}" có {len(unreadable)} ô không đọc được '
+                    f"thành {kind}. Bạn muốn xử lý thế nào?"
+                ),
+                staged=staged,
+                raw=raw,
+                examples=unreadable[:5],
+                affected_rows=len(unreadable),
+                options=[
+                    DataQuestionOption(value="blank", label="Để trống các ô này, vẫn giữ dòng"),
+                    DataQuestionOption(value="drop_rows", label="Bỏ các dòng có ô này"),
+                ],
+                column=raw_column.original_name,
+            )
+        )
+    return questions
 
 
 def _row_question(
