@@ -254,7 +254,7 @@ Decided in [ADR-0011](../adr/0011-deterministic-guardrails-and-structured-loggin
 |---|---|---|---|
 | Failed sign-ins | email + IP | 5 failures / 15 min; a success resets it. While locked, the password is not checked | `TOO_MANY_LOGIN_ATTEMPTS` "Bạn đã nhập sai quá nhiều lần. Vui lòng thử lại sau 15 phút." |
 | Sign-in attempts | IP | 30 / 15 min | `RATE_LIMITED` |
-| Sign-ups | IP | 10 / hour | `RATE_LIMITED` |
+| Sign-ups | IP | 60 / hour (loose on purpose: a judging room shares one IP) | `RATE_LIMITED` |
 | "Dùng thử ngay" | IP | 60 / hour (loose on purpose: a judging room shares one IP) | `RATE_LIMITED` |
 | Questions, burst | workspace | 10 / minute | `RATE_LIMITED` |
 | Questions, daily | workspace | 100 / day | `QUESTION_QUOTA_EXCEEDED` "Bạn đã dùng hết lượt hỏi hôm nay. Vui lòng quay lại vào ngày mai." |

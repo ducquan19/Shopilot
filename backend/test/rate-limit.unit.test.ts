@@ -20,7 +20,7 @@ describe("RULES (specs/domains.md §11)", () => {
     expect(RULES).toEqual({
       login_fail: { limit: 5, window: 15 * 60_000, code: "TOO_MANY_LOGIN_ATTEMPTS" },
       login_ip: { limit: 30, window: 15 * 60_000, code: "RATE_LIMITED" },
-      signup_ip: { limit: 10, window: 3_600_000, code: "RATE_LIMITED" },
+      signup_ip: { limit: 60, window: 3_600_000, code: "RATE_LIMITED" },
       demo_ip: { limit: 60, window: 3_600_000, code: "RATE_LIMITED" },
       question_burst: { limit: 10, window: 60_000, code: "RATE_LIMITED" },
       question_daily: { limit: 100, window: "day", code: "QUESTION_QUOTA_EXCEEDED" },

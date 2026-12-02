@@ -211,9 +211,9 @@ describe("sign-in limits", () => {
 });
 
 describe("sign-up and demo limits", () => {
-  it("limits sign-ups per IP to 10 an hour", async () => {
+  it("limits sign-ups per IP to 60 an hour", async () => {
     const ip = newIp();
-    for (let index = 0; index < 10; index += 1) await signUp(ip);
+    for (let index = 0; index < 60; index += 1) await signUp(ip);
     const app = await appPromise;
     const response = await app.inject({
       method: "POST",

@@ -32,7 +32,7 @@ const VIETNAM_OFFSET = 7 * HOUR;
 export const RULES: Record<RuleName, Rule> = {
   login_fail: { limit: 5, window: 15 * MINUTE, code: "TOO_MANY_LOGIN_ATTEMPTS" },
   login_ip: { limit: 30, window: 15 * MINUTE, code: "RATE_LIMITED" },
-  signup_ip: { limit: 10, window: HOUR, code: "RATE_LIMITED" },
+  signup_ip: { limit: 60, window: HOUR, code: "RATE_LIMITED" },
   demo_ip: { limit: 60, window: HOUR, code: "RATE_LIMITED" },
   question_burst: { limit: 10, window: MINUTE, code: "RATE_LIMITED" },
   question_daily: { limit: 100, window: "day", code: "QUESTION_QUOTA_EXCEEDED" },

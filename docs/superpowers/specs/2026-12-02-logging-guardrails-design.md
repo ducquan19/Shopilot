@@ -106,7 +106,7 @@ A small module `backend/src/lib/rate-limit.ts`: fixed-window counters in a `Map`
 |---|---|---|---|
 | `login_fail` | email + IP | 5 failures / 15 min (counts only failures; success resets) | 429 `TOO_MANY_LOGIN_ATTEMPTS`, locked until the window ends |
 | `login_ip` | IP | 30 attempts / 15 min | 429 `RATE_LIMITED` |
-| `signup_ip` | IP | 10 / hour | 429 `RATE_LIMITED` |
+| `signup_ip` | IP | 60 / hour (raised from 10 for a judging room on one IP) | 429 `RATE_LIMITED` |
 | `demo_ip` | IP | 60 / hour | 429 `RATE_LIMITED` |
 | `question_burst` | workspace | 10 / min | 429 `RATE_LIMITED` |
 | `question_daily` | workspace | 100 / day (resets at 00:00 `Asia/Ho_Chi_Minh`) | 429 `QUESTION_QUOTA_EXCEEDED` |
