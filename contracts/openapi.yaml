@@ -1029,13 +1029,13 @@ components:
     DataQuestionType:
       type: string
       description: '`specs/domains.md` §4.1.'
-      enum: [order_amount_gap, unknown_status, table_purpose, duplicate_rows, date_order]
+      enum: [order_amount_gap, unknown_status, table_purpose, duplicate_rows, date_order, unparsed_values]
 
     DataQuestionOption:
       type: object
       required: [value, label]
       properties:
-        value: { type: string, description: 'Stored value, e.g. `exclude`, `completed`, `not_sales`, `drop`, `dmy`.' }
+        value: { type: string, description: 'Stored value, e.g. `exclude`, `completed`, `not_sales`, `drop`, `dmy`, `blank`.' }
         label: { type: string, description: 'Vietnamese, from `specs/domains.md` §4.1.' }
 
     DataQuestion:

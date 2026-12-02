@@ -1768,9 +1768,9 @@ export interface components {
          * @description `specs/domains.md` §4.1.
          * @enum {string}
          */
-        DataQuestionType: "order_amount_gap" | "unknown_status" | "table_purpose" | "duplicate_rows" | "date_order";
+        DataQuestionType: "order_amount_gap" | "unknown_status" | "table_purpose" | "duplicate_rows" | "date_order" | "unparsed_values";
         DataQuestionOption: {
-            /** @description Stored value, e.g. `exclude`, `completed`, `not_sales`, `drop`, `dmy`. */
+            /** @description Stored value, e.g. `exclude`, `completed`, `not_sales`, `drop`, `dmy`, `blank`. */
             value: string;
             /** @description Vietnamese, from `specs/domains.md` §4.1. */
             label: string;
