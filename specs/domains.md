@@ -71,16 +71,34 @@ Input files are lists: one header row, then one row per record. They have **no t
 - **Header row:** the header is the first row, among the first 10 non-empty rows, with at least 2 non-empty cells that are all text. Rows above it (report titles such as "DANH SÁCH HÓA ĐƠN", export dates) are skipped. If no row qualifies, the first non-empty row is the header.
 - **`.sql` files:** only `CREATE TABLE` and `INSERT` are accepted. Any other statement rejects the whole file with a clear error.
 - **CSV:** auto-detect encoding (UTF-8, UTF-16, Windows-1258) and delimiter (`,` `;` tab).
-- **Dates:** read `dd/mm/yyyy`, `yyyy-mm-dd`, Excel serial numbers, with or without time. One column may mix these forms (text dates and serial numbers side by side). If day/month is ambiguous (no value in the column proves the order), the import asks a `date_order` question (section 4.1).
-- **Money:** strip `đ ₫ VND` and thousands separators (dots `90.000` or commas `90,000`, when the groups after the separator are exactly 3 digits); `1tr2` = 1,200,000, `50k` = 50,000. Store as integer VND. VND only.
-- **Status:** map to `completed`, `cancelled`, `returned`, `pending`, matching case-insensitively:
+- **Column types:** each column is `date`, `money`, `number`, `status` or `text`. A header hint ("Ngày", "Thời gian", "Giá", "Tiền", "Trạng thái"…) decides the type only when at least half of the non-empty values parse as that type ("Số ngày giao" with values 3, 5 is a number, not a date); a status header always means `status`. Otherwise a column is `date`, `status` or `money` when ≥ 60% of its values are, `number` when all are, else `text`.
+- **Empty cells:** in `date`, `money` and `number` columns, `-`, `--`, `—`, `N/A`, `#N/A`, `null` and blank cells are empty, not errors.
+- **Dates:** any common shop format, with or without a time, in the `Asia/Ho_Chi_Minh` time zone. One column may mix these forms (text dates and serial numbers side by side):
+
+| Form | Examples |
+|---|---|
+| Numeric, day/month first or month/day first, year last (4 or 2 digits, years 1900–2100); separators `/` `-` `.` or space | "15/11/2026", "15-11-2026", "15.11.26", "19/02/1967" |
+| Year first | "2026-11-15", "2026/11/15" |
+| Vietnamese month words | "1 thg 6 2025", "01 Thg 06, 2025", "1 tháng 6 2025", "ngày 1 tháng 6 năm 2025" |
+| English month names | "Jun 1, 2025", "1 June 2025" |
+| A leading weekday is ignored | "Thứ Hai, 02/06/2025", "T2, 02/06/2025" |
+| Time before or after the date: `HH:MM[:SS]`, `AM`/`PM`, `SA`/`CH`, "14h30", "9h" | "01/06/2025 2:30 PM", "14:30 01/06/2025" |
+| ISO 8601 with a time zone, converted to Vietnam time | "2025-06-01T07:30:00Z" |
+| Excel serial numbers between 1970 and 2100, also as text in a date column | 45809, "45809" |
+
+  If day/month is ambiguous (no value in the column proves the order), the import asks a `date_order` question (section 4.1).
+- **Money:** strip `đ ₫ VND VNĐ đồng`, spaces and thousands separators (dots `90.000`, commas `90,000` or spaces `1 200 000`, when the groups after the separator are exactly 3 digits; otherwise the separator is the decimal mark). With both marks, the last one is the decimal mark ("1.200.000,50", "1,200,000.50"). `1tr2` = 1,200,000, `50k` = 50,000; also "triệu", "củ" (million), "nghìn", "ngàn" (thousand), "tỷ", "tỉ" (billion): "1,5 triệu" = 1,500,000. Parentheses or a minus sign mean negative: "(50.000)" = −50,000. Store as integer VND, rounded half up. VND only.
+- **Numbers:** VN or EN separators as for money, decimals kept ("1,5" = 1.5); a trailing unit word is dropped ("3 cái", "2 sp", "1,5 kg"). Values with a leading zero ("0901234567", "00123") or starting with "+84" are codes or phone numbers and stay text.
+- **Text:** NFC, trimmed, zero-width characters removed, no-break spaces turned into spaces, Excel `="00123"` unwrapped. Inner spacing is kept: "Cold  brew (L)" vs "Cold brew (L)" is a product merge suggestion (section 5).
+- **Unreadable cells:** a non-empty cell of a `date`, `money` or `number` column that none of the rules above can read triggers an `unparsed_values` question (section 4.1). It is never dropped or kept as text silently.
+- **Status:** map to `completed`, `cancelled`, `returned`, `pending`, matching regardless of case, accents, spacing and punctuation ("Da huy", "HUỶ ĐƠN" and "Trả hàng / Hoàn tiền" match):
 
 | Status | Values (examples) |
 |---|---|
-| `completed` | "Hoàn thành", "Hoàn tất", "xong", "Completed" |
-| `cancelled` | "Đã hủy", "hủy", "hủy đơn", "Cancelled" |
-| `returned` | "Trả hàng/Hoàn tiền", "trả hàng", "trả lại", "Hoàn trả", "Returned" |
-| `pending` | "Chờ xử lý", "Đang xử lý", "Đang giao dịch", "Pending" |
+| `completed` | "Hoàn thành", "Hoàn tất", "xong", "Completed", "Đã giao", "Giao hàng thành công", "Đã nhận hàng", "Đã thanh toán", "Delivered" |
+| `cancelled` | "Đã hủy", "hủy", "hủy đơn", "Hủy bỏ", "Cancelled" |
+| `returned` | "Trả hàng/Hoàn tiền", "trả hàng", "trả lại", "Hoàn trả", "Hoàn hàng", "Returned", "Refunded" |
+| `pending` | "Chờ xử lý", "Đang xử lý", "Đang giao dịch", "Chờ lấy hàng", "Đang giao", "Đang vận chuyển", "Chưa thanh toán", "Pending" |
 
   A value that is neither in this table nor in a workspace rule triggers an `unknown_status` question (section 4.1). **If a sales set has no `status` column, every row is `completed`.** A line table takes the status of its order.
 - **Non-sales tables:** a table with `event_time` and a money column triggers a `table_purpose` question (section 4.1) when its file, sheet or column names suggest purchases, returns, payments or stock ("nhập hàng", "NCC", "nhà cung cấp", "trả hàng", "hoàn trả", "phiếu trả", "sổ quỹ", "phiếu thu", "phiếu chi", "tồn kho"), or when its `record_id`-like column points to another transaction table's `record_id`. Until it is answered "Đơn bán hàng", it is a reference table.
@@ -98,7 +116,7 @@ Shops record data in their own way. When the import finds something only the sho
 - **Every question must be answered before the batch is committed.** There are no silent defaults.
 - A rule matches by its key (below). A rule is applied only to data that matches its key; it never changes a metric definition (section 6).
 - Rules are listed in Manage data (F06), where the user can change the option or delete the rule. A deleted rule is asked again at the next import that needs it.
-- Rules that act on the views (`order_amount_gap`, `table_purpose`) take effect at once. Rules that act while rows are written (`unknown_status`, `duplicate_rows`, `date_order`) apply to later imports; to update rows already imported, the user deletes that batch and imports it again.
+- Rules that act on the views (`order_amount_gap`, `table_purpose`) take effect at once. Rules that act while rows are written (`unknown_status`, `duplicate_rows`, `date_order`, `unparsed_values`) apply to later imports; to update rows already imported, the user deletes that batch and imports it again.
 - The demo workspace (F02) comes with its rules already answered.
 - "Xem cách tính" (F08) lists the rules that affected the numbers in an answer.
 
@@ -109,6 +127,7 @@ Shops record data in their own way. When the import finds something only the sho
 | `table_purpose` | See "Non-sales tables" above | table's column-set fingerprint | `sales`: "Đơn bán hàng" · `not_sales`: "Không phải đơn bán hàng (nhập hàng, trả hàng, thu chi, tồn kho…)" | `not_sales`: reference table, never in metrics |
 | `duplicate_rows` | Rows identical in every column inside one batch | table's column-set fingerprint | `drop`: "Bị trùng, chỉ giữ một dòng" · `keep`: "Là các lần bán riêng, giữ tất cả" | `drop`: one row kept per identical group |
 | `date_order` | A date column whose day/month order no value proves | column-set fingerprint + column name | `dmy`: "Ngày trước, tháng sau (31/01)" · `mdy`: "Tháng trước, ngày sau (01/31)" | Dates in that column are read in that order |
+| `unparsed_values` | A `date`, `money` or `number` column has non-empty cells that the section 4 rules cannot read (prompt names the column, the count and "ngày", "số tiền" or "số") | column-set fingerprint + column name | `blank`: "Để trống các ô này, vẫn giữ dòng" · `drop_rows`: "Bỏ các dòng có ô này" | `blank`: those cells are stored empty and the column keeps its type · `drop_rows`: rows with such a cell are not imported and are counted in the report as "Dòng có ô không đọc được đã được bỏ qua." |
 
 ## 5. Product merging
 
