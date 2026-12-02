@@ -15,6 +15,7 @@ dependencies = [
   "python-calamine>=0.3,<1",
   "sqlglot>=26,<30",
   "uvicorn[standard]>=0.38,<1",
+  "numpy>=2,<3",
 ]
 
 [dependency-groups]

@@ -11,11 +11,17 @@ Every number comes from `semantic/metrics.py` queries on the semantic views; tex
 - `year`: shown with ≥ 12 full months; the last 3 full months vs. the same months last year
   (rising, declining, channel shift), upcoming peak season, and concentration / returning
   customers over the last 12 full months.
+
+Model-based signals (`model_signals.py`, ADR-0009) come from the time-series analysis in
+`signals/pipeline.py`: `day` adds the 7-day revenue and product forecasts and anomalies; `month`
+adds the 28-day forecasts, trend tests and calendar effects of the next 30 days; `year` adds all
+significant calendar effects. If the analysis fails, the rule signals are still returned.
 """
 
 from __future__ import annotations
 
 import hashlib
+import logging
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, timedelta
@@ -29,7 +35,9 @@ from shopilot.formatting import format_date, format_decimal, format_money
 from shopilot.qa.execute import WEEKDAYS
 from shopilot.qa.profile import WorkspaceProfile, cached_profile, has_semantic_views
 from shopilot.qa.time import Period
+from shopilot.recommendations import model_signals
 from shopilot.recommendations.feedback import Feedback, apply_feedback, load_feedback
+from shopilot.recommendations.model_signals import Draft
 from shopilot.semantic.metrics import (
     Dimension,
     MetricCode,
@@ -40,6 +48,9 @@ from shopilot.semantic.metrics import (
     returning_customers_query,
     small_orders_query,
 )
+from shopilot.signals.pipeline import Analysis, analyse
+
+logger = logging.getLogger(__name__)
 
 Horizon = Literal["day", "month", "year"]
 HORIZONS: tuple[Horizon, ...] = ("day", "month", "year")
@@ -47,6 +58,7 @@ Area = Literal["product", "restock", "promotion", "channel", "customer"]
 Confidence = Literal["low", "medium", "high"]
 
 MAX_ITEMS = 10
+MAX_PER_SIGNAL = 2
 EARLY_SIGNAL = "Tín hiệu sớm, chưa đủ để kết luận"
 NO_DATA = "Chưa có dữ liệu. Tải file bán hàng để nhận đề xuất."
 HIDDEN = "Bạn đã đánh dấu Không phù hợp cho tất cả đề xuất hiện có."
@@ -158,6 +170,7 @@ class Context:
     start: date
     end: date
     horizon: Horizon
+    analysis: Analysis | None = None
 
     @property
     def full_months(self) -> list[Month]:
@@ -239,6 +252,7 @@ def _item(
     confidence: Confidence,
     impact: float | None = None,
     assumptions: Sequence[str] = (),
+    method: Mapping[str, str] | None = None,
 ) -> dict[str, Any]:
     digest = hashlib.sha1(key.encode("utf-8")).hexdigest()[:8]
     if confidence == "low":
@@ -256,6 +270,39 @@ def _item(
         "assumptions": list(assumptions),
         "confidence": confidence,
         "feedback": None,
+        "method": dict(method) if method is not None else None,
+    }
+
+
+def _from_drafts(ctx: Context, drafts: Sequence[Draft]) -> list[dict[str, Any]]:
+    return [
+        _item(
+            ctx,
+            draft.signal,
+            draft.key,
+            area=draft.area,
+            title=draft.title,
+            finding=draft.finding,
+            evidence=draft.evidence,
+            action=draft.action,
+            confidence=draft.confidence,
+            impact=draft.impact,
+            assumptions=draft.assumptions,
+            method=draft.method,
+        )
+        for draft in drafts
+    ]
+
+
+def _covered(items: Sequence[Mapping[str, Any]], names: Sequence[str]) -> set[str]:
+    """Products whose rising/declining rule fired; the trend test does not repeat them."""
+    return {
+        name
+        for name in names
+        if any(
+            item["signal"] in ("product_rising", "product_declining") and name in item["finding"]
+            for item in items
+        )
     }
 
 
@@ -730,6 +777,15 @@ def _day(ctx: Context) -> list[dict[str, Any]] | str:
         items += product_declining(ctx, [earlier, previous, current], "2 tuần liên tiếp")
     items += channel_shift(ctx, previous, current)
     items += small_orders(ctx, current)
+    if ctx.analysis is not None:
+        items += _from_drafts(
+            ctx,
+            [
+                *model_signals.revenue_forecast(ctx.analysis, 7),
+                *model_signals.demand_forecast(ctx.analysis, 7),
+                *model_signals.demand_anomaly(ctx.analysis),
+            ],
+        )
     return items
 
 
@@ -761,6 +817,17 @@ def _month(ctx: Context) -> list[dict[str, Any]] | str:
     )
     # Order among equal impact and confidence (`rank` keeps it): the most actionable first.
     items += seasonal_peak(ctx)
+    if ctx.analysis is not None:
+        covered = _covered(items, [p.name for p in ctx.analysis.products])
+        items += _from_drafts(
+            ctx,
+            [
+                *model_signals.revenue_forecast(ctx.analysis, 28),
+                *model_signals.demand_forecast(ctx.analysis, 28),
+                *model_signals.trend_shift(ctx.analysis, covered),
+                *model_signals.calendar_effect(ctx.analysis, model_signals.LOOKAHEAD_DAYS),
+            ],
+        )
     items += channel_shift(ctx, month_window(m1), current)
     items += strong_weekday(ctx, window)
     items += small_orders(ctx, window)
@@ -796,6 +863,8 @@ def _year(ctx: Context) -> list[dict[str, Any]] | str:
     year = months_window(months[-12], last)
     items += concentration(ctx, year)
     items += returning_customers(ctx, year)
+    if ctx.analysis is not None:
+        items += _from_drafts(ctx, model_signals.calendar_effect(ctx.analysis, None))
     return items
 
 
@@ -803,16 +872,27 @@ CONFIDENCE_RANK: dict[str, int] = {"high": 0, "medium": 1, "low": 2}
 
 
 def rank(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """§9: estimated impact descending (none last), then confidence; at most 10."""
+    """§9: the revenue forecast first, then estimated impact descending (none last), then
+    confidence; at most 2 per signal and 10 in all."""
     ordered = sorted(
         items,
         key=lambda item: (
+            item.get("signal") != "revenue_forecast",
             -(item["impactVnd"] or 0),
             item["impactVnd"] is None,
             CONFIDENCE_RANK[str(item["confidence"])],
         ),
     )
-    return ordered[:MAX_ITEMS]
+    shown: list[dict[str, Any]] = []
+    per_signal: dict[str, int] = {}
+    for item in ordered:
+        signal = item.get("signal")
+        if isinstance(signal, str):
+            if per_signal.get(signal, 0) >= MAX_PER_SIGNAL:
+                continue
+            per_signal[signal] = per_signal.get(signal, 0) + 1
+        shown.append(item)
+    return shown[:MAX_ITEMS]
 
 
 def _empty(horizon: Horizon) -> dict[str, Any]:
@@ -829,17 +909,34 @@ def _empty(horizon: Horizon) -> dict[str, Any]:
     }
 
 
+def safe_analysis(
+    connection: duckdb.DuckDBPyConnection, profile: WorkspaceProfile
+) -> Analysis | None:
+    """The time-series analysis, or None when there is no data or it fails (the rule signals
+    are then shown alone, so the recommendations page keeps working)."""
+    if profile.is_empty or profile.data_start is None or profile.data_end is None:
+        return None
+    try:
+        return analyse(connection, profile.data_start, profile.data_end)
+    except Exception:
+        logger.exception("Time-series analysis failed; showing rule signals only")
+        return None
+
+
 def build_recommendations(
     connection: duckdb.DuckDBPyConnection,
     profile: WorkspaceProfile,
     horizon: Horizon,
     feedback: Mapping[str, Feedback] | None = None,
+    analysis: Analysis | None = None,
 ) -> dict[str, Any]:
     """Recommendations of one horizon; with `feedback`, hidden "Không phù hợp" ones are left out
-    before the list is cut to 10 (F12)."""
+    before the list is cut to 10 (F12). Without `analysis`, it is computed here."""
     if profile.is_empty or profile.data_start is None or profile.data_end is None:
         return _empty(horizon)
-    ctx = Context(connection, profile, profile.data_start, profile.data_end, horizon)
+    if analysis is None:
+        analysis = safe_analysis(connection, profile)
+    ctx = Context(connection, profile, profile.data_start, profile.data_end, horizon, analysis)
     body: dict[str, Any] = {
         "horizon": horizon,
         "dataEndsAt": ctx.end.isoformat(),
@@ -867,6 +964,23 @@ def build_recommendations(
 
 
 _CACHE: dict[tuple[str, Horizon], tuple[tuple[int, int], dict[str, Any]]] = {}
+_ANALYSES: dict[str, tuple[tuple[int, int], Analysis | None]] = {}
+
+
+def workspace_analysis(
+    warehouse: Path, connection: duckdb.DuckDBPyConnection, profile: WorkspaceProfile
+) -> Analysis | None:
+    """The analysis of a warehouse, shared by the three horizons and recomputed when the
+    warehouse changes."""
+    stat = warehouse.stat()
+    version = (stat.st_mtime_ns, stat.st_size)
+    key = str(warehouse.resolve())
+    hit = _ANALYSES.get(key)
+    if hit is not None and hit[0] == version:
+        return hit[1]
+    analysis = safe_analysis(connection, profile)
+    _ANALYSES[key] = (version, analysis)
+    return analysis
 
 
 def recommendations(warehouse: Path, horizon: Horizon) -> dict[str, Any]:
@@ -884,11 +998,13 @@ def recommendations(warehouse: Path, horizon: Horizon) -> dict[str, Any]:
     try:
         if not has_semantic_views(connection):
             return _empty(horizon)
+        profile = cached_profile(connection, warehouse)
         body = build_recommendations(
             connection,
-            cached_profile(connection, warehouse),
+            profile,
             horizon,
             load_feedback(connection),
+            workspace_analysis(warehouse, connection, profile),
         )
     finally:
         connection.close()
@@ -908,7 +1024,14 @@ def find_recommendation(warehouse: Path, recommendation_id: str) -> dict[str, An
         profile = cached_profile(connection, warehouse)
         if profile.is_empty or profile.data_start is None or profile.data_end is None:
             return None
-        ctx = Context(connection, profile, profile.data_start, profile.data_end, horizon)
+        ctx = Context(
+            connection,
+            profile,
+            profile.data_start,
+            profile.data_end,
+            horizon,
+            workspace_analysis(warehouse, connection, profile),
+        )
         if horizon == "year" and len(ctx.full_months) < SEASONAL_MONTHS:
             return None
         found = {"day": _day, "month": _month, "year": _year}[horizon](ctx)
