@@ -399,6 +399,11 @@ class Signal(Enum):
     channel_shift = "channel_shift"
     high_returns = "high_returns"
     returning_customers = "returning_customers"
+    revenue_forecast = "revenue_forecast"
+    demand_forecast = "demand_forecast"
+    demand_anomaly = "demand_anomaly"
+    trend_shift = "trend_shift"
+    calendar_effect = "calendar_effect"
 
 
 class Format1(Enum):
@@ -428,11 +433,34 @@ class Feedback(Enum):
     none_type_none = None
 
 
+class Method(BaseModel):
+    name: Annotated[
+        str, Field(description='Plain description, e.g. "Dự báo dựa trên lịch sử bán hàng".')
+    ]
+    summary: Annotated[
+        str,
+        Field(
+            description='Why it can be trusted, in plain words, e.g. "Đã thử dự báo lại 4 lần cho 28 ngày gần đây…".'
+        ),
+    ]
+    details: Annotated[
+        str | None,
+        Field(
+            description='Technical details: model, test, scores (e.g. "Holt–Winters · WAPE 9,8% · MASE 0,91").'
+        ),
+    ] = None
+
+
 class Recommendation(BaseModel):
     id: str
     horizon: Horizon
     area: Area
-    signal: Signal
+    signal: Annotated[
+        Signal,
+        Field(
+            description="The first ten are fixed-threshold rules; the last five come from the time-series\nanalysis (forecast models chosen by backtest, Mann–Kendall trend test, calendar\neffects with bootstrap intervals; `specs/domains.md` §9, ADR-0009).\n"
+        ),
+    ]
     title: str
     finding: str
     evidence: Annotated[list[EvidenceItem], Field(min_length=1)]
@@ -441,6 +469,12 @@ class Recommendation(BaseModel):
     assumptions: list[str]
     confidence: Confidence
     feedback: Feedback | None
+    method: Annotated[
+        Method | None,
+        Field(
+            description='How a model-based signal was computed (ADR-0009); null or absent for rule signals.\nShown as "Cách tính" on the card: `name` and `summary` in plain words for shop owners,\n`details` (technical) behind "Chi tiết kỹ thuật".\n'
+        ),
+    ] = None
 
 
 class ConversationSummary(BaseModel):

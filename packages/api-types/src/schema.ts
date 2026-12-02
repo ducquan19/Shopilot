@@ -1953,8 +1953,13 @@ export interface components {
             horizon: components["schemas"]["Horizon"];
             /** @enum {string} */
             area: "product" | "restock" | "promotion" | "channel" | "customer";
-            /** @enum {string} */
-            signal: "product_declining" | "product_rising" | "slow_mover" | "concentration" | "seasonal_peak" | "small_orders" | "strong_weekday" | "channel_shift" | "high_returns" | "returning_customers";
+            /**
+             * @description The first ten are fixed-threshold rules; the last five come from the time-series
+             *     analysis (forecast models chosen by backtest, Mann–Kendall trend test, calendar
+             *     effects with bootstrap intervals; `specs/domains.md` §9, ADR-0009).
+             * @enum {string}
+             */
+            signal: "product_declining" | "product_rising" | "slow_mover" | "concentration" | "seasonal_peak" | "small_orders" | "strong_weekday" | "channel_shift" | "high_returns" | "returning_customers" | "revenue_forecast" | "demand_forecast" | "demand_anomaly" | "trend_shift" | "calendar_effect";
             title: string;
             finding: string;
             evidence: {
@@ -1972,6 +1977,19 @@ export interface components {
             confidence: "low" | "medium" | "high";
             /** @enum {string|null} */
             feedback: "useful" | "not_relevant" | null;
+            /**
+             * @description How a model-based signal was computed (ADR-0009); null or absent for rule signals.
+             *     Shown as "Cách tính" on the card: `name` and `summary` in plain words for shop owners,
+             *     `details` (technical) behind "Chi tiết kỹ thuật".
+             */
+            method?: {
+                /** @description Plain description, e.g. "Dự báo dựa trên lịch sử bán hàng". */
+                name: string;
+                /** @description Why it can be trusted, in plain words, e.g. "Đã thử dự báo lại 4 lần cho 28 ngày gần đây…". */
+                summary: string;
+                /** @description Technical details: model, test, scores (e.g. "Holt–Winters · WAPE 9,8% · MASE 0,91"). */
+                details?: string | null;
+            } | null;
         };
         ConversationSummary: {
             id: string;

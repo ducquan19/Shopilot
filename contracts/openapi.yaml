@@ -1326,6 +1326,15 @@ components:
             - channel_shift
             - high_returns
             - returning_customers
+            - revenue_forecast
+            - demand_forecast
+            - demand_anomaly
+            - trend_shift
+            - calendar_effect
+          description: |
+            The first ten are fixed-threshold rules; the last five come from the time-series
+            analysis (forecast models chosen by backtest, Mann–Kendall trend test, calendar
+            effects with bootstrap intervals; `specs/domains.md` §9, ADR-0009).
         title: { type: string }
         finding: { type: string }
         evidence:
@@ -1350,6 +1359,23 @@ components:
         feedback:
           type: ['string', 'null']
           enum: [useful, not_relevant, null]
+        method:
+          description: |
+            How a model-based signal was computed (ADR-0009); null or absent for rule signals.
+            Shown as "Cách tính" on the card: `name` and `summary` in plain words for shop owners,
+            `details` (technical) behind "Chi tiết kỹ thuật".
+          type: ['object', 'null']
+          required: [name, summary]
+          properties:
+            name:
+              type: string
+              description: 'Plain description, e.g. "Dự báo dựa trên lịch sử bán hàng".'
+            summary:
+              type: string
+              description: 'Why it can be trusted, in plain words, e.g. "Đã thử dự báo lại 4 lần cho 28 ngày gần đây…".'
+            details:
+              type: ['string', 'null']
+              description: 'Technical details: model, test, scores (e.g. "Holt–Winters · WAPE 9,8% · MASE 0,91").'
 
     # ── chat ──
     ConversationSummary:
