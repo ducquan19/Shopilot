@@ -24,7 +24,7 @@ import { requestIdFrom, requestStore } from "./lib/request-context.ts";
 import { requireSession } from "./services/sessions.ts";
 
 export function registerErrorHandler(app: FastifyInstance): void {
-  app.setErrorHandler((error, _request, reply) => {
+  app.setErrorHandler((error, request, reply) => {
     if (
       typeof error === "object" &&
       error !== null &&
@@ -45,6 +45,11 @@ export function registerErrorHandler(app: FastifyInstance): void {
     ) {
       return reply.code(413).send({ code: "VALIDATION_ERROR", message: "Dữ liệu không hợp lệ" });
     }
+    // Type and stack frames only: the message can quote request data or SQL (ADR-0011).
+    const name = error instanceof Error ? error.name : typeof error;
+    const frames =
+      error instanceof Error ? (error.stack ?? "").split("\n").slice(1).join("\n") : "";
+    request.log.error({ error_type: name, stack: frames }, "error");
     return reply.code(500).send({
       code: "INTERNAL_ERROR",
       message: "Dịch vụ tạm thời chưa sẵn sàng",
