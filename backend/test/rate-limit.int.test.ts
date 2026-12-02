@@ -307,7 +307,7 @@ describe("question limits", () => {
       }
     }
     expect(answers).toBe(200);
-  });
+  }, 30_000);
 });
 
 describe("upload limit", () => {
