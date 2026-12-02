@@ -132,7 +132,8 @@ sequenceDiagram
 ## 8. Cross-cutting rules
 
 - **Isolation:** backend derives `workspaceId` from the session; ai-services opens only `/data/workspaces/<workspaceId>/warehouse.duckdb` from the URL path, after validating it is a UUID.
-- **Logging:** JSON logs to stdout (`docker compose logs`). Log request ID, workspace ID, question text, timings, LLM token counts, errors. Never log uploaded data values or query results.
+- **Logging:** JSON logs to stdout (`docker compose logs`), one object per line with `service`, `event`, `request_id`, `workspace_id` ([ADR-0011](../adr/0011-deterministic-guardrails-and-structured-logging.md)). The backend accepts or creates `X-Request-ID` and forwards it to ai-services. Log question text, timings, LLM token counts, errors. Never log uploaded data values, query results or model output.
+- **Abuse limits and guardrails:** rate limits per IP, email and workspace, a daily OpenAI token budget, and deterministic Q&A guardrails (`specs/domains.md` §11, ADR-0011). Caddy adds security headers.
 - **Time zone:** all services run with `TZ=Asia/Ho_Chi_Minh`; backend sends `now` in `AnswerRequest`.
 - **Performance budgets:** answer p90 < 10 s; demo start < 10 s; 20 MB file parsed and committed < 60 s.
 - **Uploads:** Caddy caps the request body; ai-services enforces per-file limits (`specs/domains.md` §4).
