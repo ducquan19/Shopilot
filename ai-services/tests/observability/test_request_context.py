@@ -8,7 +8,7 @@ import httpx
 import pytest
 
 from shopilot.main import create_app
-from tests.observability.conftest import LogLines
+from tests.conftest import LogLines
 
 TOKEN = "test-internal-token"
 VALID = "3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e"

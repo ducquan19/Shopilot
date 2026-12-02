@@ -7,7 +7,7 @@ import pytest
 
 from shopilot.api.schemas import AnswerRequest
 from shopilot.db.connection import connect
-from shopilot.llm.client import LLMError
+from shopilot.llm.client import LLMBudgetExceeded, LLMError
 from shopilot.qa.service import ERROR_TEXT, NOT_FOUND_TEXT, AnswerStore, answer_question
 from shopilot.semantic.model import FlatTable, SalesSet, SemanticModel
 from shopilot.semantic.views import build_views
@@ -340,6 +340,13 @@ def test_model_failure_is_an_error_answer_never_an_exception(warehouse: Path) ->
     body, _ = _ask(warehouse, "Doanh thu?", [LLMError("down"), LLMError("down")])
     assert body["kind"] == "error"
     assert body["text"] == ERROR_TEXT
+
+
+def test_answer_when_budget_exhausted(warehouse: Path) -> None:
+    body, _ = _ask(warehouse, "Doanh thu?", [LLMBudgetExceeded("used up")])
+    assert body["kind"] == "error"
+    assert body["text"] == "Shopilot đang tạm hết lượt trả lời hôm nay. Vui lòng thử lại sau."
+    assert body["followups"] == []
 
 
 def test_invalid_plan_twice_is_an_error(warehouse: Path) -> None:

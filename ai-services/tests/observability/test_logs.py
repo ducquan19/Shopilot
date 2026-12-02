@@ -10,7 +10,7 @@ import pytest
 
 from shopilot.main import create_app
 from shopilot.observability.logs import log_event, request_id_var, workspace_id_var
-from tests.observability.conftest import LogLines
+from tests.conftest import LogLines
 from tests.qa.fake_llm import FakeLLM, plan, time
 from tests.qa.test_service import SALES, SALES_MODEL, build_warehouse
 

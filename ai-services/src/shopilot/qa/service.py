@@ -22,7 +22,7 @@ from pydantic import ValidationError
 
 from shopilot.api.schemas import AnswerModel, AnswerRequest
 from shopilot.db.sandbox import SandboxError, open_sandbox
-from shopilot.llm.client import LLMError, StructuredLLM
+from shopilot.llm.client import LLMBudgetExceeded, LLMError, StructuredLLM
 from shopilot.llm.prompts import load_prompt
 from shopilot.observability.logs import log_event
 from shopilot.qa.answer_text import write_answer
@@ -39,6 +39,7 @@ PLAN_PROMPT = "qa_plan.v1"
 MAX_BAR_GROUPS = 12
 
 ERROR_TEXT = "Có lỗi, vui lòng thử lại"
+BUDGET_TEXT = "Shopilot đang tạm hết lượt trả lời hôm nay. Vui lòng thử lại sau."
 NOT_FOUND_TEXT = "Không tìm thấy thông tin này trong dữ liệu"
 OUT_OF_SCOPE_TEXT = "Shopilot chỉ trả lời câu hỏi về dữ liệu bán hàng của cửa hàng bạn."
 # Empty chat (F02, F07, DESIGN.md → Screens 3): 4 questions the sample data can answer.
@@ -278,6 +279,9 @@ def answer_question(
                 "followups": followups or list(SUGGESTIONS),
             }
         )
+    except LLMBudgetExceeded:
+        outcome = "budget_exhausted"
+        return _simple(answer_id, "error", BUDGET_TEXT, followups=())
     except (
         LLMError,
         InvalidPlanError,
