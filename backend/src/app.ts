@@ -1,9 +1,10 @@
-import Fastify, { type FastifyInstance } from "fastify";
+import Fastify, { type FastifyInstance, LogController } from "fastify";
 import cookie from "@fastify/cookie";
 
 import {
   createAiServicesClient,
   createAiServicesProxyClient,
+  type AiServicesProxyClient,
   type AiServicesWorkspaceClient,
 } from "./clients/ai-services.ts";
 import {
@@ -18,6 +19,7 @@ import { registerConversationRoutes } from "./routes/conversations.ts";
 import { registerDataProxyRoutes } from "./routes/data-proxy.ts";
 import { registerWorkspaceRoutes } from "./routes/workspace.ts";
 import { loggerOptions } from "./lib/logger.ts";
+import { RateLimiter, sendTooManyRequests } from "./lib/rate-limit.ts";
 import { requestIdFrom, requestStore } from "./lib/request-context.ts";
 import { requireSession } from "./services/sessions.ts";
 
@@ -66,13 +68,21 @@ function allowEmptyJsonForLogout(app: FastifyInstance): void {
 
 export async function buildApp(
   config: AppConfig,
-  overrides: { aiServices?: AiServicesWorkspaceClient; chat?: AiServicesChatClient } = {},
+  overrides: {
+    aiServices?: AiServicesWorkspaceClient;
+    chat?: AiServicesChatClient;
+    proxy?: AiServicesProxyClient;
+    rateLimiter?: RateLimiter;
+  } = {},
 ): Promise<FastifyInstance> {
   const app = Fastify({
     logger: loggerOptions(config.NODE_ENV),
     genReqId: (request) => requestIdFrom(request.headers["x-request-id"]),
-    requestIdLogLabel: "request_id",
-    disableRequestLogging: true,
+    // Our onResponse hook logs `http.request` instead of Fastify's two lines per request.
+    logController: new LogController({
+      requestIdLogLabel: "request_id",
+      disableRequestLogging: true,
+    }),
     // JSON bodies are small; uploads are streamed by the data proxy's own parser.
     bodyLimit: 65_536,
     // Only Caddy reaches the backend (infra/docker-compose.prod.yml publishes no backend port).
@@ -82,11 +92,17 @@ export async function buildApp(
   const aiServices =
     overrides.aiServices ?? createAiServicesClient(config.AI_SERVICES_URL, config.INTERNAL_TOKEN);
   const requireCurrentSession = requireSession(database);
+  const rateLimiter = overrides.rateLimiter ?? new RateLimiter();
+  const sweep = setInterval(() => rateLimiter.sweep(), 60_000);
+  sweep.unref();
 
   await app.register(cookie);
   allowEmptyJsonForLogout(app);
   app.decorateRequest("session", null);
-  app.addHook("onClose", async () => database.end());
+  app.addHook("onClose", async () => {
+    clearInterval(sweep);
+    await database.end();
+  });
   app.addHook("onRequest", async (request, reply) => {
     requestStore.enterWith({ requestId: request.id });
     void reply.header("X-Request-ID", request.id);
@@ -104,6 +120,10 @@ export async function buildApp(
   });
   app.addHook("onRequest", async (request, reply) => {
     const path = request.url.split("?", 1)[0] ?? "";
+    if (path.startsWith("/api/v1/")) {
+      const decision = rateLimiter.hit("api_ip", request.ip);
+      if (!decision.allowed) return sendTooManyRequests(request, reply, "api_ip", decision);
+    }
     if (
       !path.startsWith("/api/v1/") ||
       path === "/api/v1/auth/signup" ||
@@ -116,11 +136,12 @@ export async function buildApp(
   });
   registerErrorHandler(app);
   await registerHealthRoutes(app, { database, aiServices });
-  await registerAuthRoutes(app, { pool: database, aiServices, config });
+  await registerAuthRoutes(app, { pool: database, aiServices, config, rateLimiter });
   await registerConversationRoutes(app, {
     pool: database,
     chat:
       overrides.chat ?? createAiServicesChatClient(config.AI_SERVICES_URL, config.INTERNAL_TOKEN),
+    rateLimiter,
   });
   await registerWorkspaceRoutes(app, {
     pool: database,
@@ -128,7 +149,9 @@ export async function buildApp(
     secureCookies: config.NODE_ENV === "production",
   });
   await registerDataProxyRoutes(app, {
-    aiServices: createAiServicesProxyClient(config.AI_SERVICES_URL, config.INTERNAL_TOKEN),
+    aiServices:
+      overrides.proxy ?? createAiServicesProxyClient(config.AI_SERVICES_URL, config.INTERNAL_TOKEN),
+    rateLimiter,
   });
   return app;
 }

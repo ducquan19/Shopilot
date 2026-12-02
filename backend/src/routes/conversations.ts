@@ -9,6 +9,7 @@ import type { components } from "@shopilot/api-types";
 import type { AiServicesChatClient } from "../clients/ai-services-chat.ts";
 import { createDrizzleClient } from "../db/client.ts";
 import { conversations, messages } from "../db/schema.ts";
+import { type RateLimiter, sendTooManyRequests } from "../lib/rate-limit.ts";
 
 type Answer = components["schemas"]["Answer"];
 type ConversationSummary = components["schemas"]["ConversationSummary"];
@@ -25,6 +26,7 @@ const uuidSchema = z.string().uuid();
 interface ConversationDependencies {
   pool: Pool;
   chat: AiServicesChatClient;
+  rateLimiter: RateLimiter;
 }
 
 function notFound(reply: FastifyReply, message = "Không tìm thấy cuộc trò chuyện này") {
@@ -177,6 +179,12 @@ export async function registerConversationRoutes(
         session.workspaceId,
       );
       if (!conversation) return notFound(reply);
+
+      // specs/domains.md §11: every valid question counts, whatever the answer kind.
+      for (const rule of ["question_burst", "question_daily"] as const) {
+        const decision = dependencies.rateLimiter.hit(rule, session.workspaceId);
+        if (!decision.allowed) return sendTooManyRequests(request, reply, rule, decision);
+      }
 
       // The last 5 answered turns, oldest first (ai-services reloads each turn's plan).
       const previous = await database
