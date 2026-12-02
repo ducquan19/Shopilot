@@ -111,6 +111,13 @@ def configure_logging(level: str = "INFO") -> None:
     for handler in list(root.handlers):
         if getattr(handler, "_shopilot", False):
             root.removeHandler(handler)
+    # Log lines carry Vietnamese text; a cp1252 stdout (Windows redirect) would drop them.
+    reconfigure = getattr(sys.stdout, "reconfigure", None)
+    if callable(reconfigure) and (sys.stdout.encoding or "").lower().replace("-", "") != "utf8":
+        try:
+            reconfigure(encoding="utf-8", errors="backslashreplace")
+        except (ValueError, OSError):
+            pass
     handler = logging.StreamHandler(sys.stdout)
     handler.setFormatter(JsonFormatter())
     handler._shopilot = True  # type: ignore[attr-defined]

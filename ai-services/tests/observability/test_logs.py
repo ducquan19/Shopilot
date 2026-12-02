@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import io
 import logging
+import sys
 from pathlib import Path
 from uuid import uuid4
 
@@ -9,7 +10,12 @@ import httpx
 import pytest
 
 from shopilot.main import create_app
-from shopilot.observability.logs import log_event, request_id_var, workspace_id_var
+from shopilot.observability.logs import (
+    configure_logging,
+    log_event,
+    request_id_var,
+    workspace_id_var,
+)
 from tests.conftest import LogLines
 from tests.qa.fake_llm import FakeLLM, plan, time
 from tests.qa.test_service import SALES, SALES_MODEL, build_warehouse
@@ -96,3 +102,25 @@ async def test_no_cell_values_in_logs(tmp_path: Path, raw_log: io.StringIO) -> N
     assert "ImportCompleted" in logged
     for value in ("Trà sữa", "Cà phê", "Bánh", "GrabFood", "510.000", "65000", "O1,"):
         assert value not in logged, value
+
+
+def test_configure_logging_writes_utf8_on_a_non_utf8_stdout(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Windows redirects stdout as cp1252; Vietnamese log lines must still be written."""
+    raw = io.BytesIO()
+    monkeypatch.setattr(sys, "stdout", io.TextIOWrapper(raw, encoding="cp1252"))
+    root = logging.getLogger()
+    before = list(root.handlers)
+    previous_level = root.level
+    try:
+        configure_logging("INFO")
+        log_event(LOGGER, "qa.answered", question="Doanh thu tháng 3 là bao nhiêu?")
+        sys.stdout.flush()
+    finally:
+        for handler in list(root.handlers):
+            if handler not in before:
+                root.removeHandler(handler)
+        root.setLevel(previous_level)
+
+    assert "Doanh thu tháng 3 là bao nhiêu?" in raw.getvalue().decode("utf-8")
