@@ -20,6 +20,7 @@ from shopilot.config import get_settings
 from shopilot.importing.models import RawTable
 from shopilot.llm.client import LLMError, OpenAIStructuredLLM
 from shopilot.llm.prompts import load_prompt
+from shopilot.observability.logs import log_event
 from shopilot.semantic.metrics import METRICS
 
 SemanticRole = Literal[
@@ -500,7 +501,13 @@ def _apply_llm_fallback(
         ValueError,
         TimeoutError,
     ) as error:
-        logger.warning("Column role fallback failed (%s)", type(error).__name__)
+        log_event(
+            logger,
+            "error",
+            level=logging.WARNING,
+            message="Column role fallback failed",
+            error_type=type(error).__name__,
+        )
         for index in eligible:
             detection = detections[index]
             if detection.role is not None:

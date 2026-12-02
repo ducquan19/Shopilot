@@ -24,6 +24,7 @@ from shopilot.api.schemas import AnswerModel, AnswerRequest
 from shopilot.db.sandbox import SandboxError, open_sandbox
 from shopilot.llm.client import LLMError, StructuredLLM
 from shopilot.llm.prompts import load_prompt
+from shopilot.observability.logs import log_event
 from shopilot.qa.answer_text import write_answer
 from shopilot.qa.execute import Executor, PlanResult
 from shopilot.qa.plan import InvalidPlanError, QueryPlan, validate_plan
@@ -287,14 +288,15 @@ def answer_question(
         OSError,
         ValueError,
     ) as error:
-        LOGGER.warning("qa error question=%r error=%s", question, type(error).__name__)
+        log_event(LOGGER, "error", level=logging.WARNING, error_type=type(error).__name__)
         return _simple(answer_id, "error", ERROR_TEXT, followups=())
     finally:
-        LOGGER.info(
-            "qa answered question=%r outcome=%s ms=%d",
-            question,
-            outcome,
-            (time.perf_counter() - started) * 1000,
+        log_event(
+            LOGGER,
+            "qa.answered",
+            question=question,
+            outcome=outcome,
+            ms=round((time.perf_counter() - started) * 1000),
         )
 
 

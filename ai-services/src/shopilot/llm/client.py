@@ -10,6 +10,7 @@ from openai import OpenAI, OpenAIError
 from pydantic import BaseModel
 
 from shopilot.config import Settings
+from shopilot.observability.logs import log_event
 
 LOGGER = logging.getLogger("shopilot.llm")
 TIMEOUT_SECONDS = 20.0
@@ -53,16 +54,27 @@ class OpenAIStructuredLLM:
                 model=model, instructions=instructions, input=input, text_format=schema
             )
         except OpenAIError as error:
-            LOGGER.warning("llm call failed purpose=%s model=%s", purpose, model)
+            log_event(
+                LOGGER,
+                "llm.call",
+                level=logging.WARNING,
+                purpose=purpose,
+                model=model,
+                ms=round((time.perf_counter() - started) * 1000),
+                ok=False,
+                error_type=type(error).__name__,
+            )
             raise LLMError("model call failed") from error
         usage = response.usage
-        LOGGER.info(
-            "llm call purpose=%s model=%s ms=%d input_tokens=%s output_tokens=%s",
-            purpose,
-            model,
-            (time.perf_counter() - started) * 1000,
-            usage.input_tokens if usage else None,
-            usage.output_tokens if usage else None,
+        log_event(
+            LOGGER,
+            "llm.call",
+            purpose=purpose,
+            model=model,
+            ms=round((time.perf_counter() - started) * 1000),
+            tokens_in=usage.input_tokens if usage else None,
+            tokens_out=usage.output_tokens if usage else None,
+            ok=True,
         )
         parsed = response.output_parsed
         if parsed is None:
