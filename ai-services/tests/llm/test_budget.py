@@ -175,7 +175,7 @@ def test_client_rejects_over_budget_without_calling_openai(tmp_path: Path) -> No
 
 
 @pytest.mark.parametrize(
-    ("purpose", "cap"), [("qa_plan", 1000), ("qa_answer", 600), ("column_role_detection", 1500)]
+    ("purpose", "cap"), [("qa_plan", 2000), ("qa_answer", 1500), ("column_role_detection", 2000)]
 )
 def test_client_passes_max_output_tokens(tmp_path: Path, purpose: str, cap: int) -> None:
     llm, responses = _client(tmp_path)
@@ -191,3 +191,20 @@ def test_client_rejects_long_input(tmp_path: Path) -> None:
     with pytest.raises(LLMError):
         _call(llm, text="x" * (MAX_INPUT_CHARS + 1))
     assert responses.calls == []
+
+
+def test_truncated_output_is_an_llm_error(tmp_path: Path, log_lines: LogLines) -> None:
+    """A reply cut by max_output_tokens fails JSON validation; callers must see LLMError."""
+    llm, responses = _client(tmp_path)
+
+    def truncated(**kwargs: Any) -> Any:
+        responses.calls.append(kwargs)
+        Answer.model_validate_json('{"text": "cut')
+
+    responses.parse = truncated  # type: ignore[method-assign]
+
+    with pytest.raises(LLMError):
+        _call(llm)
+    [line] = [line for line in log_lines() if line.get("event") == "llm.call"]
+    assert line["ok"] is False
+    assert line["error_type"] == "ValidationError"

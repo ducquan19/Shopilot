@@ -123,7 +123,7 @@ A small module `backend/src/lib/rate-limit.ts`: fixed-window counters in a `Map`
 
 - **Daily token budget:** `LLM_DAILY_TOKEN_BUDGET` (default 3 000 000 input+output tokens). `client.py` checks before each call and adds `usage` after it. State is `{date, used}` in `/data/llm_usage.json`, written atomically (temp file + rename), reset when the `Asia/Ho_Chi_Minh` date changes. At 80% it logs `llm.budget warn_80` once; at 100% it raises `LLMBudgetExceeded(LLMError)` without calling OpenAI.
 - **Graceful degradation:** Q&A turns `LLMBudgetExceeded` into an answer of kind `error` with the budget message (5.5); column role detection already falls back to rules on `LLMError`.
-- **Per-call caps:** `max_output_tokens` per purpose (`qa_plan` 1 000, `qa_answer` 600, `column_role_detection` 1 500), and input capped at 30 000 characters (raise `LLMError` above it, never truncate silently mid-JSON).
+- **Per-call caps:** `max_output_tokens` per purpose (`qa_plan` 2 000, `qa_answer` 1 500, `column_role_detection` 2 000, others 1 500; raised from 1 000/600/1 500 after the eval showed cut replies), and the model input (not our prompt) capped at 30 000 characters (raise `LLMError` above it, never truncate silently mid-JSON). A reply cut by the cap fails validation and is an `LLMError`, so Q&A falls back to the template.
 - Existing: 20 s timeout, 1 retry (ADR-0002) unchanged.
 
 ### 5.4 Content guardrails (ai-services Q&A)

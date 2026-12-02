@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Literal, Protocol, TypeVar
 
 from openai import OpenAI, OpenAIError
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from shopilot.config import Settings
 from shopilot.llm.budget import BudgetExhausted, TokenBudget
@@ -21,11 +21,12 @@ LOGGER = logging.getLogger("shopilot.llm")
 TIMEOUT_SECONDS = 20.0
 MAX_RETRIES = 1
 MAX_INPUT_CHARS = 30_000
-DEFAULT_MAX_OUTPUT_TOKENS = 800
+DEFAULT_MAX_OUTPUT_TOKENS = 1500
+# Room for the reply plus the model's own reasoning tokens; a cut reply is an LLMError.
 MAX_OUTPUT_TOKENS: dict[str, int] = {
-    "qa_plan": 1000,
-    "qa_answer": 600,
-    "column_role_detection": 1500,
+    "qa_plan": 2000,
+    "qa_answer": 1500,
+    "column_role_detection": 2000,
 }
 
 Tier = Literal["strong", "fast"]
@@ -87,7 +88,7 @@ class OpenAIStructuredLLM:
                 text_format=schema,
                 max_output_tokens=MAX_OUTPUT_TOKENS.get(purpose, DEFAULT_MAX_OUTPUT_TOKENS),
             )
-        except OpenAIError as error:
+        except (OpenAIError, ValidationError) as error:
             log_event(
                 LOGGER,
                 "llm.call",
