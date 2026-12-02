@@ -15,6 +15,7 @@ Decisions that shape the code. Agents follow every **accepted** ADR whose `scope
 | [ADR-0007](0007-workspace-rulebook.md) | Ask the user about shop-specific data conventions and keep the answers as a workspace rulebook | accepted | `ai-services/src/shopilot/{importing,semantic,catalog,rules}/**` |
 | [ADR-0008](0008-contest-hosting-on-t3-medium.md) | Host the contest deployment on one t3.medium with manual deploys | accepted | `infra/**`, `docs/runbook.md`, `.github/workflows/deploy.yml`, `{frontend,backend,ai-services}/Dockerfile` |
 | [ADR-0009](0009-time-series-recommendations.md) | Add backtested time-series models to strategy recommendations | proposed | `ai-services/src/shopilot/signals/**`, `ai-services/src/shopilot/recommendations/**` |
+| [ADR-0010](0010-deterministic-cell-parsing-and-unparsed-values.md) | Parse cells with deterministic multi-format rules and ask about the cells they cannot read | proposed | `ai-services/src/shopilot/{importing,rules}/**` |
 
 ## Rules
 
