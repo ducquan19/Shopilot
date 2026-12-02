@@ -14,7 +14,7 @@ from openai import OpenAI, OpenAIError
 from pydantic import BaseModel, ValidationError
 
 from shopilot.config import Settings
-from shopilot.llm.budget import BudgetExhausted, TokenBudget
+from shopilot.llm.budget import BudgetExhausted, TokenBudget, budget_path, shared_budget
 from shopilot.observability.logs import log_event
 
 LOGGER = logging.getLogger("shopilot.llm")
@@ -59,8 +59,8 @@ class OpenAIStructuredLLM:
         self._client = sdk or OpenAI(
             api_key=settings.openai_api_key, timeout=TIMEOUT_SECONDS, max_retries=MAX_RETRIES
         )
-        self._budget = budget or TokenBudget(
-            Path(settings.data_root) / "llm_usage.json", settings.llm_daily_token_budget
+        self._budget = budget or shared_budget(
+            budget_path(Path(settings.data_root)), settings.llm_daily_token_budget
         )
         self._models: dict[Tier, str] = {
             "strong": settings.openai_model_strong,

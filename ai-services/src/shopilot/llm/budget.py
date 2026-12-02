@@ -12,6 +12,7 @@ import os
 import threading
 from collections.abc import Callable
 from datetime import date, datetime
+from functools import cache
 from pathlib import Path
 from typing import cast
 from zoneinfo import ZoneInfo
@@ -116,3 +117,14 @@ class TokenBudget:
         log_event(
             LOGGER, "llm.budget", level=level, used=self._used, limit=self._limit, state=state
         )
+
+
+@cache
+def shared_budget(path: Path, limit: int) -> TokenBudget:
+    """One budget per file and process: every client counts against the same total."""
+    return TokenBudget(path, limit)
+
+
+def budget_path(data_root: Path) -> Path:
+    """Under /data/workspaces, the only writable volume of ai-services in production."""
+    return data_root / "workspaces" / ".llm_usage.json"

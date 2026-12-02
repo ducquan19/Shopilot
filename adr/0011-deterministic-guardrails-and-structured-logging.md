@@ -32,7 +32,7 @@ The contest demo is public and "Dùng thử ngay" needs no account, so anyone ca
 
 ## Decision
 1. Backend enforces the limits in `specs/domains.md` §11 with a fixed-window in-memory limiter (`backend/src/lib/rate-limit.ts`) and answers 429 with `Retry-After` and the contract `Error` body.
-2. Every OpenAI call checks a daily token budget persisted in `/data/llm_usage.json` before calling, and records usage after. Over budget, no model is called.
+2. Every OpenAI call checks a daily token budget persisted in `/data/workspaces/.llm_usage.json` before calling, and records usage after. Over budget, no model is called.
 3. Q&A applies the guards of `specs/domains.md` §11 in order: input clean-up, instruction-attack patterns (short-circuit to `out_of_scope`), untrusted-data marking, scope rules in the plan prompt, number check, answer shape check, follow-up check.
 4. All services log one JSON object per line with `ts`, `level`, `service`, `event`, `request_id`, `workspace_id`. Backend creates or accepts `X-Request-ID` (UUID only) and forwards it to ai-services.
 5. Caddy adds security headers and a JSON access log without cookies or authorization headers.

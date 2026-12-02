@@ -83,7 +83,7 @@ LOGS="docker compose --env-file /opt/shopilot/.env -f infra/docker-compose.prod.
 $LOGS backend ai-services | jq -c 'select(.request_id=="<id>")'
 # Today's OpenAI usage and budget warnings
 $LOGS ai-services | jq -c 'select(.event=="llm.call" or .event=="llm.budget")'
-cat /data/llm_usage.json   # {"date": "...", "used": <tokens>}
+cat /data/workspaces/.llm_usage.json   # {"date": "...", "used": <tokens>}
 # Rate-limit hits and locked sign-ins
 $LOGS backend | jq -c 'select(.event=="rate_limit.hit" or .event=="auth.locked")'
 # Guardrails that fired in the chatbot

@@ -156,13 +156,28 @@ def _call(llm: OpenAIStructuredLLM, purpose: str = "qa_plan", text: str = "{}") 
     )
 
 
-def test_client_counts_usage_in_the_data_root_budget(tmp_path: Path) -> None:
+def test_client_counts_usage_in_the_writable_workspaces_volume(tmp_path: Path) -> None:
+    """Only /data/workspaces is mounted writable in production (infra/docker-compose.prod.yml)."""
+    (tmp_path / "workspaces").mkdir()
     llm, _ = _client(tmp_path)
 
     _call(llm)
 
-    stored = json.loads((tmp_path / "llm_usage.json").read_text(encoding="utf-8"))
+    stored = json.loads((tmp_path / "workspaces" / ".llm_usage.json").read_text(encoding="utf-8"))
     assert stored["used"] == 50
+
+
+def test_clients_in_one_process_share_one_budget(tmp_path: Path) -> None:
+    """Role detection builds its own client per call; its tokens must count against Q&A's."""
+    (tmp_path / "workspaces").mkdir()
+    first, _ = _client(tmp_path, limit=100)
+    second, _ = _client(tmp_path, limit=100)
+
+    _call(first)
+    _call(second)
+
+    with pytest.raises(LLMBudgetExceeded):
+        _call(first)
 
 
 def test_client_rejects_over_budget_without_calling_openai(tmp_path: Path) -> None:
