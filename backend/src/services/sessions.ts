@@ -75,5 +75,6 @@ export function requireSession(
       return;
     }
     request.session = session;
+    request.log = request.log.child({ workspace_id: session.workspaceId });
   };
 }

@@ -12,6 +12,7 @@ import { createDrizzleClient } from "../db/client.ts";
 import { sessions, users, workspaces } from "../db/schema.ts";
 import { hashPassword, verifyPassword } from "../services/passwords.ts";
 import { hashSessionToken } from "../services/sessions.ts";
+import { emailHash } from "../lib/logger.ts";
 
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 /** A temporary workspace is deleted after 7 days of inactivity (specs/user-roles.md). */
@@ -283,6 +284,10 @@ export async function registerAuthRoutes(
       .limit(1);
 
     if (!user || !(await verifyPassword(user.passwordHash, credentials.data.password))) {
+      request.log.info(
+        { email_hash: emailHash(credentials.data.email), ip: request.ip },
+        "auth.login_failed",
+      );
       return reply
         .code(401)
         .send(errorResponse("INVALID_CREDENTIALS", "Email hoặc mật khẩu không đúng"));
