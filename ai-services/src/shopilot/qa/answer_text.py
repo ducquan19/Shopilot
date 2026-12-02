@@ -25,10 +25,16 @@ from shopilot.formatting import (
 from shopilot.llm.client import LLMError, StructuredLLM
 from shopilot.llm.prompts import load_prompt
 from shopilot.qa.execute import Column, PlanResult, period_text
+from shopilot.qa.guards import (
+    ANSWER_MAX_CHARS,
+    FOLLOWUP_MAX_CHARS,
+    output_problems,
+    untrusted,
+)
 from shopilot.qa.time import Anchor
 from shopilot.semantic.metrics import METRICS
 
-PROMPT = "qa_answer.v1"
+PROMPT = "qa_answer.v2"
 MAX_RESULT_ROWS_TO_LLM = 200
 MAX_FOLLOWUPS = 3
 _NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
@@ -61,7 +67,9 @@ def _column_format(result: PlanResult, column: Column) -> str:
 def build_facts(question: str, result: PlanResult, anchor: Anchor) -> dict[str, Any]:
     rows = [
         {
-            column.label: format_cell(row.get(column.key), _column_format(result, column))
+            untrusted(column.label): untrusted(
+                format_cell(row.get(column.key), _column_format(result, column))
+            )
             for column in result.columns
         }
         for row in result.rows[:MAX_RESULT_ROWS_TO_LLM]
@@ -94,10 +102,10 @@ def build_facts(question: str, result: PlanResult, anchor: Anchor) -> dict[str, 
             for p in result.periods
         ],
         "metrics": [METRICS[code].label for code in result.metrics],
-        "rows": rows,
+        # Cells and notes can carry text from the user's files: data, never instructions.
+        "untrusted_data": {"rows": rows, "notes": [untrusted(note) for note in result.notes]},
         "row_count": len(result.rows),
         "comparisons": comparisons,
-        "notes": result.notes,
         "is_estimate": result.is_estimate,
     }
 
@@ -210,10 +218,40 @@ def template_text(result: PlanResult) -> str:
     return body
 
 
+def _followup_number_ok(token: str, allowed: set[Decimal]) -> bool:
+    """Follow-ups are questions: calendar references ("tháng 7/2026") are fine, values are not."""
+    value = _to_decimal(token)
+    if value is None:
+        return False
+    return value in allowed or (value == int(value) and (0 < value <= 31 or 2000 <= value <= 2100))
+
+
+def safe_followups(followups: list[str], allowed: set[Decimal], fired: list[str]) -> list[str]:
+    kept: list[str] = []
+    for followup in (f.strip() for f in followups):
+        if not followup:
+            continue
+        if (
+            len(followup) <= FOLLOWUP_MAX_CHARS
+            and not output_problems(followup, max_chars=FOLLOWUP_MAX_CHARS)
+            and all(_followup_number_ok(token, allowed) for token in _NUMBER.findall(followup))
+        ):
+            kept.append(followup)
+        elif "followup_check" not in fired:
+            fired.append("followup_check")
+    return kept[:MAX_FOLLOWUPS]
+
+
 def write_answer(
-    llm: StructuredLLM | None, question: str, result: PlanResult, anchor: Anchor
+    llm: StructuredLLM | None,
+    question: str,
+    result: PlanResult,
+    anchor: Anchor,
+    *,
+    fired: list[str] | None = None,
 ) -> tuple[str, list[str], bool]:
-    """Return (text, followups, verified_by_model)."""
+    """Return (text, followups, verified_by_model); guard names that fired go into `fired`."""
+    fired = fired if fired is not None else []
     facts = build_facts(question, result, anchor)
     if llm is None:
         return template_text(result), [], False
@@ -231,7 +269,19 @@ def write_answer(
             )
         except LLMError:
             break
-        followups = [f.strip() for f in draft.followups if f.strip()][:MAX_FOLLOWUPS]
-        if draft.text.strip() and numbers_are_verified(draft.text, allowed):
-            return draft.text.strip(), followups, True
+        text = draft.text.strip()
+        if not text:
+            continue
+        if not numbers_are_verified(text, allowed):
+            _note(fired, "number_check")
+            continue
+        if output_problems(text, max_chars=ANSWER_MAX_CHARS):
+            _note(fired, "output_shape")
+            continue
+        return text, safe_followups(draft.followups, allowed, fired), True
     return template_text(result), [], False
+
+
+def _note(fired: list[str], guard: str) -> None:
+    if guard not in fired:
+        fired.append(guard)

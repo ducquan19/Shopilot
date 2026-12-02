@@ -155,6 +155,26 @@ describe("UploadView (F03)", () => {
     );
   });
 
+  it("shows the rate-limit message when uploading too often", async () => {
+    server.use(
+      http.post("*/api/v1/imports", () =>
+        HttpResponse.json(
+          {
+            code: "RATE_LIMITED",
+            message: "Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút.",
+          },
+          { status: 429 },
+        ),
+      ),
+    );
+    const container = renderUpload();
+    pick(container, [file("tiktok-orders.csv")]);
+    fireEvent.click(screen.getByRole("button", { name: "Bắt đầu nhập" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút.",
+    );
+  });
+
   it("shows “Có lỗi, vui lòng thử lại” on an unexpected error", async () => {
     server.use(http.post("*/api/v1/imports", () => HttpResponse.text("boom", { status: 500 })));
     const container = renderUpload();

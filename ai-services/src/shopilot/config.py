@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     openai_api_key: str = ""
     openai_model_strong: str = ""
     openai_model_fast: str = ""
+    llm_daily_token_budget: int = 3_000_000
     model_config = SettingsConfigDict(
         env_prefix="",
         case_sensitive=False,

@@ -1,5 +1,7 @@
 import type { components } from "@shopilot/api-types";
 
+import { withRequestId } from "../lib/request-context.ts";
+
 type Answer = components["schemas"]["Answer"];
 type AnswerRequest = components["schemas"]["AnswerRequest"];
 type RowSet = components["schemas"]["RowSet"];
@@ -30,7 +32,7 @@ export function createAiServicesChatClient(
         new URL(`/internal/v1/workspaces/${workspaceId}/answers`, baseUrl),
         {
           method: "POST",
-          headers,
+          headers: withRequestId(headers),
           body: JSON.stringify(request),
           signal: AbortSignal.timeout(timeoutMs),
         },
@@ -48,7 +50,7 @@ export function createAiServicesChatClient(
           `/internal/v1/workspaces/${workspaceId}/answers/${encodeURIComponent(answerId)}/source-rows`,
           baseUrl,
         ),
-        { headers, signal: AbortSignal.timeout(10_000) },
+        { headers: withRequestId(headers), signal: AbortSignal.timeout(10_000) },
       );
       if (response.status === 404) return null;
       if (!response.ok) throw new Error("AI_SERVICES_SOURCE_ROWS_FAILED");

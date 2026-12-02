@@ -11,6 +11,7 @@ import { AnswerLoading } from "@/components/ui/answer-card";
 import { CalculationPanel } from "@/components/ui/calculation-panel";
 import { Button } from "@/components/ui/button";
 import { ChatUserBubble } from "@/components/ui/chat-user-bubble";
+import { userMessage } from "@/lib/api-errors";
 import { EASE_BOARD, PANEL_DURATION } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -96,9 +97,13 @@ export function ChatView({ conversationId = null, initialTurns = [] }: ChatViewP
         setTurns((current) =>
           current.map((turn) => (turn.key === key ? { ...turn, status: "done", message } : turn)),
         ),
-      onError: () =>
+      onError: (error) =>
         setTurns((current) =>
-          current.map((turn) => (turn.key === key ? { ...turn, status: "failed" } : turn)),
+          current.map((turn) =>
+            turn.key === key
+              ? { ...turn, status: "failed", errorMessage: userMessage(error) }
+              : turn,
+          ),
         ),
     });
   };
@@ -153,7 +158,10 @@ export function ChatView({ conversationId = null, initialTurns = [] }: ChatViewP
                   ) : null}
                   {turn.status === "failed" ? (
                     <div className={fresh ? "answer-enter" : undefined}>
-                      <AnswerFailed onRetry={() => send(turn.question, turn.key)} />
+                      <AnswerFailed
+                        message={turn.errorMessage}
+                        onRetry={() => send(turn.question, turn.key)}
+                      />
                     </div>
                   ) : null}
                   {turn.status === "done" && turn.message ? (

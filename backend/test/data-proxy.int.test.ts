@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { createAiServicesProxyClient } from "../src/clients/ai-services.ts";
 import type { AppConfig } from "../src/config.ts";
+import { RateLimiter } from "../src/lib/rate-limit.ts";
 import { dataPaths, registerDataProxyRoutes } from "../src/routes/data-proxy.ts";
 
 const workspaceId = "1c8d7461-84ee-421c-884c-fc7bdf7c7f77";
@@ -58,6 +59,7 @@ async function makeApp(baseUrl: string, authenticated = true) {
   });
   await registerDataProxyRoutes(app, {
     aiServices: createAiServicesProxyClient(baseUrl, config.INTERNAL_TOKEN),
+    rateLimiter: new RateLimiter(),
   });
   return app;
 }

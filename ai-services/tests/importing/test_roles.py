@@ -246,10 +246,10 @@ def test_llm_fallback_sends_only_names_and_at_most_five_samples(
 
     staged = stage_table(table, staged_table_id="staged-1")
 
-    payload = json.loads(cast(str, captured["input"]))
+    payload = json.loads(cast(str, captured["input"]))["untrusted_data"]
     assert captured["tier"] == "fast"
     assert captured["schema"] is RoleDetectionResponse
-    assert captured["instructions"] == roles.load_prompt("column-role-detection-v1")
+    assert captured["instructions"] == roles.load_prompt("column-role-detection-v2")
     assert captured["purpose"] == "column_role_detection"
     assert payload == {
         "columns": [
@@ -621,3 +621,13 @@ def test_two_time_columns_are_left_to_the_user(monkeypatch: pytest.MonkeyPatch) 
     assert time.detected_role == "event_time"
     assert created.detected_role is None and created.candidate_for == ["event_time"]
     assert staged.requires_confirmation
+
+
+def test_role_payload_marks_samples_as_untrusted() -> None:
+    payload = json.loads(
+        roles.role_payload([{"name": "Ghi chú", "samples": ["x" * 200, 15000, None]}])
+    )
+    [column] = payload["untrusted_data"]["columns"]
+    assert column["name"] == "Ghi chú"
+    assert column["samples"] == ["x" * 80 + "…", 15000, None]
+    assert set(payload) == {"untrusted_data"}

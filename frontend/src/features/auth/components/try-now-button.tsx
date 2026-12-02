@@ -3,7 +3,7 @@
 import { Loader2Icon } from "lucide-react";
 
 import { Button, type ButtonProps } from "@/components/ui/button";
-import { GENERIC_ERROR_MESSAGE } from "@/lib/api-errors";
+import { userMessage } from "@/lib/api-errors";
 import { cn } from "@/lib/utils";
 
 import { useTryNow } from "../hooks/use-auth-mutations";
@@ -34,7 +34,7 @@ export function TryNowButton({
       </Button>
       {tryNow.isError ? (
         <p role="alert" className="text-label-md text-danger">
-          {GENERIC_ERROR_MESSAGE}
+          {userMessage(tryNow.error)}
         </p>
       ) : caption ? (
         <p className="text-label-md text-on-surface-muted">{caption}</p>

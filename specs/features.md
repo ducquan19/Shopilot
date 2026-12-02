@@ -33,6 +33,7 @@ Detailed business rules are in `domains.md`; roles and permissions are in `user-
 - Sign up asks for the password twice ("Xác nhận mật khẩu"). If the two do not match, the form shows "Mật khẩu xác nhận không khớp" and nothing is sent; the API still takes only email + password.
 - After sign-up, the user is signed in automatically, an empty workspace is created, and the user goes to the upload screen.
 - A failed sign-in shows "Email hoặc mật khẩu không đúng" (incorrect email or password).
+- After 5 failed sign-ins for one email from one IP within 15 minutes, sign-in is locked for the rest of the window and shows "Bạn đã nhập sai quá nhiều lần. Vui lòng thử lại sau 15 phút." Other limits (`domains.md` section 11) show "Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút."
 - Sign out is available on every page.
 
 ### F02 - Try with sample data
@@ -40,10 +41,12 @@ Detailed business rules are in `domains.md`; roles and permissions are in `user-
 - Signing in with the fixed demo account also gets a new temporary workspace.
 - Sample dataset: a POS export (≥ 12 months, an order table linked to line tables, plus reference tables such as products and customers) and a small online-orders file from a second channel. At least 1 Excel and 1 CSV file; at least 4 products whose names differ between the two sources. The data must trigger at least 5 signal types from `domains.md` section 9.
 - The banner "Bạn đang dùng dữ liệu mẫu" (you are using sample data) is always visible.
+- "Dùng thử ngay" is limited per IP (`domains.md` section 11); over the limit it shows "Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút."
 - The chatbot shows 4 suggested questions that can be answered from the sample data.
 
 ### F03 - Upload data
 - Drag and drop or pick files, following the formats and limits in `domains.md` section 4. A file with a wrong format or over the limits shows a per-file error; the other files are still imported.
+- Uploads are limited to 20 per hour per workspace; over the limit the upload shows "Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút."
 - The user names the source of each file (defaults to the file name).
 - Shows progress. When done, it reports per table: rows added, overwritten, skipped (with reasons), and the time range covered.
 - A 20 MB file finishes processing in < 60 seconds.
@@ -74,6 +77,7 @@ Detailed business rules are in `domains.md`; roles and permissions are in `user-
 - Each answer has: a short paragraph with the numbers, a table or chart when the result has ≥ 2 rows, the anchor date used, and 2–3 suggested follow-up questions.
 - Charts: line chart for time series; bar chart for comparing groups (≤ 12 groups); otherwise a table.
 - Shows "đang phân tích…" (analyzing…) while processing. On a system error, show "Có lỗi, vui lòng thử lại" (an error occurred, please try again), never a technical error.
+- Questions are limited per workspace (`domains.md` section 11): over 10 per minute the turn shows "Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút."; over 100 per day it shows "Bạn đã dùng hết lượt hỏi hôm nay. Vui lòng quay lại vào ngày mai." When the daily OpenAI budget is used up, the answer is "Shopilot đang tạm hết lượt trả lời hôm nay. Vui lòng thử lại sau." Guardrails in section 11 apply to every answer.
 - p90 answer time < 10 seconds.
 - Must answer at least these correctly: "Tổng doanh thu tháng vừa rồi là bao nhiêu?" (total revenue last month?), "Doanh thu tháng 2 là bao nhiêu?" (revenue in February?), "Tháng vừa rồi doanh thu cao hơn tháng 2 bao nhiêu?" (how much higher was last month's revenue than February's?), "Top 5 sản phẩm bán chạy quý này?" (top 5 best-selling products this quarter?), then "Thế còn quý trước?" (what about last quarter?).
 

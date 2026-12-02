@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import os
 import shutil
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
@@ -30,6 +31,7 @@ from shopilot.api.schemas import (
 from shopilot.db.connection import connect
 from shopilot.jobs.clean_staged import clean_staged_files
 from shopilot.llm.client import LLMError, OpenAIStructuredLLM, StructuredLLM
+from shopilot.observability.logs import configure_logging, request_context
 from shopilot.overview.service import overview, parse_period
 from shopilot.qa.service import (
     STARTER_QUESTIONS,
@@ -86,6 +88,8 @@ def create_app(
                 pass
 
     app = FastAPI(title="Shopilot ai-services", version="1.0.0", lifespan=lifespan)
+    configure_logging(os.environ.get("LOG_LEVEL", "INFO"))
+    app.middleware("http")(request_context)
     llm_holder: list[StructuredLLM | None] = [llm]
 
     def get_llm() -> StructuredLLM | None:

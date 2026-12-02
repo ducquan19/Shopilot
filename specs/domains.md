@@ -245,3 +245,34 @@ Every answer states the anchor used. If rule 1 applies but data only goes up to 
 
 - A set of ≥ 50 questions on the sample workspace. Each question has an anchor date, an expected numeric answer, an expected period, and a category (lookup, relative time, comparison, ranking, multi-filter, follow-up, colloquial phrasing, no data).
 - A question counts as correct when the number is within 0.1% (or 1đ) and the period is right. For no-data questions, correct means the chatbot reports not found.
+
+## 11. Abuse limits and guardrails
+
+Decided in [ADR-0011](../adr/0011-deterministic-guardrails-and-structured-logging.md). The client IP is the one Caddy forwards. Days run 00:00–24:00 `Asia/Ho_Chi_Minh`. Counters live in memory and reset when the backend restarts.
+
+| Rule | Counted per | Limit | Response (HTTP 429, `Retry-After`) |
+|---|---|---|---|
+| Failed sign-ins | email + IP | 5 failures / 15 min; a success resets it. While locked, the password is not checked | `TOO_MANY_LOGIN_ATTEMPTS` "Bạn đã nhập sai quá nhiều lần. Vui lòng thử lại sau 15 phút." |
+| Sign-in attempts | IP | 30 / 15 min | `RATE_LIMITED` |
+| Sign-ups | IP | 60 / hour (loose on purpose: a judging room shares one IP) | `RATE_LIMITED` |
+| "Dùng thử ngay" | IP | 60 / hour (loose on purpose: a judging room shares one IP) | `RATE_LIMITED` |
+| Questions, burst | workspace | 10 / minute | `RATE_LIMITED` |
+| Questions, daily | workspace | 100 / day | `QUESTION_QUOTA_EXCEEDED` "Bạn đã dùng hết lượt hỏi hôm nay. Vui lòng quay lại vào ngày mai." |
+| Uploads | workspace | 20 / hour | `RATE_LIMITED` |
+| Any `/api/v1/*` request | IP | 600 / minute | `RATE_LIMITED` |
+
+`RATE_LIMITED` message: "Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút." Question limits count every valid question, whatever the answer kind.
+
+**OpenAI budget.** All model calls share a daily token budget (`LLM_DAILY_TOKEN_BUDGET`, default 3,000,000 input + output tokens) that survives restarts. When it is used up, no model is called until the next day: the chatbot answers with kind `error` and "Shopilot đang tạm hết lượt trả lời hôm nay. Vui lòng thử lại sau."; column role detection uses the rules only. Each call also has an output-token cap and a 30,000-character input cap.
+
+**Chatbot guardrails** (applied in this order; none adds a model call):
+
+| Guard | Rule | When it fires |
+|---|---|---|
+| Input clean-up | Control and zero-width characters removed, spaces collapsed | always, silently |
+| Instruction attack | The question clearly tries to override instructions ("bỏ qua hướng dẫn", "ignore previous instructions", "system prompt", "hãy đóng vai"…) | answered as unrelated (section 8 message) without calling the model |
+| Untrusted data | Every value from uploaded files sent to the model is marked as data, never instructions, and cut to 80 characters | always |
+| Scope | The plan's `out_of_scope` covers code requests, role-play, opinions or advice not based on the shop's data, questions about the assistant, other shops | section 8 message |
+| Numbers | Section 8 rule | retry once, then the result table |
+| Answer shape | ≤ 1,200 characters; no links or email addresses; no code or HTML; no talk about instructions | retry once, then the result table |
+| Suggested follow-ups | Each ≤ 120 characters, at most 3, same number and shape checks | the failing ones are dropped |

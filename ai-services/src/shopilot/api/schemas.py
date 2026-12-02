@@ -43,6 +43,9 @@ class Code(Enum):
     missing_answer = "MISSING_ANSWER"
     invalid_answer = "INVALID_ANSWER"
     invalid_group_status = "INVALID_GROUP_STATUS"
+    too_many_login_attempts = "TOO_MANY_LOGIN_ATTEMPTS"
+    rate_limited = "RATE_LIMITED"
+    question_quota_exceeded = "QUESTION_QUOTA_EXCEEDED"
     internal_error = "INTERNAL_ERROR"
 
 

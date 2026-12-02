@@ -2,6 +2,7 @@ import type { FastifyInstance } from "fastify";
 import type { paths } from "@shopilot/api-types";
 
 import type { AiServicesProxyClient } from "../clients/ai-services.ts";
+import { type RateLimiter, sendTooManyRequests } from "../lib/rate-limit.ts";
 
 const multipartForwards = new WeakMap<object, Promise<Response>>();
 
@@ -69,7 +70,7 @@ function proxyHeaders(request: {
 
 export async function registerDataProxyRoutes(
   app: FastifyInstance,
-  dependencies: { aiServices: AiServicesProxyClient },
+  dependencies: { aiServices: AiServicesProxyClient; rateLimiter: RateLimiter },
 ): Promise<void> {
   if (!app.hasContentTypeParser("multipart/form-data")) {
     app.addContentTypeParser(
@@ -78,11 +79,13 @@ export async function registerDataProxyRoutes(
       (_request, _payload, done) => done(null, undefined),
     );
   }
-  app.addHook("onRequest", async (request) => {
+  app.addHook("onRequest", async (request, reply) => {
     const path = request.url.split("?", 1)[0] ?? "";
     if (request.method.toUpperCase() !== "POST" || path !== "/api/v1/imports") return;
     const session = request.session;
     if (!session) return;
+    const decision = dependencies.rateLimiter.hit("upload", session.workspaceId);
+    if (!decision.allowed) return sendTooManyRequests(request, reply, "upload", decision);
     const forwarding = dependencies.aiServices.forward({
       method: "POST",
       url: request.url,

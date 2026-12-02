@@ -1,6 +1,7 @@
 import { request as httpRequest } from "node:http";
 import { Readable } from "node:stream";
 import type { paths } from "@shopilot/api-types";
+import { currentRequestId, withRequestId } from "../lib/request-context.ts";
 
 export interface AiServicesHealthClient {
   checkHealth(): Promise<boolean>;
@@ -41,7 +42,7 @@ export function createAiServicesClient(
           fetch: (request) => fetch(request, { signal: AbortSignal.timeout(2_000) }),
         });
         const { response } = await client.GET("/internal/health", {
-          headers: { "X-Internal-Token": internalToken },
+          headers: withRequestId({ "X-Internal-Token": internalToken }),
         });
         return response.ok;
       } catch {
@@ -52,7 +53,7 @@ export function createAiServicesClient(
       try {
         const response = await fetch(new URL(`/internal/v1/workspaces/${workspaceId}`, baseUrl), {
           method: "PUT",
-          headers: { "X-Internal-Token": internalToken },
+          headers: withRequestId({ "X-Internal-Token": internalToken }),
           signal: AbortSignal.timeout(10_000),
         });
         if (!response.ok) throw new Error("AI_SERVICES_WORKSPACE_INIT_FAILED");
@@ -64,7 +65,7 @@ export function createAiServicesClient(
       try {
         const response = await fetch(new URL(`/internal/v1/workspaces/${workspaceId}`, baseUrl), {
           method: "DELETE",
-          headers: { "X-Internal-Token": internalToken },
+          headers: withRequestId({ "X-Internal-Token": internalToken }),
           signal: AbortSignal.timeout(30_000),
         });
         if (response.status !== 204) throw new Error("AI_SERVICES_WORKSPACE_DELETE_FAILED");
@@ -79,7 +80,7 @@ export function createAiServicesClient(
           new URL(`/internal/v1/workspaces/${workspaceId}/clone-sample`, baseUrl),
           {
             method: "POST",
-            headers: { "X-Internal-Token": internalToken },
+            headers: withRequestId({ "X-Internal-Token": internalToken }),
             signal: AbortSignal.timeout(10_000),
           },
         );
@@ -95,7 +96,7 @@ export function createAiServicesClient(
         const response = await fetch(
           new URL(`/internal/v1/workspaces/${workspaceId}/status`, baseUrl),
           {
-            headers: { "X-Internal-Token": internalToken },
+            headers: withRequestId({ "X-Internal-Token": internalToken }),
             signal: AbortSignal.timeout(10_000),
           },
         );
@@ -133,6 +134,9 @@ export function createAiServicesProxyClient(
       headers.delete("content-length");
       headers.delete("transfer-encoding");
       headers.set("X-Internal-Token", internalToken);
+      headers.delete("x-request-id");
+      const requestId = currentRequestId();
+      if (requestId) headers.set("X-Request-ID", requestId);
       try {
         if (input.upload) {
           const transport =

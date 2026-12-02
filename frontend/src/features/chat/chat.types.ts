@@ -16,4 +16,6 @@ export type Turn = {
   question: string;
   status: "pending" | "done" | "failed";
   message?: Message;
+  /** Shown on a failed turn: a rate-limit message or the generic one. */
+  errorMessage?: string;
 };

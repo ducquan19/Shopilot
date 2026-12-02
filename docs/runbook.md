@@ -73,6 +73,26 @@ docker compose --env-file /opt/shopilot/.env -f infra/docker-compose.prod.yml re
 
 Replace `backend` with the service to restart. Check status and HTTPS health after restarting. Container logs rotate at 3 files of 10 MB per service.
 
+## Logs, limits and the OpenAI budget
+
+Every service writes one JSON object per line with `service`, `event`, `request_id` and `workspace_id` (event list: `docs/superpowers/specs/2026-12-02-logging-guardrails-design.md` §5.1). Logs never contain uploaded data, query results or answer text. Each browser response carries `X-Request-ID`; ask the user for it (browser dev tools → Network) when they report a problem.
+
+```sh
+LOGS="docker compose --env-file /opt/shopilot/.env -f infra/docker-compose.prod.yml logs --no-log-prefix"
+# Everything one request did, in backend and ai-services
+$LOGS backend ai-services | jq -c 'select(.request_id=="<id>")'
+# Today's OpenAI usage and budget warnings
+$LOGS ai-services | jq -c 'select(.event=="llm.call" or .event=="llm.budget")'
+cat /data/workspaces/.llm_usage.json   # {"date": "...", "used": <tokens>}
+# Rate-limit hits and locked sign-ins
+$LOGS backend | jq -c 'select(.event=="rate_limit.hit" or .event=="auth.locked")'
+# Guardrails that fired in the chatbot
+$LOGS ai-services | jq -c 'select(.event=="qa.guard")'
+```
+
+- **Budget used up** (chat answers "Shopilot đang tạm hết lượt trả lời hôm nay…"): raise `LLM_DAILY_TOKEN_BUDGET` in `/opt/shopilot/.env`, then `up -d ai-services`. It resets at 00:00 Vietnam time.
+- **Limits** are in `backend/src/lib/rate-limit.ts` (`specs/domains.md` §11). Counters are in memory: restarting the backend clears every lock and quota.
+
 ## Cost control (20 USD AWS credit)
 
 - The host runs 24/7 from 03/12 to after the final on 11/12 (about 11 days, about 16.5 to 17 USD with the instance, public IPv4, 30 GB EBS and snapshots; see ADR-0008). AWS Budgets alerts are set at 10, 14 and 17 USD. Check the Billing console once a day.

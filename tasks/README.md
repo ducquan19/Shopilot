@@ -120,6 +120,7 @@ Plan: 29/11 foundation · 30/11 data in · 01/12 answers and recommendations · 
 | SHP-033 | Workspace rulebook (detectors, storage, API) | F04, F06, F08 | ai-services | A, B | P0 | 006, 009 | 01/12 | in_review |
 | SHP-034 | Data questions in F04 and "Quy tắc dữ liệu" tab | F04, F06, F08 | frontend | B | P0 | 026, 031 (MSW until 033) | 01/12 | done |
 | SHP-036 | MSW mocks and landing on the POS sample numbers | F02, F09, F07, F10 | frontend | B | P0 | 003, 034 | 30/11 | done |
+| SHP-039 | Structured logs, abuse limits and chatbot guardrails | F01, F02, F03, F07 | all | A | P0 | 004, 012, 027 | 02/12 | in_review |
 | SHP-022 | Conversation history UI | F11 | frontend | B | P1 | 013, 029 | after P0 | done |
 | SHP-023 | Recommendation feedback | F12 | ai-services, frontend | B | P1 | 017, 018 | after P0 | done |
 

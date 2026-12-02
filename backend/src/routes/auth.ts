@@ -12,6 +12,8 @@ import { createDrizzleClient } from "../db/client.ts";
 import { sessions, users, workspaces } from "../db/schema.ts";
 import { hashPassword, verifyPassword } from "../services/passwords.ts";
 import { hashSessionToken } from "../services/sessions.ts";
+import { emailHash } from "../lib/logger.ts";
+import { type RateLimiter, sendTooManyRequests } from "../lib/rate-limit.ts";
 
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 /** A temporary workspace is deleted after 7 days of inactivity (specs/user-roles.md). */
@@ -31,6 +33,7 @@ interface AuthDependencies {
   pool: Pool;
   aiServices: AiServicesWorkspaceClient;
   config: AppConfig;
+  rateLimiter: RateLimiter;
 }
 
 function validationDetails(error: z.ZodError): Array<{ field: string; message: string }> {
@@ -176,6 +179,8 @@ export async function registerAuthRoutes(
   }
 
   app.post("/api/v1/auth/demo", async (request, reply) => {
+    const decision = dependencies.rateLimiter.hit("demo_ip", request.ip);
+    if (!decision.allowed) return sendTooManyRequests(request, reply, "demo_ip", decision);
     try {
       const { me, sessionToken } = await startDemo();
       reply.setCookie("shopilot_session", sessionToken, sessionCookieOptions(dependencies.config));
@@ -189,6 +194,8 @@ export async function registerAuthRoutes(
   });
 
   app.post("/api/v1/auth/signup", async (request, reply) => {
+    const decision = dependencies.rateLimiter.hit("signup_ip", request.ip);
+    if (!decision.allowed) return sendTooManyRequests(request, reply, "signup_ip", decision);
     const credentials = parseCredentials(request.body);
     if (!credentials.success) {
       return reply.code(400).send({
@@ -253,6 +260,20 @@ export async function registerAuthRoutes(
       });
     }
 
+    // specs/domains.md §11: a locked email + IP is refused before the user or password is read.
+    const { rateLimiter } = dependencies;
+    const failKey = `${request.ip}|${credentials.data.email.trim().toLowerCase()}`;
+    const lock = rateLimiter.peek("login_fail", failKey);
+    if (!lock.allowed) {
+      request.log.info(
+        { email_hash: emailHash(credentials.data.email), ip: request.ip },
+        "auth.locked",
+      );
+      return sendTooManyRequests(request, reply, "login_fail", lock);
+    }
+    const attempt = rateLimiter.hit("login_ip", request.ip);
+    if (!attempt.allowed) return sendTooManyRequests(request, reply, "login_ip", attempt);
+
     // The fixed demo account gets a new temporary workspace on each sign-in (F02).
     if (isDemoAccount(dependencies.config, credentials.data)) {
       try {
@@ -283,6 +304,11 @@ export async function registerAuthRoutes(
       .limit(1);
 
     if (!user || !(await verifyPassword(user.passwordHash, credentials.data.password))) {
+      request.log.info(
+        { email_hash: emailHash(credentials.data.email), ip: request.ip },
+        "auth.login_failed",
+      );
+      rateLimiter.hit("login_fail", failKey);
       return reply
         .code(401)
         .send(errorResponse("INVALID_CREDENTIALS", "Email hoặc mật khẩu không đúng"));
@@ -322,6 +348,7 @@ export async function registerAuthRoutes(
       userId: user.id,
       expiresAt: new Date(Date.now() + SESSION_TTL_MS),
     });
+    rateLimiter.reset("login_fail", failKey);
     reply.setCookie("shopilot_session", sessionToken, sessionCookieOptions(dependencies.config));
     return reply
       .code(200)

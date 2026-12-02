@@ -1,6 +1,7 @@
 import Fastify from "fastify";
 
 import { createAiServicesProxyClient } from "../src/clients/ai-services.ts";
+import { RateLimiter } from "../src/lib/rate-limit.ts";
 import { registerDataProxyRoutes } from "../src/routes/data-proxy.ts";
 
 const aiServicesUrl = process.argv[2];
@@ -26,6 +27,7 @@ const monitor = setInterval(() => {
 }, 2);
 await registerDataProxyRoutes(app, {
   aiServices: createAiServicesProxyClient(aiServicesUrl, internalToken),
+  rateLimiter: new RateLimiter(),
 });
 app.get("/__test/memory/arm", async () => {
   baselineRss = process.memoryUsage().rss;

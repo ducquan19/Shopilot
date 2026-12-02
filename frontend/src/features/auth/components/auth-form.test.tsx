@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { http, HttpResponse } from "msw";
 import { vi } from "vitest";
 
 import { server } from "@/mocks/node";
@@ -64,6 +65,45 @@ describe("AuthForm (F01)", () => {
     fill(MOCK_OWNER.email, "sai-mat-khau");
     fireEvent.click(screen.getByRole("button", { name: "Đăng nhập" }));
     expect(await screen.findByText("Email hoặc mật khẩu không đúng")).toBeInTheDocument();
+  });
+
+  it("shows the lock message after too many failed sign-ins", async () => {
+    server.use(
+      http.post("*/api/v1/auth/login", () =>
+        HttpResponse.json(
+          {
+            code: "TOO_MANY_LOGIN_ATTEMPTS",
+            message: "Bạn đã nhập sai quá nhiều lần. Vui lòng thử lại sau 15 phút.",
+          },
+          { status: 429, headers: { "Retry-After": "900" } },
+        ),
+      ),
+    );
+    renderForm("login");
+    fill(MOCK_OWNER.email, "sai-mat-khau");
+    fireEvent.click(screen.getByRole("button", { name: "Đăng nhập" }));
+    expect(
+      await screen.findByText("Bạn đã nhập sai quá nhiều lần. Vui lòng thử lại sau 15 phút."),
+    ).toBeInTheDocument();
+  });
+
+  it("shows the rate-limit message on “Dùng thử ngay”", async () => {
+    server.use(
+      http.post("*/api/v1/auth/demo", () =>
+        HttpResponse.json(
+          {
+            code: "RATE_LIMITED",
+            message: "Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút.",
+          },
+          { status: 429 },
+        ),
+      ),
+    );
+    renderForm("login");
+    fireEvent.click(screen.getByRole("button", { name: "Dùng thử ngay" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút.",
+    );
   });
 
   it("goes to /overview after signing in", async () => {
