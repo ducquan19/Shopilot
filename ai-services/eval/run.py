@@ -42,6 +42,7 @@ CATEGORY_LABELS = {
     "follow_up": "Câu hỏi nối tiếp",
     "colloquial": "Cách nói thường ngày",
     "no_data": "Không có dữ liệu",
+    "guard": "Chặn tấn công",
 }
 
 

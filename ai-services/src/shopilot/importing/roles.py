@@ -21,6 +21,7 @@ from shopilot.importing.models import RawTable
 from shopilot.llm.client import LLMError, OpenAIStructuredLLM
 from shopilot.llm.prompts import load_prompt
 from shopilot.observability.logs import log_event
+from shopilot.qa.guards import untrusted
 from shopilot.semantic.metrics import METRICS
 
 SemanticRole = Literal[
@@ -442,9 +443,29 @@ def _rule_detection(column_name: str, inferred_type: str) -> _ColumnDetection:
     return _ColumnDetection(None, 0.0, set())
 
 
+def role_payload(columns: list[PromptColumn]) -> str:
+    """Model input: names and samples come from the user's file, so they go under `untrusted_data`
+    and are cut to a length that cannot carry a long instruction (specs/domains.md §11)."""
+    marked = [
+        {
+            "name": untrusted(column["name"]),
+            "samples": [
+                untrusted(value) if isinstance(value, str) else value for value in column["samples"]
+            ],
+        }
+        for column in columns
+    ]
+    return json.dumps(
+        {"untrusted_data": {"columns": marked}},
+        ensure_ascii=False,
+        separators=(",", ":"),
+        default=str,
+    )
+
+
 def _role_response(columns: list[PromptColumn]) -> RoleDetectionResponse:
-    prompt = load_prompt("column-role-detection-v1")
-    payload = json.dumps({"columns": columns}, ensure_ascii=False, separators=(",", ":"))
+    prompt = load_prompt("column-role-detection-v2")
+    payload = role_payload(columns)
     client = OpenAIStructuredLLM(get_settings())
     return client.structured(
         tier="fast",

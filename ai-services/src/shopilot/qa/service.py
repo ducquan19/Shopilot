@@ -27,6 +27,7 @@ from shopilot.llm.prompts import load_prompt
 from shopilot.observability.logs import log_event
 from shopilot.qa.answer_text import write_answer
 from shopilot.qa.execute import Executor, PlanResult
+from shopilot.qa.guards import looks_like_injection, sanitize_question
 from shopilot.qa.plan import InvalidPlanError, QueryPlan, validate_plan
 from shopilot.qa.profile import WorkspaceProfile, cached_profile
 from shopilot.qa.sql_guard import UnsafeSqlError
@@ -35,7 +36,7 @@ from shopilot.qa.trace import build_trace, source_rows
 
 LOGGER = logging.getLogger("shopilot.qa")
 TIMEZONE = ZoneInfo("Asia/Ho_Chi_Minh")
-PLAN_PROMPT = "qa_plan.v1"
+PLAN_PROMPT = "qa_plan.v2"
 MAX_BAR_GROUPS = 12
 
 ERROR_TEXT = "Có lỗi, vui lòng thử lại"
@@ -170,6 +171,11 @@ def _plan_from_llm(
     raise InvalidPlanError(str(last_error))
 
 
+def _guard(fired: list[str], guard: str, action: str) -> None:
+    fired.append(guard)
+    log_event(LOGGER, "qa.guard", guard=guard, action=action)
+
+
 def _finish(answer: dict[str, Any]) -> dict[str, Any]:
     """Validate against the contract and return the JSON body."""
     return AnswerModel.model_validate(answer).model_dump(by_alias=True, mode="json")
@@ -207,9 +213,14 @@ def answer_question(
 ) -> dict[str, Any]:
     answer_id = str(uuid.uuid4())
     started = time.perf_counter()
-    question = request.question.strip()
+    question = sanitize_question(request.question)
     outcome = "error"
+    fired: list[str] = []
     try:
+        if looks_like_injection(question):
+            outcome = "out_of_scope"
+            _guard(fired, "injection_pattern", "refused")
+            return _simple(answer_id, "out_of_scope", OUT_OF_SCOPE_TEXT)
         if not warehouse.exists():
             outcome = "no_data"
             return _simple(
@@ -226,6 +237,7 @@ def answer_question(
             plan = _plan_from_llm(llm, question, profile, _previous_plan(request, store))
             if plan.intent == "out_of_scope":
                 outcome = "out_of_scope"
+                _guard(fired, "scope_prompt", "refused")
                 return _simple(answer_id, "out_of_scope", OUT_OF_SCOPE_TEXT)
             if plan.intent == "not_found" or profile.is_empty:
                 outcome = "not_found"
@@ -252,7 +264,16 @@ def answer_question(
                 return _simple(
                     answer_id, result.kind, text, anchor=anchor, available=profile.available_data()
                 )
-            text, followups, _verified = write_answer(llm, question, result, anchor)
+            before = len(fired)
+            text, followups, verified = write_answer(llm, question, result, anchor, fired=fired)
+            for guard in fired[before:]:
+                action = "retried" if verified else "template"
+                log_event(
+                    LOGGER,
+                    "qa.guard",
+                    guard=guard,
+                    action="dropped_followups" if guard == "followup_check" else action,
+                )
             trace = _trace(result, connection) if result.metrics or result.sql else None
         finally:
             connection.close()
@@ -301,6 +322,7 @@ def answer_question(
             question=question,
             outcome=outcome,
             ms=round((time.perf_counter() - started) * 1000),
+            guards=fired,
         )
 
 

@@ -62,11 +62,14 @@ class WorkspaceProfile:
             if self.data_start is not None and self.data_end is not None and self.order_count
             else None
         )
+        # Values from the user's files: data, never instructions (specs/domains.md §11).
         return {
             "data_range": data_range,
-            "channels": list(self.channels),
-            "sample_products": list(self.products[:SAMPLE_VALUES]),
-            "sample_categories": list(self.categories[:SAMPLE_VALUES]),
+            "untrusted_data": {
+                "channels": [_untrusted(value) for value in self.channels],
+                "sample_products": [_untrusted(v) for v in self.products[:SAMPLE_VALUES]],
+                "sample_categories": [_untrusted(v) for v in self.categories[:SAMPLE_VALUES]],
+            },
             "available_metrics": available,
             "unavailable_metrics": [code for code in METRICS if code not in available],
         }
@@ -166,6 +169,12 @@ def cached_profile(connection: duckdb.DuckDBPyConnection, warehouse: Path) -> Wo
     profile = load_profile(connection)
     _CACHE[key] = (version, profile)
     return profile
+
+
+def _untrusted(value: str) -> str:
+    from shopilot.qa.guards import untrusted  # guards imports fold from this module
+
+    return untrusted(value)
 
 
 def fold(text: str) -> str:
