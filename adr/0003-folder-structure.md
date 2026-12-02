@@ -1,7 +1,7 @@
 ---
 id: ADR-0003
 title: "Use a feature-oriented monorepo folder structure"
-status: proposed
+status: accepted
 date: 2026-11-29
 deciders: [Quan]
 supersedes: []

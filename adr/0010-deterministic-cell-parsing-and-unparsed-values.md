@@ -1,7 +1,7 @@
 ---
 id: ADR-0010
 title: "Parse cells with deterministic multi-format rules and ask about the cells they cannot read"
-status: proposed
+status: accepted
 date: 2026-12-02
 deciders: [Quan]
 supersedes: []

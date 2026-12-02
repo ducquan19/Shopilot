@@ -1,7 +1,7 @@
 ---
 id: ADR-0011
 title: "Guard the public demo with deterministic limits, a token budget, layered Q&A checks and structured logs"
-status: proposed
+status: accepted
 date: 2026-12-02
 deciders: [Tran Duc Quan]
 supersedes: []

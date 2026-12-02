@@ -1,7 +1,7 @@
 ---
 id: ADR-0009
 title: "Add backtested time-series models to strategy recommendations"
-status: proposed
+status: accepted
 date: 2026-12-02
 deciders: [Tran Duc Quan]
 supersedes: []
