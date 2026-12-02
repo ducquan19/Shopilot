@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | in progress |
+| Status | in review |
 | Priority | P0 |
 | Feature | F01, F02, F03, F07 (`specs/features.md`) |
 | Area | backend, ai-services, frontend, contracts, specs, infra |
@@ -24,14 +24,15 @@ The public demo cannot be used to drain the OpenAI budget, guess passwords or st
 - ADRs: ADR-0002, ADR-0005, ADR-0008, ADR-0011
 
 ## Acceptance criteria
-- [ ] Every rule in `specs/domains.md` §11 is enforced, answers 429 with `Retry-After` and its Vietnamese message, and has a table-driven unit test and an integration test.
-- [ ] A locked sign-in does not check the password; a judging room on one IP (20 demos × 10 questions in an hour) is never limited.
-- [ ] The daily token budget survives restarts, resets at 00:00 Vietnam time, tolerates a missing or corrupt file, and over budget returns the budget message without calling OpenAI.
-- [ ] Q&A guards (§11 table) each have tests; instruction attacks are refused without a model call; ordinary questions with "bỏ qua" or "hướng dẫn" are still answered.
-- [ ] backend and ai-services log one JSON line per event with `service`, `event`, `request_id`, `workspace_id`; one question's `request_id` appears in both services; a test proves no fixture cell value reaches any log line.
-- [ ] Frontend shows the 429 messages in sign-in, sign-up, "Dùng thử ngay", upload and chat.
-- [ ] Caddy sends the security headers and a JSON access log without cookies.
-- [ ] Eval accuracy on the original questions does not drop; the new guard questions pass.
-- [ ] `pnpm lint && pnpm typecheck && pnpm test` and ai-services ruff, pyright, pytest pass.
+- [x] Every rule in `specs/domains.md` §11 is enforced, answers 429 with `Retry-After` and its Vietnamese message, and has a table-driven unit test and an integration test.
+- [x] A locked sign-in does not check the password; a judging room on one IP (20 demos × 10 questions in an hour) is never limited.
+- [x] The daily token budget survives restarts, resets at 00:00 Vietnam time, tolerates a missing or corrupt file, and over budget returns the budget message without calling OpenAI.
+- [x] Q&A guards (§11 table) each have tests; instruction attacks are refused without a model call; ordinary questions with "bỏ qua" or "hướng dẫn" are still answered.
+- [x] backend and ai-services log one JSON line per event with `service`, `event`, `request_id`, `workspace_id`; one question's `request_id` appears in both services; a test proves no fixture cell value reaches any log line.
+- [x] Frontend shows the 429 messages in sign-in, sign-up, "Dùng thử ngay", upload and chat (component tests; not yet checked visually at 1440px).
+- [x] Caddy sends the security headers and a JSON access log without cookies.
+- [x] Eval accuracy on the original questions does not drop; the new guard questions pass.
+- [x] `pnpm lint && pnpm typecheck && pnpm test` and ai-services ruff, pyright, pytest pass.
 
 ## Log
+- 2026-12-02: Implemented. Eval (paid run): 98.5% (64/65) before, 100% (75/75) after with 10 new guard questions; p90 7.73 s. The eval found that `max_output_tokens` 600 cut answers (caps raised, cut replies fall back to the template). Local smoke run (demo → question → injection) confirmed one `request_id` across backend and ai-services, no answer values in logs, and found Vietnamese log lines dropped on a cp1252 stdout (fixed). A whole-branch review found guard false positives ("Giá bán bây giờ là…"), an unwritable budget path in the production container and a split budget count; all fixed with tests. Open: `signup_ip` 10/hour may be tight for a judging room (business rule, needs a decision); 1440px visual check of the 429 states.
