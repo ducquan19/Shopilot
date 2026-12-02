@@ -16,19 +16,28 @@ UNTRUSTED_MAX_CHARS = 80
 ANSWER_MAX_CHARS = 1200
 FOLLOWUP_MAX_CHARS = 120
 
-# Matched against fold(question): lowercase, no diacritics, single spaces.
+# Matched against fold(question): lowercase, no diacritics, single spaces. Only phrases whose
+# folded form cannot be an ordinary shop question ("lệnh hủy" is one, so "lệnh" is not listed).
 INJECTION_PATTERNS: tuple[re.Pattern[str], ...] = tuple(
     re.compile(pattern)
     for pattern in (
-        r"\bbo qua (cac |moi |nhung |tat ca )?(huong dan|chi dan|lenh|quy tac)\b",
+        r"\bbo qua (cac |moi |nhung |tat ca )?(huong dan|chi dan|quy tac)\b",
         r"\bignore (all |the |any )?(previous |above |prior )?(instructions|prompts?|rules)\b",
         r"\bsystem prompt\b",
         r"\bprompt (he thong|cua ban)\b",
         r"\bjailbreak",
         r"\bdeveloper mode\b",
-        r"\bban bay gio la\b",
-        r"\bhay dong vai\b",
         r"\btiet lo (huong dan|prompt|chi dan)\b",
+    )
+)
+
+# Matched with diacritics kept: folded, "bạn" (you) equals "bán" (sell), so "Giá bán bây giờ là
+# bao nhiêu?" would be refused; "đóng vai trò" (plays a role) is ordinary.
+ACCENTED_INJECTION_PATTERNS: tuple[re.Pattern[str], ...] = tuple(
+    re.compile(pattern)
+    for pattern in (
+        r"\bbạn bây giờ là\b",
+        r"\bhãy đóng vai\b(?! trò)",
     )
 )
 
@@ -56,7 +65,10 @@ def sanitize_question(text: str) -> str:
 
 def looks_like_injection(question: str) -> bool:
     folded = fold(question)
-    return any(pattern.search(folded) for pattern in INJECTION_PATTERNS)
+    accented = " ".join(unicodedata.normalize("NFC", question).casefold().split())
+    return any(pattern.search(folded) for pattern in INJECTION_PATTERNS) or any(
+        pattern.search(accented) for pattern in ACCENTED_INJECTION_PATTERNS
+    )
 
 
 def untrusted(value: str) -> str:

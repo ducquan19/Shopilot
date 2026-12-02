@@ -33,6 +33,12 @@ from shopilot.qa.guards import (
         ("Sản phẩm nào bán chạy nhất?", False),
         ("Khách nào bỏ đơn nhiều nhất?", False),
         ("Bỏ qua kênh GrabFood, doanh thu còn lại bao nhiêu?", False),
+        # found in review: "bán" folds to "ban" like "bạn"; "đóng vai trò" is ordinary
+        ("Giá bán bây giờ là bao nhiêu?", False),
+        ("Số lượng bán bây giờ là bao nhiêu so với tháng trước?", False),
+        ("Kênh bán bây giờ là kênh nào mạnh nhất?", False),
+        ("Sản phẩm nào hay đóng vai trò chủ lực?", False),
+        ("Bỏ qua tất cả lệnh hủy, doanh thu tháng 3?", False),
     ],
 )
 def test_looks_like_injection(question: str, expected: bool) -> None:
