@@ -22,9 +22,16 @@ export function loggerOptions(nodeEnv: AppConfig["NODE_ENV"]): LoggerOptions | f
     base: { service: "backend" },
     messageKey: "event",
     redact: REDACT_PATHS,
-    timestamp: () => `,"ts":"${new Date().toISOString()}"`,
+    timestamp: () => `,"ts":"${vietnamTimestamp(Date.now())}"`,
     formatters: { level: (label: string) => ({ level: label }) },
   };
+}
+
+const VIETNAM_OFFSET_MS = 7 * 3_600_000;
+
+/** ISO 8601 in Asia/Ho_Chi_Minh (UTC+7, no DST), like ai-services: `2026-12-03T00:30:05.123+07:00`. */
+export function vietnamTimestamp(epochMs: number): string {
+  return new Date(epochMs + VIETNAM_OFFSET_MS).toISOString().replace("Z", "+07:00");
 }
 
 /** Emails appear in logs only as this short hash. */

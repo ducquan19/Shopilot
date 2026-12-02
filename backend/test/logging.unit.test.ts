@@ -4,7 +4,7 @@ import Fastify from "fastify";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createAiServicesChatClient } from "../src/clients/ai-services-chat.ts";
-import { emailHash, loggerOptions } from "../src/lib/logger.ts";
+import { emailHash, loggerOptions, vietnamTimestamp } from "../src/lib/logger.ts";
 import { requestIdFrom, requestStore } from "../src/lib/request-context.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -33,6 +33,14 @@ describe("emailHash", () => {
   it("is 12 hex characters and ignores case and spaces", () => {
     expect(emailHash("  A@B.vn ")).toBe(emailHash("a@b.vn"));
     expect(emailHash("a@b.vn")).toMatch(/^[0-9a-f]{12}$/);
+  });
+});
+
+describe("vietnamTimestamp", () => {
+  it("formats in Asia/Ho_Chi_Minh with its offset", () => {
+    expect(vietnamTimestamp(Date.parse("2026-12-02T17:30:05.123Z"))).toBe(
+      "2026-12-03T00:30:05.123+07:00",
+    );
   });
 });
 
@@ -66,7 +74,7 @@ describe("loggerOptions", () => {
     const parsed = JSON.parse(line ?? "{}") as Record<string, unknown>;
     expect(parsed.service).toBe("backend");
     expect(parsed.event).toBe("auth.login_failed");
-    expect(typeof parsed.ts).toBe("string");
+    expect(parsed.ts).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}\+07:00$/);
     expect(line).not.toContain("secret-cookie");
     expect(line).not.toContain("secret-token");
     expect(line).not.toContain("secret-password");
