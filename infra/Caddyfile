@@ -1,6 +1,29 @@
 {$PUBLIC_DOMAIN} {
 	encode zstd gzip
 
+	# Security headers (ADR-0011). CSP is P1.
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Strict-Transport-Security "max-age=86400"
+		-Server
+	}
+
+	# JSON access log without cookies or authorization headers.
+	log {
+		output stdout
+		format filter {
+			wrap json
+			fields {
+				request>headers>Cookie delete
+				request>headers>Authorization delete
+				resp_headers>Set-Cookie delete
+			}
+		}
+	}
+
 	request_body {
 		max_size 220MB
 	}
