@@ -89,7 +89,7 @@ sequenceDiagram
 | `semantic/` | `v_tx` / `v_orders` view builder; `metrics.py` = **single source** of metric definitions (`specs/domains.md` §6). Used by `qa`, overview and `signals` |
 | `qa/` | ADR-0005 pipeline: query plan (LLM), `time.py::resolve_period` (single source for `specs/domains.md` §7), plan compiler, `custom_sql` path with validation, answer writing, number check |
 | `db/` | Connection factory and `sandbox.py` (read-only, no external access, locked configuration, 10 s, ≤ 1,000 rows). The only place that opens DuckDB |
-| `signals/` | Signal detectors, recommendation builder, forecast (`specs/domains.md` §9) |
+| `signals/` | Time-series analysis for recommendations: Vietnamese calendar, EDA, features, forecast models, rolling-origin backtest (`specs/domains.md` §9, ADR-0009) |
 | `llm/` | OpenAI client (timeouts, retries, token logging), `prompts/` as versioned files |
 | `api/` | FastAPI routers matching `contracts/openapi.yaml` (internal + mirrored paths), including upload, poll and confirmation routes |
 | `events/`, `jobs/`, `workspace/` | In-process import parsing/commit handlers, hourly staged-file expiry, workspace paths and per-workspace write locks |
