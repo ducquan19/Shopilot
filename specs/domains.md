@@ -198,11 +198,28 @@ Every answer states the anchor used. If rule 1 applies but data only goes up to 
 | High returns | A product's return rate ≥ 2× average, with ≥ 20 orders | Product |
 | Returning customers | Share of revenue from customers with ≥ 2 orders | Customer |
 
+- Model-based signals from the time-series analysis ([ADR-0009](../adr/0009-time-series-recommendations.md)). The analysis models the shop's daily revenue and the daily revenue of up to 12 main products (top revenue in the last 90 days, first sold ≥ 12 weeks before the latest date), over at most the last 730 days, and needs ≥ 42 days of data:
+  1. **EDA:** weekly decomposition (trend and seasonal strength), autocorrelation, Mann–Kendall trend test with Theil–Sen slope on the last 12 weekly totals, demand class (Syntetos–Boylan), outliers (Hampel), calendar effects of Vietnamese events (Tết, double days, pay period, public holidays) with a 90% bootstrap interval.
+  2. **Features:** lags ≥ the horizon, rolling statistics, weekday, Vietnamese events, time index.
+  3. **Models:** seasonal naive and the 28-day average (baselines), Holt–Winters, ridge regression on the features, and their ensemble.
+  4. **Backtest:** rolling origin (8 folds of 7 days, 4 folds of 28 days); the model with the lowest MASE is used; its forecast interval is split-conformal at 80% (at least ±5%).
+
+| Signal | Condition | Area | Horizon |
+|---|---|---|---|
+| Revenue forecast | The shop's forecast for the next 7 (Day) / 28 (Month) days; interval half-width ≤ 35% | Restock | Day, Month |
+| Demand forecast | A product's forecast ≥ 15% above / below its last 7 / 28 days, by a model with lower MASE than both baselines; half-width ≤ 35% | Restock / Product | Day, Month |
+| Demand anomaly | The shop's or a product's last 7 days outside the conformal band of the forecast made from the data before them (calibrated on the earlier folds), and ≥ 20% off | Restock / Product | Day |
+| Trend shift | Mann–Kendall p < 0.05 and Theil–Sen slope ≥ 2% of the mean week, on the last 12 weekly totals; skipped for a product whose rising/declining rule already fired | Product | Month |
+| Calendar effect | The 90% bootstrap interval of an event's lift excludes 0 and \|lift\| ≥ 5%; Month only for events in the next 30 days | Promotion | Month, Year |
+
+- Model-based signals carry a **method**, shown as "Cách tính": a plain name and a plain explanation of why the finding can be trusted, for shop owners (no technical terms), and technical details (model, test, scores) behind "Chi tiết kỹ thuật". Their confidence: forecasts `high` when the backtest WAPE ≤ 15% and the model beats both baselines, `medium` when WAPE ≤ 30%, else `low`; trend `high` when p < 0.01, else `medium`; anomaly `high` when the deviation is ≥ 2× the band; calendar effect `high` with ≥ 10 event days. Forecast amounts are rounded to 100.000đ (from 10.000.000đ) or 1.000đ.
+- If the analysis fails, the rule signals are shown alone.
+
 - Each recommendation has: title, finding, evidence (numbers, query), action, estimated impact (may be empty), assumptions, confidence.
 - **Confidence:** `low` when < 30 related orders, or < 12 months of data for seasonal signals; `high` when ≥ 100 orders and ≥ 3 months; otherwise `medium`. For `low`, add "tín hiệu sớm, chưa đủ để kết luận" (early signal, not enough to conclude).
 - **Horizons:** Day (last 7 days of data), Month (last 3 months), Year (same period last year; shown only with ≥ 12 months of data).
-- Sort by estimated impact descending, then by confidence. At most 10 recommendations per horizon.
-- **Forecast:** next month = average of the last 3 months × (same month last year / last year's monthly average); without 12 months of data, drop the seasonal factor. Show a ±15% range.
+- Sort: the revenue forecast first, then estimated impact descending, then confidence. At most 2 recommendations of the same signal and 10 per horizon.
+- **Chatbot forecast (Q&A):** next month = average of the last 3 months × (same month last year / last year's monthly average); without 12 months of data, drop the seasonal factor. Show a ±15% range. The recommendation cards use the backtested models above instead; the chatbot keeps this formula until a follow-up task aligns it.
 - A recommendation the user marks "Không phù hợp" (not relevant) is not shown again until its signal changes.
 
 ## 10. Evaluation
