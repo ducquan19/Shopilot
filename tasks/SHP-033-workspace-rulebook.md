@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | in_review |
+| Status | done |
 | Priority | P0 |
 | Feature | F04, F06, F08 (`specs/features.md`) |
 | Area | ai-services |

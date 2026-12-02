@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | in review |
+| Status | done |
 | Priority | P0 |
 | Feature | F10 (`specs/features.md`) |
 | Area | ai-services, contracts, frontend |
