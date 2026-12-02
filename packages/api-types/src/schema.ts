@@ -136,6 +136,7 @@ export interface paths {
                         "application/json": components["schemas"]["Error"];
                     };
                 };
+                429: components["responses"]["TooManyRequests"];
                 /** @description `INTERNAL_ERROR` when workspace initialization fails; signup data is rolled back. */
                 500: {
                     headers: {
@@ -194,6 +195,7 @@ export interface paths {
                         "application/json": components["schemas"]["Error"];
                     };
                 };
+                429: components["responses"]["TooManyRequests"];
             };
         };
         delete?: never;
@@ -233,6 +235,7 @@ export interface paths {
                         "application/json": components["schemas"]["Me"];
                     };
                 };
+                429: components["responses"]["TooManyRequests"];
             };
         };
         delete?: never;
@@ -495,6 +498,7 @@ export interface paths {
                         "application/json": components["schemas"]["Error"];
                     };
                 };
+                429: components["responses"]["TooManyRequests"];
             };
         };
         delete?: never;
@@ -1329,6 +1333,7 @@ export interface paths {
                     };
                 };
                 404: components["responses"]["NotFound"];
+                429: components["responses"]["TooManyRequests"];
             };
         };
         delete?: never;
@@ -1627,7 +1632,7 @@ export interface components {
         };
         Error: {
             /** @enum {string} */
-            code: "VALIDATION_ERROR" | "UNAUTHORIZED" | "NOT_FOUND" | "EMAIL_TAKEN" | "INVALID_CREDENTIALS" | "CONFIRM_NAME_MISMATCH" | "WORKSPACE_NOT_EMPTY" | "NO_FILES" | "TOO_MANY_FILES" | "WORKSPACE_ROW_LIMIT" | "DUPLICATE_ROLE" | "MISSING_CONFIRMATION" | "INVALID_BATCH_STATUS" | "MISSING_ANSWER" | "INVALID_ANSWER" | "INVALID_GROUP_STATUS" | "INTERNAL_ERROR";
+            code: "VALIDATION_ERROR" | "UNAUTHORIZED" | "NOT_FOUND" | "EMAIL_TAKEN" | "INVALID_CREDENTIALS" | "CONFIRM_NAME_MISMATCH" | "WORKSPACE_NOT_EMPTY" | "NO_FILES" | "TOO_MANY_FILES" | "WORKSPACE_ROW_LIMIT" | "DUPLICATE_ROLE" | "MISSING_CONFIRMATION" | "INVALID_BATCH_STATUS" | "MISSING_ANSWER" | "INVALID_ANSWER" | "INVALID_GROUP_STATUS" | "TOO_MANY_LOGIN_ATTEMPTS" | "RATE_LIMITED" | "QUESTION_QUOTA_EXCEEDED" | "INTERNAL_ERROR";
             /** @description Vietnamese, user-facing. */
             message: string;
             details?: {
@@ -2107,6 +2112,17 @@ export interface components {
         /** @description `VALIDATION_ERROR` — `details` lists invalid fields */
         ValidationError: {
             headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["Error"];
+            };
+        };
+        /** @description Rate limit or quota reached (`specs/domains.md` §11). `TOO_MANY_LOGIN_ATTEMPTS` — "Bạn đã nhập sai quá nhiều lần. Vui lòng thử lại sau 15 phút." · `RATE_LIMITED` — "Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút." · `QUESTION_QUOTA_EXCEEDED` — "Bạn đã dùng hết lượt hỏi hôm nay. Vui lòng quay lại vào ngày mai." */
+        TooManyRequests: {
+            headers: {
+                /** @description Seconds until the limit resets. */
+                "Retry-After"?: number;
                 [name: string]: unknown;
             };
             content: {
