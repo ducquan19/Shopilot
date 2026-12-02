@@ -367,10 +367,11 @@ describe("data proxy", () => {
       ) {
         throw new Error("Proxy memory endpoint returned an invalid response");
       }
+      // Streaming means growth well below the 20 MB file; the absolute RSS depends on the runner.
       expect(
-        memory.peakRss,
+        memory.peakRss - memory.baselineRss,
         `backend RSS baseline ${Math.round(memory.baselineRss / 1024 / 1024)} MB, peak ${Math.round(memory.peakRss / 1024 / 1024)} MB`,
-      ).toBeLessThan(120 * 1024 * 1024);
+      ).toBeLessThan(40 * 1024 * 1024);
     } finally {
       backend.child.kill();
     }
