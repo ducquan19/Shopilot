@@ -5,6 +5,7 @@ import { vi } from "vitest";
 
 import { server } from "@/mocks/node";
 import { resetRecommendationMocks } from "@/mocks/recommendations-handlers";
+import { SAMPLE_RECOMMENDATIONS } from "@/mocks/sample-recommendations";
 import { demoMe, resetMockSession, startSession } from "@/mocks/session";
 
 import { RecommendationsView } from "./recommendations-view";
@@ -133,6 +134,17 @@ describe("RecommendationsView (F10)", () => {
   });
 
   it("explains an empty horizon and links back to this month", async () => {
+    // The sample's day tab has a forecast card, so an empty day tab is mocked.
+    server.use(
+      http.get("*/api/v1/recommendations", ({ request }) => {
+        if (new URL(request.url).searchParams.get("horizon") !== "day") return undefined;
+        return HttpResponse.json({
+          ...SAMPLE_RECOMMENDATIONS.day,
+          emptyReason: "Doanh thu và đơn hàng 7 ngày gần nhất chưa có thay đổi đáng chú ý.",
+          items: [],
+        });
+      }),
+    );
     renderView();
     await screen.findByRole("heading", { name: "Chuẩn bị thêm Trà sữa trân châu (L) cho tháng 9" });
     openTab("Hôm nay");
@@ -146,6 +158,29 @@ describe("RecommendationsView (F10)", () => {
         name: "Chuẩn bị thêm Trà sữa trân châu (L) cho tháng 9",
       }),
     ).toBeInTheDocument();
+  });
+
+  it("explains a forecast card in plain words, with technical details on demand", async () => {
+    renderView();
+    const forecast = card(
+      (await screen.findByRole("heading", { name: /^Dự báo doanh thu 28 ngày tới/ })).textContent ??
+        "",
+    );
+    expect(within(forecast).getByText("Cách tính")).toBeInTheDocument();
+    expect(within(forecast).getByText("Dự báo dựa trên lịch sử bán hàng")).toBeInTheDocument();
+    expect(
+      within(forecast).getByText(/^Đã thử dự báo lại 4 lần cho 28 ngày gần đây/),
+    ).toBeInTheDocument();
+    // Technical terms stay hidden until asked for.
+    expect(within(forecast).queryByText(/Holt–Winters/)).not.toBeInTheDocument();
+    const toggle = within(forecast).getByRole("button", { name: "Chi tiết kỹ thuật" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(within(forecast).getByText(/Holt–Winters.*rolling-origin.*MASE/)).toBeInTheDocument();
+    // Rule cards have no "Cách tính" section.
+    const restock = card("Chuẩn bị thêm Trà sữa trân châu (L) cho tháng 9");
+    expect(within(restock).queryByText("Cách tính")).not.toBeInTheDocument();
   });
 
   it("explains why the year tab is unavailable", async () => {

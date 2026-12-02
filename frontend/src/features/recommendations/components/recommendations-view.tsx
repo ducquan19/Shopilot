@@ -113,6 +113,7 @@ function HorizonPanel({ horizon, onShowMonth }: { horizon: Horizon; onShowMonth:
             impact={impactLabel(item.impactVnd)}
             note={impactNote(item)}
             assumptions={item.assumptions}
+            method={item.method}
             feedback={item.feedback}
             onFeedback={(value) => feedback.mutate({ id: item.id, value })}
           />

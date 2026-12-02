@@ -1,6 +1,12 @@
 "use client";
 
-import { ChevronDownIcon, MessageSquareIcon, ThumbsDownIcon, ThumbsUpIcon } from "lucide-react";
+import {
+  ChevronDownIcon,
+  FlaskConicalIcon,
+  MessageSquareIcon,
+  ThumbsDownIcon,
+  ThumbsUpIcon,
+} from "lucide-react";
 import { useId, useState } from "react";
 
 import { cn } from "@/lib/utils";
@@ -10,6 +16,16 @@ import { Chip, StatPill } from "./chip";
 import { ConfidenceBadge, type ConfidenceLevel } from "./confidence-badge";
 
 export type RecommendationFeedback = "useful" | "not_relevant";
+
+/** How a model-based finding was computed (ADR-0009). */
+export type RecommendationMethod = {
+  /** Plain words: "Dự báo dựa trên lịch sử bán hàng". */
+  name: string;
+  /** Why it can be trusted, in plain words: "Đã thử dự báo lại 4 lần…". */
+  summary: string;
+  /** Model, test and scores, behind "Chi tiết kỹ thuật". */
+  details?: string | null;
+};
 
 type RecommendationCardProps = {
   /** "Nhập hàng", "Sản phẩm", "Khuyến mãi", "Kênh" */
@@ -27,6 +43,8 @@ type RecommendationCardProps = {
   /** Shown instead of the impact, e.g. "Tín hiệu sớm, chưa đủ để kết luận". */
   note?: string;
   assumptions?: readonly string[];
+  /** How the finding was computed, shown as "Cách tính". */
+  method?: RecommendationMethod | null;
   feedback?: RecommendationFeedback | null;
   onFeedback?: (feedback: RecommendationFeedback) => void;
   className?: string;
@@ -44,12 +62,15 @@ export function RecommendationCard({
   impact,
   note,
   assumptions = [],
+  method = null,
   feedback = null,
   onFeedback,
   className,
 }: RecommendationCardProps) {
   const [showAssumptions, setShowAssumptions] = useState(false);
   const assumptionsId = useId();
+  const [showDetails, setShowDetails] = useState(false);
+  const detailsId = useId();
 
   return (
     <article
@@ -90,6 +111,42 @@ export function RecommendationCard({
                 </button>
               ) : null}
             </div>
+          </section>
+        ) : null}
+
+        {method ? (
+          <section className="flex flex-col gap-xs">
+            <h3 className="text-label-md text-on-surface-muted">Cách tính</h3>
+            <p className="flex items-center gap-xs text-label-md">
+              <FlaskConicalIcon className="size-4 shrink-0 text-primary" aria-hidden="true" />
+              {method.name}
+            </p>
+            <p className="text-body-md text-pretty text-on-surface-muted">{method.summary}</p>
+            {method.details ? (
+              <>
+                <button
+                  type="button"
+                  aria-expanded={showDetails}
+                  aria-controls={detailsId}
+                  onClick={() => setShowDetails((open) => !open)}
+                  className="inline-flex w-fit cursor-pointer items-center gap-xs text-label-md text-primary underline hover:text-primary-hover"
+                >
+                  Chi tiết kỹ thuật
+                  <ChevronDownIcon
+                    aria-hidden="true"
+                    className={cn("size-4 transition-transform", showDetails && "rotate-180")}
+                  />
+                </button>
+                {showDetails ? (
+                  <p
+                    id={detailsId}
+                    className="enter-up rounded-md bg-surface-muted p-3 text-body-md text-pretty text-on-surface-muted"
+                  >
+                    {method.details}
+                  </p>
+                ) : null}
+              </>
+            ) : null}
           </section>
         ) : null}
 
