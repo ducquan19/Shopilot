@@ -214,6 +214,12 @@ def _table_rules(table: CatalogTable, book: Rulebook) -> tuple[list[AppliedRule]
             and key_part(rule_key) in table.columns
         ):
             rules.append(_applied(*rule, ("event_date",)))
+        elif (
+            rule_type == "unparsed_values"
+            and rule_key.startswith(prefix)
+            and key_part(rule_key) in table.columns
+        ):
+            rules.append(_applied(*rule))
         elif rule_type == "unknown_status" and table.has("status"):
             rules.append(_applied(*rule, ("status",)))
     return rules, excluded

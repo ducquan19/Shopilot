@@ -4,6 +4,7 @@ import json
 import logging
 import re
 from collections.abc import Sequence
+from dataclasses import replace
 from datetime import date, datetime
 from decimal import Decimal
 from typing import cast
@@ -11,7 +12,7 @@ from typing import cast
 from shopilot.api.schemas import ImportBatch, ImportReport, ImportStatus
 from shopilot.db.connection import DuckDBConnection
 from shopilot.importing.models import RawTable
-from shopilot.importing.normalize import normalize_value
+from shopilot.importing.normalize import PARSED_TYPES, is_unparsed, normalize_value
 from shopilot.importing.roles import StagedTable, column_set_fingerprint
 from shopilot.importing.store import (
     load_batch,
@@ -354,6 +355,50 @@ def _row_key(
     return tuple(key)
 
 
+def _apply_cell_rules(
+    raw: RawTable, fingerprint: str, workspace_rules: dict[tuple[str, str], str]
+) -> tuple[list[list[object]], int]:
+    """Apply `date_order` and `unparsed_values` (§4.1) to every cell; return rows and drops.
+
+    Runs before the table is created so that the column types reflect the answered rules.
+    """
+    raw_types = [column.inferred_type for column in raw.columns]
+    # `date_order` applies to every date column whose day/month order the user chose.
+    date_options: dict[int, str] = {}
+    # `unparsed_values`: what to do with cells of date/money/number columns that do not parse.
+    unparsed_options: dict[int, str] = {}
+    for index, column in enumerate(raw.columns):
+        key = f"{fingerprint}:{column.original_name}"
+        date_option = workspace_rules.get(("date_order", key))
+        if column.inferred_type == "date" and date_option in {"dmy", "mdy"}:
+            date_options[index] = date_option
+        unparsed_option = workspace_rules.get(("unparsed_values", key))
+        if column.inferred_type in PARSED_TYPES and unparsed_option is not None:
+            unparsed_options[index] = unparsed_option
+    if not date_options and not unparsed_options:
+        return raw.rows, 0
+
+    rows: list[list[object]] = []
+    dropped = 0
+    for row in raw.rows:
+        cells = list(row)
+        for index, option in date_options.items():
+            if index < len(cells) and isinstance(cells[index], str):
+                cells[index] = normalize_value(cells[index], "date", day_first=option == "dmy")
+        unreadable = [
+            index
+            for index in unparsed_options
+            if index < len(cells) and is_unparsed(cells[index], raw_types[index])
+        ]
+        if any(unparsed_options[index] == "drop_rows" for index in unreadable):
+            dropped += 1
+            continue
+        for index in unreadable:
+            cells[index] = None
+        rows.append(cells)
+    return rows, dropped
+
+
 def _write_table(
     connection: DuckDBConnection,
     batch: ImportBatch,
@@ -362,6 +407,9 @@ def _write_table(
     workspace_rules: dict[tuple[str, str], str],
     known_order_ids: set[str],
 ) -> dict[str, object]:
+    fingerprint = column_set_fingerprint([column.original_name for column in raw.columns])
+    prepared_rows, rows_unreadable = _apply_cell_rules(raw, fingerprint, workspace_rules)
+    raw = replace(raw, rows=prepared_rows)
     table_id, physical_name, _is_new = _ensure_table(connection, batch, staged, raw)
     names = [column.name for column in staged.columns]
     record_index = _index_for_role(staged, "record_id")
@@ -389,7 +437,6 @@ def _write_table(
         >= 0.95
     )
     orphan_line_count = 0
-    fingerprint = column_set_fingerprint([column.original_name for column in raw.columns])
     duplicate_option = workspace_rules.get(("duplicate_rows", fingerprint), "drop")
     # Tables without record_id deduplicate by full row content against existing rows (§4).
     signatures: set[tuple[Scalar, ...]] = (
@@ -414,11 +461,6 @@ def _write_table(
     date_values: list[date] = []
 
     status_index = _index_for_role(staged, "status")
-    date_option = (
-        workspace_rules.get(("date_order", f"{fingerprint}:{names[date_index]}"))
-        if date_index is not None
-        else None
-    )
     for row in raw.rows:
         padded: list[Scalar] = [
             _as_scalar(row[index]) if index < len(row) else None for index in range(len(names))
@@ -432,11 +474,6 @@ def _write_table(
                 if status_rule is not None:
                     padded[status_index] = status_rule
         if date_index is not None and date_index < len(padded):
-            raw_date = padded[date_index]
-            if isinstance(raw_date, str) and date_option in {"dmy", "mdy"}:
-                padded[date_index] = _as_scalar(
-                    normalize_value(raw_date, "date", day_first=date_option == "dmy")
-                )
             value = padded[date_index]
             try:
                 if isinstance(value, datetime):
@@ -499,6 +536,10 @@ def _write_table(
     skip_reasons: list[dict[str, object]] = []
     if duplicate_drop:
         skip_reasons.append({"reason": "Dòng trùng đã được bỏ qua.", "count": rows_skipped})
+    if rows_unreadable:
+        skip_reasons.append(
+            {"reason": "Dòng có ô không đọc được đã được bỏ qua.", "count": rows_unreadable}
+        )
     if orphan_line_count:
         skip_reasons.append({"reason": "Dòng không có đơn tương ứng.", "count": orphan_line_count})
 
@@ -515,7 +556,7 @@ def _write_table(
         "tableName": staged.name if table_name_result is None else str(table_name_result[0]),
         "rowsAdded": rows_added,
         "rowsOverwritten": rows_overwritten,
-        "rowsSkipped": rows_skipped,
+        "rowsSkipped": rows_skipped + rows_unreadable,
         "skipReasons": skip_reasons,
         "dateRange": date_range,
         "unmappedStatusValues": [],

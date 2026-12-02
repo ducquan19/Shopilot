@@ -11,7 +11,12 @@ from pathlib import PurePath
 from typing import Literal
 
 RuleType = Literal[
-    "order_amount_gap", "unknown_status", "table_purpose", "duplicate_rows", "date_order"
+    "order_amount_gap",
+    "unknown_status",
+    "table_purpose",
+    "duplicate_rows",
+    "date_order",
+    "unparsed_values",
 ]
 RULE_TYPES: tuple[RuleType, ...] = (
     "order_amount_gap",
@@ -19,6 +24,7 @@ RULE_TYPES: tuple[RuleType, ...] = (
     "table_purpose",
     "duplicate_rows",
     "date_order",
+    "unparsed_values",
 )
 
 OPTIONS: dict[RuleType, tuple[tuple[str, str], ...]] = {
@@ -44,6 +50,10 @@ OPTIONS: dict[RuleType, tuple[tuple[str, str], ...]] = {
         ("dmy", "Ngày trước, tháng sau (31/01)"),
         ("mdy", "Tháng trước, ngày sau (01/31)"),
     ),
+    "unparsed_values": (
+        ("blank", "Để trống các ô này, vẫn giữ dòng"),
+        ("drop_rows", "Bỏ các dòng có ô này"),
+    ),
 }
 
 AppliesTo = Literal["immediately", "next_import"]
@@ -54,6 +64,7 @@ APPLIES_TO: dict[RuleType, AppliesTo] = {
     "unknown_status": "next_import",
     "duplicate_rows": "next_import",
     "date_order": "next_import",
+    "unparsed_values": "next_import",
 }
 
 
@@ -100,6 +111,8 @@ def subject(rule_type: RuleType, rule_key: str, source_file: str) -> str:
         return f"Dòng giống hệt nhau trong {label}"
     if rule_type == "date_order":
         return f'Thứ tự ngày tháng trong cột "{key_part(rule_key)}" ({label})'
+    if rule_type == "unparsed_values":
+        return f'Ô không đọc được trong cột "{key_part(rule_key)}" ({label})'
     if rule_type == "unknown_status":
         return f'Trạng thái "{rule_key}"'
     return f"Bảng {label}"
