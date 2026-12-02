@@ -9,7 +9,7 @@ import { Logo } from "@/components/shell/logo";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
-import { errorBody, errorCode, GENERIC_ERROR_MESSAGE } from "@/lib/api-errors";
+import { errorBody, errorCode, userMessage } from "@/lib/api-errors";
 import { zodResolver } from "@/lib/form-resolver";
 
 import { type AuthFormValues, loginSchema, signupFormSchema } from "../auth.schemas";
@@ -51,7 +51,7 @@ function formErrorMessage(error: unknown): string {
     case "VALIDATION_ERROR":
       return "Thông tin chưa hợp lệ, vui lòng kiểm tra lại";
     default:
-      return GENERIC_ERROR_MESSAGE;
+      return userMessage(error);
   }
 }
 

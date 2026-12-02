@@ -117,6 +117,28 @@ describe("ChatView (F07, F08)", () => {
     expect(await screen.findByText("199.205.500đ")).toBeInTheDocument();
   });
 
+  it("shows the daily question quota message", async () => {
+    server.use(
+      http.post(
+        "*/api/v1/conversations/:id/messages",
+        () =>
+          HttpResponse.json(
+            {
+              code: "QUESTION_QUOTA_EXCEEDED",
+              message: "Bạn đã dùng hết lượt hỏi hôm nay. Vui lòng quay lại vào ngày mai.",
+            },
+            { status: 429 },
+          ),
+        { once: true },
+      ),
+    );
+    renderChat();
+    ask("Doanh thu tháng 2 là bao nhiêu?");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Bạn đã dùng hết lượt hỏi hôm nay. Vui lòng quay lại vào ngày mai.",
+    );
+  });
+
   it("prefills the question from ?q=", () => {
     search.q = "Doanh thu áo khoác tháng 12/2025 là bao nhiêu?";
     renderChat();

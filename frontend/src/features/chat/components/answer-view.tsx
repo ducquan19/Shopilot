@@ -71,13 +71,19 @@ export function AnswerView({
 }
 
 /** System error: "Có lỗi, vui lòng thử lại" (F07), never a technical message. */
-export function AnswerFailed({ onRetry }: { onRetry: () => void }) {
+export function AnswerFailed({
+  onRetry,
+  message = GENERIC_ERROR_MESSAGE,
+}: {
+  onRetry: () => void;
+  message?: string;
+}) {
   return (
     <div
       role="alert"
       className="flex flex-wrap items-center justify-between gap-sm rounded-lg border border-outline bg-surface px-5 py-md shadow-card"
     >
-      <p className="text-body-md text-danger">{GENERIC_ERROR_MESSAGE}</p>
+      <p className="text-body-md text-danger">{message}</p>
       <Button variant="secondary" size="sm" onClick={onRetry}>
         <RotateCcwIcon aria-hidden="true" />
         Thử lại
