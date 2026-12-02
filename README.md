@@ -2,10 +2,9 @@
 
 <h1>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="frontend/public/brand/shopilot-mark-on-dark.svg" />
-    <img src="frontend/public/brand/shopilot-mark.svg" alt="" width="48" align="middle" />
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/shopilot-lockup-dark.svg" />
+    <img src="docs/assets/shopilot-lockup-light.svg" alt="Shopilot" width="220" />
   </picture>
-  Shopilot
 </h1>
 
 **Trợ lý phân tích dữ liệu cho chủ shop và doanh nghiệp nhỏ Việt Nam**
