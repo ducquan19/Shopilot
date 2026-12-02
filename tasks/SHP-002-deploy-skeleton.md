@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | in progress |
+| Status | done |
 | Priority | P0 |
 | Feature | — (foundation) |
 | Area | infra |
