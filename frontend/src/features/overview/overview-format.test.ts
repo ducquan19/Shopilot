@@ -5,6 +5,7 @@ import {
   monthRangeCaption,
   periodCaption,
   recommendationDetail,
+  periodMonths,
 } from "./overview-format";
 import type { Kpi, OverviewPeriod, Period, Recommendation } from "./overview.types";
 
@@ -117,5 +118,27 @@ describe("isOverviewEmpty", () => {
     ["has-months", { kpis: [kpi(null)], monthlyRevenue: [{}], topProducts: [] }, false],
   ])("%s", (_id, value, expected) => {
     expect(isOverviewEmpty(value)).toBe(expected);
+  });
+});
+
+describe("periodMonths (F09 chart shading)", () => {
+  const months = ["2025-02", "2026-06", "2026-07", "2026-08", "2026-09"].map((month) => ({
+    month,
+    revenue: 1,
+  }));
+  const period = (start: string, end: string): Period => ({
+    label: "",
+    start,
+    end,
+    partial: false,
+  });
+
+  it.each([
+    ["last_month", period("2026-08-01", "2026-08-31"), { from: "08/2026", to: "08/2026" }],
+    ["this_quarter", period("2026-07-01", "2026-09-14"), { from: "07/2026", to: "09/2026" }],
+    ["this_year", period("2026-01-01", "2026-09-14"), { from: "06/2026", to: "09/2026" }],
+    ["all", period("2025-02-01", "2026-09-14"), null],
+  ] as const)("%s", (key, selected, expected) => {
+    expect(periodMonths(key as OverviewPeriod, selected, months)).toEqual(expected);
   });
 });
