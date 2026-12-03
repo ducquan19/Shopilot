@@ -4,7 +4,7 @@ import type { Pool } from "pg";
 
 import type { components } from "@shopilot/api-types";
 
-import type { AiServicesWorkspaceClient } from "../clients/ai-services.ts";
+import type { AiServicesWorkspaceClient, CloneSampleResult } from "../clients/ai-services.ts";
 import { createDrizzleClient } from "../db/client.ts";
 import { conversations, users, workspaces } from "../db/schema.ts";
 
@@ -89,7 +89,7 @@ export async function registerWorkspaceRoutes(
         .code(401)
         .send({ code: "UNAUTHORIZED", message: "Vui lòng đăng nhập để tiếp tục" });
     }
-    let result: "cloned" | "not_empty";
+    let result: CloneSampleResult;
     try {
       result = await dependencies.aiServices.cloneSample(session.workspaceId);
     } catch {
@@ -98,7 +98,7 @@ export async function registerWorkspaceRoutes(
         .code(500)
         .send({ code: "INTERNAL_ERROR", message: "Dịch vụ tạm thời chưa sẵn sàng" });
     }
-    if (result === "not_empty") {
+    if (result.status === "not_empty") {
       return reply
         .code(409)
         .send({ code: "WORKSPACE_NOT_EMPTY", message: "Workspace đã có dữ liệu" });

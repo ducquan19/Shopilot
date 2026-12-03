@@ -11,6 +11,7 @@ import type { AppConfig } from "../config.ts";
 import { createDrizzleClient } from "../db/client.ts";
 import { sessions, users, workspaces } from "../db/schema.ts";
 import { hashPassword, verifyPassword } from "../services/passwords.ts";
+import { insertSampleConversations } from "../services/sample-conversations.ts";
 import { hashSessionToken } from "../services/sessions.ts";
 import { emailHash } from "../lib/logger.ts";
 import { type RateLimiter, sendTooManyRequests } from "../lib/rate-limit.ts";
@@ -170,9 +171,9 @@ export async function registerAuthRoutes(
         expiresAt: new Date(Date.now() + SESSION_TTL_MS),
       });
       await dependencies.aiServices.initializeWorkspace(workspace.id);
-      if ((await dependencies.aiServices.cloneSample(workspace.id)) !== "cloned") {
-        throw new Error("DEMO_WORKSPACE_NOT_EMPTY");
-      }
+      const cloned = await dependencies.aiServices.cloneSample(workspace.id);
+      if (cloned.status !== "cloned") throw new Error("DEMO_WORKSPACE_NOT_EMPTY");
+      await insertSampleConversations(transaction, workspace.id, cloned.conversations);
       return { user, workspace };
     });
     return { me: makeMe(result.user, result.workspace, false), sessionToken };

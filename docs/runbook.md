@@ -37,7 +37,7 @@ docker compose --env-file /opt/shopilot/.env -f infra/docker-compose.prod.yml --
 docker compose --env-file /opt/shopilot/.env -f infra/docker-compose.prod.yml --profile tools run --rm sample-workspace
 ```
 
-It imports `data/sample` from the checkout through the real pipeline and writes `/data/sample/warehouse.duckdb` (about 5 minutes; 286,000 rows). Success ends with `Confirmed 12 product groups of 12 in manifest.json` and `Sample workspace written to /data/sample/warehouse.duckdb`. The directory `/data/sample` must be owned by UID `10001` (see `infra/ec2-setup.md`). Running ai-services containers read the new file on the next clone, so no restart is needed.
+It imports `data/sample` from the checkout through the real pipeline and writes `/data/sample/warehouse.duckdb` (about 5 minutes; 286,000 rows). It then asks the sample conversations of `manifest.json → sampleConversations` through the real Q&A pipeline and writes `/data/sample/answers/` and `/data/sample/conversations.json`; each answer is printed as `[kind] question -> text`, so read them before you share the demo. Success ends with `Confirmed 12 product groups of 12 in manifest.json`, `Answered 5 sample conversations` and `Sample workspace written to /data/sample/warehouse.duckdb`. The build stops if a sample question gets an error answer. The directory `/data/sample` must be owned by UID `10001` (see `infra/ec2-setup.md`). Running ai-services containers read the new file on the next clone, so no restart is needed.
 
 `sample-workspace` has its own image, and `infra/deploy.sh` does not build it. Always run the `build` line before `run`: without it, `run` reuses the image of an earlier deploy and writes the sample with old code.
 
@@ -46,7 +46,8 @@ Rebuild the sample only when a deploy changes what is stored in the file. Each r
 | Rebuild the sample | No rebuild needed |
 |---|---|
 | `data/sample` files or `manifest.json` | `frontend/` or `backend/` only |
-| The import pipeline (`ai-services` `importing/`, `events/`), including table names | Q&A, prompts, `semantic/metrics.py`, `qa/time.py`, recommendations computed at request time, API routes |
+| The import pipeline (`ai-services` `importing/`, `events/`), including table names | Recommendations computed at request time, API routes |
+| Q&A, prompts, `semantic/metrics.py`, `qa/time.py`: the sample conversations keep the answers of the build | |
 | What the import writes into the file: catalog and relationships, semantic views, product-group suggestions | |
 
 Workspaces cloned before a rebuild keep the old file. Start a new "Dùng thử ngay" session to see the new one.

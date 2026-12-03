@@ -37,7 +37,7 @@ const appPromise = (async () => {
         if (initializeWorkspaceError) throw new Error("mock ai-services failure");
       },
       workspaceIsEmpty: async () => !workspaceHasTables,
-      cloneSample: async () => "cloned",
+      cloneSample: async () => ({ status: "cloned", conversations: [] }),
       deleteWorkspace: async () => undefined,
     },
   });

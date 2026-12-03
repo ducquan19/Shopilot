@@ -45,6 +45,10 @@ Revenue **421.295.000đ** (Cửa hàng 315.329.500đ, GrabFood 62.019.500đ, Sho
 
 `grossProfit` in `expected.json` counts only lines that have a cost. Online lines have no "Giá vốn", so gross profit covers the POS only (223.063.957đ in 08/2026). This follows `specs/domains.md` §6: answers add "chưa gồm GrabFood, ShopeeFood (thiếu giá vốn)".
 
+## Sample conversations
+
+`manifest.json → sampleConversations` lists the conversations a "Dùng thử ngay" workspace starts with (F02): revenue and channels in 08/2026, the top earners and the rising "Trà sữa trân châu (L)", orders and cancellations, the year 2025, and gross profit with a question the data cannot answer. They use fixed periods, because the answers are stored at build time with `now` = 14/09/2026 20:00 (the end of the data, as in the evaluation set). `scripts/build_sample_workspace.py` asks them through the real Q&A pipeline. To change them, edit the list and rebuild the sample (`docs/runbook.md`).
+
 ## Regenerate
 
 ```bash

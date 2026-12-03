@@ -192,5 +192,39 @@
         "tra dao cam sa size M"
       ]
     }
-  ]
+  ],
+  "sampleConversations": {
+    "now": "2026-09-14T20:00:00+07:00",
+    "conversations": [
+      [
+        "Tháng 8/2026 quán mình bán được bao nhiêu tiền?",
+        "So với tháng 7 thì tăng hay giảm bao nhiêu phần trăm?",
+        "Chia theo từng kênh bán thì sao?",
+        "Riêng GrabFood thì được bao nhiêu?",
+        "Còn ShopeeFood thì sao?"
+      ],
+      [
+        "Top 5 món mang về nhiều tiền nhất tháng 8/2026?",
+        "Còn tháng 7 thì sao?",
+        "Trà sữa trân châu (L) tháng 8/2026 bán được bao nhiêu tiền?",
+        "So với tháng 7 thì tăng bao nhiêu?"
+      ],
+      [
+        "Tháng 8/2026 có bao nhiêu đơn hàng?",
+        "So với cùng kỳ năm ngoái thì sao?",
+        "Giá trị trung bình mỗi đơn tháng 8/2026 là bao nhiêu?",
+        "Tỷ lệ hủy đơn tháng 8/2026 là bao nhiêu?"
+      ],
+      [
+        "Năm 2025 cửa hàng có doanh thu bao nhiêu?",
+        "Tháng nào trong năm 2025 bán được nhiều nhất?",
+        "Ngày nào trong tuần bán được nhiều nhất?"
+      ],
+      [
+        "lãi gộp tháng 8 được nhiêu",
+        "Còn tháng 7 thì sao?",
+        "Chi phí quảng cáo tháng 8 là bao nhiêu?"
+      ]
+    ]
+  }
 }
