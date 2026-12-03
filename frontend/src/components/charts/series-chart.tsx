@@ -7,6 +7,7 @@ import {
   Cell,
   Line,
   LineChart,
+  ReferenceArea,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -41,6 +42,9 @@ type SeriesChartProps = {
   labelPrefix?: string;
   className?: string;
 };
+
+/** x labels (inclusive) to highlight, e.g. the months of the selected period. */
+export type ChartHighlight = { from: string; to: string };
 
 const AXIS_TICK = { className: "fill-on-surface-muted text-label-md" };
 
@@ -113,13 +117,28 @@ export function LineSeriesChart({
   heightClass = "h-60",
   labelPrefix,
   className,
-}: SeriesChartProps) {
+  highlight,
+}: SeriesChartProps & { highlight?: ChartHighlight | null }) {
   const animation = useChartAnimation();
+  const labels = data.map((row) => String(row[xKey]));
+  const fromIndex = highlight ? labels.indexOf(highlight.from) : -1;
+  const toIndex = highlight ? labels.indexOf(highlight.to) : -1;
+  const highlighted = (index: number) => fromIndex >= 0 && index >= fromIndex && index <= toIndex;
   return (
     <div className={cn("flex flex-col gap-sm", className)}>
       <div className={cn("w-full", heightClass)} role="img" aria-label={label}>
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={[...data]} margin={{ top: 8, right: 24, bottom: 0, left: 0 }}>
+            {highlight && fromIndex >= 0 && toIndex > fromIndex ? (
+              <ReferenceArea
+                x1={highlight.from}
+                x2={highlight.to}
+                fill="var(--color-primary)"
+                fillOpacity={0.1}
+                stroke="none"
+                ifOverflow="visible"
+              />
+            ) : null}
             <CartesianGrid vertical={false} strokeDasharray="4 4" stroke="var(--color-outline)" />
             <XAxis
               dataKey={xKey}
@@ -160,7 +179,21 @@ export function LineSeriesChart({
                   name={item.label}
                   stroke={color}
                   strokeWidth={2.5}
-                  dot={{ r: 3.5, fill: "var(--color-surface)", stroke: color, strokeWidth: 2 }}
+                  // Months of the selected period are filled (a one-month period has no band).
+                  dot={(props: { cx?: number; cy?: number; index?: number }) => {
+                    const on = highlighted(props.index ?? -1);
+                    return (
+                      <circle
+                        key={`dot-${props.index ?? 0}`}
+                        cx={props.cx}
+                        cy={props.cy}
+                        r={on ? 4.5 : 3.5}
+                        fill={on ? color : "var(--color-surface)"}
+                        stroke={color}
+                        strokeWidth={2}
+                      />
+                    );
+                  }}
                   activeDot={{ r: 5, fill: color, stroke: "var(--color-surface)", strokeWidth: 2 }}
                   {...animation}
                 />

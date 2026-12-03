@@ -27,7 +27,8 @@ import {
   changeLabel,
   isOverviewEmpty,
   kpiFormat,
-  monthRangeCaption,
+  monthlyChartCaption,
+  periodMonths,
   PERIOD_OPTIONS,
   periodCaption,
   recommendationDetail,
@@ -59,6 +60,7 @@ function stagger(base: number): React.CSSProperties {
 function Content({ overview, period }: { overview: Overview; period: OverviewPeriod }) {
   const suffix = changeLabel(period);
   const caption = periodCaption(period, overview.period);
+  const highlight = periodMonths(period, overview.period, overview.monthlyRevenue);
 
   return (
     <>
@@ -89,7 +91,8 @@ function Content({ overview, period }: { overview: Overview; period: OverviewPer
         <LineChartCard
           className="col-span-8"
           title="Doanh thu theo tháng"
-          caption={monthRangeCaption(overview.monthlyRevenue)}
+          caption={monthlyChartCaption(overview.monthlyRevenue, highlight)}
+          highlight={highlight}
           labelPrefix="Tháng"
           data={overview.monthlyRevenue.map((item) => ({
             label: formatMonth(item.month),

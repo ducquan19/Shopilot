@@ -28,6 +28,7 @@ describe("OverviewView (F09)", () => {
     expect(within(kpis).getByText("+3,7% so với tháng trước")).toBeInTheDocument();
     expect(within(kpis).getByText("Tháng 08/2026, chỉ tính đơn đã hoàn thành")).toBeInTheDocument();
     expect(screen.getByText("Dữ liệu đến 14/09/2026")).toBeInTheDocument();
+    expect(screen.getByText("02/2025 – 09/2026 · Vùng tô: 08/2026")).toBeInTheDocument();
     expect(screen.getByText("+44,4 triệu doanh thu dự kiến")).toBeInTheDocument();
     expect(screen.getByText("Trà sữa trân châu (L)")).toBeInTheDocument();
   });
@@ -42,6 +43,10 @@ describe("OverviewView (F09)", () => {
       ),
     ).toBeInTheDocument();
     expect(screen.getAllByText(/so với quý trước/).length).toBeGreaterThan(0);
+    // The monthly chart keeps the full range and shades the quarter's months.
+    expect(screen.getByText("02/2025 – 09/2026 · Vùng tô: 07/2026 – 09/2026")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("radio", { name: "Toàn bộ" }));
+    expect(await screen.findByText("02/2025 – 09/2026")).toBeInTheDocument();
   });
 
   it("shows “Chưa có dữ liệu” on a KPI whose role is missing", async () => {

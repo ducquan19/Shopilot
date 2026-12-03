@@ -1,7 +1,7 @@
 "use client";
 
 import { ChartCard, type ChartCardStateProps } from "./chart-card";
-import { LineSeriesChart } from "./series-chart";
+import { type ChartHighlight, LineSeriesChart } from "./series-chart";
 import type { ValueFormat } from "./value-format";
 
 export type LinePoint = { label: string; value: number };
@@ -13,6 +13,8 @@ type LineChartCardProps = ChartCardStateProps & {
   format?: ValueFormat;
   /** Tooltip label prefix, e.g. "Tháng". */
   labelPrefix?: string;
+  /** Labels to highlight, e.g. the months of the selected overview period. */
+  highlight?: ChartHighlight | null;
   className?: string;
 };
 
@@ -25,6 +27,7 @@ export function LineChartCard({
   data,
   format = "money",
   labelPrefix,
+  highlight,
   className,
   ...state
 }: LineChartCardProps) {
@@ -37,6 +40,7 @@ export function LineChartCard({
         format={format}
         label={title}
         labelPrefix={labelPrefix}
+        highlight={highlight}
       />
     </ChartCard>
   );
