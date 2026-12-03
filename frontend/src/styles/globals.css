@@ -297,6 +297,38 @@ html.lenis body {
   }
 }
 
+/* ── Print: "Xuất PDF" on Đề xuất (F14) ── */
+/* Margin boxes carry the running footer; Chrome drops them if the user turns on its own
+   "Đầu trang và chân trang", which then prints the browser's footer instead. */
+@page {
+  size: A4;
+  margin: 14mm 14mm 18mm;
+
+  @bottom-left {
+    content: "Shopilot · Báo cáo đề xuất chiến lược kinh doanh";
+    font-family: var(--font-sans);
+    font-size: var(--text-label-md);
+    color: var(--color-on-surface-muted);
+  }
+
+  @bottom-right {
+    content: "Trang " counter(page) " / " counter(pages);
+    font-family: var(--font-sans);
+    font-size: var(--text-label-md);
+    color: var(--color-on-surface-muted);
+  }
+}
+
+@media print {
+  html,
+  body {
+    background-color: var(--color-surface);
+    scrollbar-gutter: auto;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
+
 /* ── Theme switch (lib/theme.ts → switchTheme) ── */
 /* View Transitions: the new theme is revealed by a clip-path circle animated from JS. */
 ::view-transition-old(root),

@@ -279,4 +279,96 @@ describe("RecommendationsView (F10)", () => {
     fireEvent.click(within(card(title)).getByRole("button", { name: "Không phù hợp" }));
     expect(await screen.findByRole("heading", { name: title })).toBeInTheDocument();
   });
+  describe("Xuất PDF (F14)", () => {
+    function report(): HTMLElement {
+      return screen.getByRole("document", { name: "Báo cáo đề xuất chiến lược kinh doanh" });
+    }
+
+    it("prints every horizon on the light theme, then restores the page", async () => {
+      document.documentElement.dataset.theme = "dark";
+      document.title = "Đề xuất · Shopilot";
+      let printedTheme: string | undefined;
+      let printedTitle = "";
+      const print = vi.spyOn(window, "print").mockImplementation(() => {
+        printedTheme = document.documentElement.dataset.theme;
+        printedTitle = document.title;
+      });
+      renderView();
+
+      const button = screen.getByRole("button", { name: "Xuất PDF" });
+      await waitFor(() => expect(button).toBeEnabled());
+      fireEvent.click(button);
+
+      expect(print).toHaveBeenCalledTimes(1);
+      expect(printedTheme).toBe("light");
+      expect(printedTitle).toMatch(/^Bao-cao-de-xuat-\d{2}-\d{2}-\d{4}$/);
+      const doc = report();
+      expect(within(doc).getByText("Dữ liệu đến").nextElementSibling).toHaveTextContent(
+        "14/09/2026",
+      );
+      for (const label of ["Hôm nay", "Tháng này", "Năm nay"]) {
+        expect(within(doc).getByRole("region", { name: label })).toBeInTheDocument();
+      }
+      const month = within(doc).getByRole("region", { name: "Tháng này" });
+      expect(
+        within(month).getByRole("heading", {
+          name: /^\d{2} Chuẩn bị thêm Trà sữa trân châu \(L\) cho tháng 9$/,
+        }),
+      ).toBeInTheDocument();
+      const restock = within(month)
+        .getByRole("heading", { name: /Chuẩn bị thêm Trà sữa trân châu \(L\)/ })
+        .closest("article");
+      if (!restock) throw new Error("restock item not found");
+      expect(within(restock).getByText("07/2026: 14.472.000đ")).toBeInTheDocument();
+      expect(within(restock).getByText("+44.442.000đ doanh thu")).toBeInTheDocument();
+      // Assumptions are folded away on screen but always printed.
+      expect(
+        within(restock).getByText("Nhu cầu tháng 9/2026 giữ mức tháng 8/2026."),
+      ).toBeInTheDocument();
+      // The cover lists every recommendation with its estimated impact.
+      const summary = within(doc).getByRole("region", { name: "Tóm tắt" });
+      expect(within(summary).getByText("Tháng này · 10 đề xuất")).toBeInTheDocument();
+      expect(
+        within(summary).getByText("Chuẩn bị thêm Trà sữa trân châu (L) cho tháng 9"),
+      ).toBeInTheDocument();
+      expect(within(summary).getByText("+44.442.000đ")).toBeInTheDocument();
+      // No screen-only controls on paper.
+      expect(within(doc).queryByRole("button")).toBeNull();
+
+      fireEvent(window, new Event("afterprint"));
+      await waitFor(() => expect(screen.queryByRole("document")).toBeNull());
+      expect(document.documentElement.dataset.theme).toBe("dark");
+      expect(document.title).toBe("Đề xuất · Shopilot");
+      print.mockRestore();
+    });
+
+    it("prints the reasons when a workspace has no recommendations", async () => {
+      startSession({ ...demoMe, workspace: { ...demoMe.workspace, isEmpty: true } });
+      const print = vi.spyOn(window, "print").mockImplementation(() => undefined);
+      renderView();
+
+      const button = screen.getByRole("button", { name: "Xuất PDF" });
+      await waitFor(() => expect(button).toBeEnabled());
+      fireEvent.click(button);
+
+      const doc = report();
+      expect(
+        within(within(doc).getByRole("region", { name: "Năm nay" })).getByText(
+          "Cần ít nhất 12 tháng dữ liệu để so sánh với cùng kỳ năm ngoái.",
+        ),
+      ).toBeInTheDocument();
+      expect(
+        within(within(doc).getByRole("region", { name: "Tháng này" })).getByText(
+          "Chưa phát hiện điểm cần chú ý: Chưa có dữ liệu. Tải file bán hàng để nhận đề xuất.",
+        ),
+      ).toBeInTheDocument();
+      fireEvent(window, new Event("afterprint"));
+      print.mockRestore();
+    });
+
+    it("stays disabled until every horizon has loaded", () => {
+      renderView();
+      expect(screen.getByRole("button", { name: "Xuất PDF" })).toBeDisabled();
+    });
+  });
 });

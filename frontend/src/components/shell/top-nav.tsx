@@ -33,7 +33,7 @@ export function TopNav({ workspaceName, onSignOut, uploadHref = "/data/upload" }
   const reduced = useReducedMotion();
 
   return (
-    <header className="sticky top-0 z-40 flex h-16 w-full items-center justify-between gap-lg border-b border-outline bg-surface px-lg xl:px-xl">
+    <header className="sticky top-0 z-40 flex h-16 print:hidden w-full items-center justify-between gap-lg border-b border-outline bg-surface px-lg xl:px-xl">
       <div className="flex h-full items-center gap-xl">
         <Logo href="/overview" />
         <nav aria-label="Điều hướng chính" className="flex h-full items-center gap-xl">
