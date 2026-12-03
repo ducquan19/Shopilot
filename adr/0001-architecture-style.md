@@ -17,11 +17,11 @@ scope:
 # ADR-0001: Split Shopilot into three services with per-workspace DuckDB on one host
 
 ## TL;DR
-Shopilot runs as three services: `frontend` (Next.js UI), `backend` (TypeScript API, auth, Postgres), `ai-services` (Python data and AI work, one DuckDB file per workspace). They talk only through the contracts in `contracts/` and are deployed together with Docker Compose on one EC2 host. Reasons: the web part and the data/AI part can be built in parallel by different people, Python is the best fit for file parsing and the DataMate pipeline, and one host keeps operations trivial for a 4-day build.
+Shopilot runs as three services: `frontend` (Next.js UI), `backend` (TypeScript API, auth, Postgres), `ai-services` (Python data and AI work, one DuckDB file per workspace). They talk only through the contracts in `contracts/` and are deployed together with Docker Compose on one EC2 host. Reasons: the web part and the data/AI part can be built in parallel by different people, Python is the best fit for file parsing and the pipeline, and one host keeps operations trivial for a 4-day build.
 
 ## Context
 - Feature freeze 02/12/2026; judges must use the product online (`specs/product-vision.md`).
-- Data work (Excel/CSV/SQL parsing, DuckDB, text-to-SQL, embeddings) is Python-native and reuses the team's DataMate pipeline; the team builds web UI in TypeScript.
+- Data work (Excel/CSV/SQL parsing, DuckDB, text-to-SQL, embeddings) is Python-native and reuses the team's pipeline; the team builds web UI in TypeScript.
 - User data has any structure and must be isolated per business (`specs/domains.md` §1–5, `specs/user-roles.md`).
 - Traffic during judging is small (7 judges + team); reliability matters more than scale.
 

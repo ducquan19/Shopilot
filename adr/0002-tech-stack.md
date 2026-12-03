@@ -26,7 +26,7 @@ TypeScript (Next.js, Fastify, Drizzle, Postgres) for the web side, Python (FastA
 
 ## Context
 - Architecture per ADR-0001; contracts in `contracts/openapi.yaml`.
-- Team skills: Next.js, React, Tailwind, Python/LLM; reuse of the DataMate pipeline.
+- Team skills: Next.js, React, Tailwind, Python/LLM.
 - UI per `DESIGN.md` (Tailwind tokens, shadcn/ui-style components, dashboard charts).
 - 4 days to submission: prefer mature, well-documented libraries.
 
