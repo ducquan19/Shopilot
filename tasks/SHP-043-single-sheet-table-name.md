@@ -31,3 +31,4 @@ A table imported from a one-sheet Excel file is shown as `<sourceName> - <file n
 
 ## Log
 - 2026-12-03: The deployed sample workspace showed `... - Sheet1` while the local one showed file names. `read_excel` named single-sheet tables after the file, but `handlers.py` overwrote the name with the sheet name. The handler now uses the reader's table name. Eval set not run: only a display name changed.
+- 2026-12-03: The first rebuild on the server still showed `Sheet1`: `deploy.sh` does not build the `sample-workspace` image, so `run` used old code. `docs/runbook.md` now builds that image before `run` and lists which changes need a sample rebuild.
