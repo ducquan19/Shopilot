@@ -33,10 +33,23 @@ scp data/sample/*.xlsx data/sample/*.csv <user>@<host>:/opt/shopilot/data/sample
 Then build the file once on the host, with the real `OPENAI_API_KEY` in `/opt/shopilot/.env` (product-group suggestions use embeddings; with an invalid key only about half of the groups are found):
 
 ```sh
+docker compose --env-file /opt/shopilot/.env -f infra/docker-compose.prod.yml --profile tools build sample-workspace
 docker compose --env-file /opt/shopilot/.env -f infra/docker-compose.prod.yml --profile tools run --rm sample-workspace
 ```
 
-It imports `data/sample` from the checkout through the real pipeline and writes `/data/sample/warehouse.duckdb` (about 5 minutes; 286,000 rows). Success ends with `Confirmed 12 product groups of 12 in manifest.json` and `Sample workspace written to /data/sample/warehouse.duckdb`. The directory `/data/sample` must be owned by UID `10001` (see `infra/ec2-setup.md`). Rebuild it after changing `data/sample` or the import pipeline; running ai-services containers read the new file on the next clone, so no restart is needed.
+It imports `data/sample` from the checkout through the real pipeline and writes `/data/sample/warehouse.duckdb` (about 5 minutes; 286,000 rows). Success ends with `Confirmed 12 product groups of 12 in manifest.json` and `Sample workspace written to /data/sample/warehouse.duckdb`. The directory `/data/sample` must be owned by UID `10001` (see `infra/ec2-setup.md`). Running ai-services containers read the new file on the next clone, so no restart is needed.
+
+`sample-workspace` has its own image, and `infra/deploy.sh` does not build it. Always run the `build` line before `run`: without it, `run` reuses the image of an earlier deploy and writes the sample with old code.
+
+Rebuild the sample only when a deploy changes what is stored in the file. Each rebuild takes about 5 minutes and spends OpenAI tokens.
+
+| Rebuild the sample | No rebuild needed |
+|---|---|
+| `data/sample` files or `manifest.json` | `frontend/` or `backend/` only |
+| The import pipeline (`ai-services` `importing/`, `events/`), including table names | Q&A, prompts, `semantic/metrics.py`, `qa/time.py`, recommendations computed at request time, API routes |
+| What the import writes into the file: catalog and relationships, semantic views, product-group suggestions | |
+
+Workspaces cloned before a rebuild keep the old file. Start a new "Dùng thử ngay" session to see the new one.
 
 ## Health and status
 
