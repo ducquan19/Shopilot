@@ -775,5 +775,15 @@ class Message(BaseModel):
     created_at: Annotated[AwareDatetime, Field(alias="createdAt")]
 
 
+class SampleTurn(BaseModel):
+    question: str
+    answer: AnswerModel
+
+
 class Conversation(ConversationSummary):
     messages: list[Message]
+
+
+class SampleConversation(BaseModel):
+    title: str
+    messages: Annotated[list[SampleTurn], Field(min_length=1)]

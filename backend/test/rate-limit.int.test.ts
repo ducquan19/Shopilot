@@ -44,7 +44,7 @@ const appPromise = (async () => {
       checkHealth: async () => true,
       initializeWorkspace: async () => undefined,
       workspaceIsEmpty: async () => false,
-      cloneSample: async () => "cloned",
+      cloneSample: async () => ({ status: "cloned", conversations: [] }),
       deleteWorkspace: async () => undefined,
     },
     chat: {

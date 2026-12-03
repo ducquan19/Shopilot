@@ -24,6 +24,49 @@ const config: AppConfig = {
   DEMO_PASSWORD: "demo-password-for-tests",
 };
 
+function sampleAnswer(answerId: string, text: string) {
+  return {
+    answerId,
+    kind: "answer" as const,
+    text,
+    isEstimate: false,
+    visual: null,
+    anchor: null,
+    trace: null,
+    availableData: [],
+    followups: [],
+  };
+}
+
+/** What the fake ai-services returns from clone-sample (contract `SampleConversation`). */
+const sampleConversations = [
+  {
+    title: "Tháng 8/2026 quán mình bán được bao nhiêu tiền?",
+    messages: [
+      {
+        question: "Tháng 8/2026 quán mình bán được bao nhiêu tiền?",
+        answer: sampleAnswer("sample-a1", "Doanh thu tháng 8/2026 là 421.295.000đ."),
+      },
+      {
+        question: "Chia theo từng kênh bán thì sao?",
+        answer: sampleAnswer("sample-a2", "Cửa hàng 315.329.500đ."),
+      },
+    ],
+  },
+  {
+    title: "Chi phí quảng cáo tháng 8 là bao nhiêu?",
+    messages: [
+      {
+        question: "Chi phí quảng cáo tháng 8 là bao nhiêu?",
+        answer: {
+          ...sampleAnswer("sample-b1", "Không tìm thấy thông tin này trong dữ liệu"),
+          kind: "not_found" as const,
+        },
+      },
+    ],
+  },
+];
+
 /** Workspaces holding data in the fake ai-services. */
 let filled = new Set<string>();
 let cloneFails = false;
@@ -39,9 +82,9 @@ const appPromise = (async () => {
       workspaceIsEmpty: async (workspaceId) => !filled.has(workspaceId),
       cloneSample: async (workspaceId) => {
         if (cloneFails) throw new Error("mock ai-services failure");
-        if (filled.has(workspaceId)) return "not_empty";
+        if (filled.has(workspaceId)) return { status: "not_empty" as const };
         filled.add(workspaceId);
-        return "cloned";
+        return { status: "cloned" as const, conversations: sampleConversations };
       },
       deleteWorkspace: async (workspaceId) => {
         deleted.push(workspaceId);
@@ -94,6 +137,46 @@ describe("demo workspace (F02)", () => {
       headers: { cookie: cookieOf(response) },
     });
     expect(current.json()).toEqual(me);
+  });
+
+  it("opens the demo workspace with the sample conversations, first one on top", async () => {
+    const app = await appPromise;
+    const demo = await app.inject({ method: "POST", url: "/api/v1/auth/demo" });
+    createdUsers.push(demo.json().user.id);
+    const cookie = cookieOf(demo);
+
+    const list = await app.inject({
+      method: "GET",
+      url: "/api/v1/conversations",
+      headers: { cookie },
+    });
+    expect(list.statusCode).toBe(200);
+    expect(list.json().map((item: { title: string }) => item.title)).toEqual([
+      "Tháng 8/2026 quán mình bán được bao nhiêu tiền?",
+      "Chi phí quảng cáo tháng 8 là bao nhiêu?",
+    ]);
+
+    const first = await app.inject({
+      method: "GET",
+      url: `/api/v1/conversations/${list.json()[0].id}`,
+      headers: { cookie },
+    });
+    const turns = first.json().messages;
+    expect(turns.map((turn: { question: string }) => turn.question)).toEqual([
+      "Tháng 8/2026 quán mình bán được bao nhiêu tiền?",
+      "Chia theo từng kênh bán thì sao?",
+    ]);
+    expect(turns[1].answer).toEqual(sampleConversations[0]?.messages[1]?.answer);
+
+    // The stored answerId keeps "Xem dữ liệu gốc" and follow-up history working.
+    const stored = await pool.query(
+      "SELECT answer_id FROM messages WHERE conversation_id = $1 ORDER BY created_at",
+      [list.json()[0].id],
+    );
+    expect(stored.rows.map((row: { answer_id: string }) => row.answer_id)).toEqual([
+      "sample-a1",
+      "sample-a2",
+    ]);
   });
 
   it("gives every click its own workspace", async () => {
@@ -158,6 +241,13 @@ describe("demo workspace (F02)", () => {
     });
     expect(filledResponse.statusCode).toBe(201);
     expect(filledResponse.json()).toMatchObject({ isEmpty: false, isTemporary: false });
+    // Sample conversations are for "Dùng thử ngay" only; an owner's history stays their own.
+    const history = await app.inject({
+      method: "GET",
+      url: "/api/v1/conversations",
+      headers: { cookie },
+    });
+    expect(history.json()).toEqual([]);
 
     const again = await app.inject({
       method: "POST",

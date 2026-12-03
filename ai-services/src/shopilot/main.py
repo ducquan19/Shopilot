@@ -47,7 +47,7 @@ from shopilot.recommendations.service import (
     recommendations,
 )
 from shopilot.workspace.locks import workspace_lock
-from shopilot.workspace.sample import clone_sample, has_user_tables
+from shopilot.workspace.sample import clone_sample, has_user_tables, sample_conversations
 
 logger = logging.getLogger(__name__)
 
@@ -339,7 +339,7 @@ def create_app(
                     "message": "Chưa có dữ liệu mẫu. Vui lòng thử lại sau.",
                 },
             )
-        return Response(status_code=201)
+        return JSONResponse(status_code=201, content=sample_conversations(resolved_data_root()))
 
     return app
 

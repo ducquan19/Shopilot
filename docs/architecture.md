@@ -35,7 +35,10 @@ Everything except OpenAI runs on **one AWS EC2 instance** with Docker Compose. O
 
 ```
 /data/
-├── sample/warehouse.duckdb          # pre-built sample workspace, read-only, built from data/sample/
+├── sample/
+│   ├── warehouse.duckdb             # pre-built sample workspace, read-only, built from data/sample/
+│   ├── answers/<answerId>.json      # stored plans of the sample conversations (copied on clone)
+│   └── conversations.json           # sample conversations (contract `SampleConversation`)
 └── workspaces/<workspaceId>/
     ├── warehouse.duckdb             # all data of one workspace (below)
     ├── staged/<batchId>/            # uploaded files until commit; deleted after commit or expiry
@@ -79,7 +82,7 @@ sequenceDiagram
 `POST /imports` → backend streams files → ai-services stages each file under its workspace and batch, emits `ImportReceived` → **ParseImport** applies per-file validation and row quota, detects roles and rulebook questions → (`needs_confirmation` → user confirms roles and every open question →) **CommitImport** writes the batch atomically → `ImportCompleted` → **RefreshCatalog** → **SuggestProductGroups** → **RecomputeRecommendations**. Invalid files are reported individually; files after a row-quota rejection are still checked in request order. Pending confirmations expire after 24 hours. The frontend polls the batch every 2 s. Details: `contracts/events.md`.
 
 ### Try it now (F02)
-`POST /auth/demo` → backend creates demo user + workspace row → internal `PUT /workspaces/{wid}` and `POST .../clone-sample` → ai-services copies `/data/sample/warehouse.duckdb` → session cookie set → frontend opens the Overview. Target < 10 s end to end.
+`POST /auth/demo` → backend creates demo user + workspace row → internal `PUT /workspaces/{wid}` and `POST .../clone-sample` → ai-services copies `/data/sample/warehouse.duckdb` and `/data/sample/answers/`, and returns `/data/sample/conversations.json` → backend stores those conversations for the demo user in the same transaction → session cookie set → frontend opens the Overview. Target < 10 s end to end.
 
 ## 5. ai-services modules
 

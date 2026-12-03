@@ -10,6 +10,7 @@ import type { AiServicesChatClient } from "../clients/ai-services-chat.ts";
 import { createDrizzleClient } from "../db/client.ts";
 import { conversations, messages } from "../db/schema.ts";
 import { type RateLimiter, sendTooManyRequests } from "../lib/rate-limit.ts";
+import { CONVERSATION_TITLE_LENGTH } from "../services/sample-conversations.ts";
 
 type Answer = components["schemas"]["Answer"];
 type ConversationSummary = components["schemas"]["ConversationSummary"];
@@ -17,7 +18,6 @@ type Message = components["schemas"]["Message"];
 
 /** Turns sent with a question (contract `AnswerRequest.history`, max 5). */
 const HISTORY_TURNS = 5;
-const TITLE_LENGTH = 80;
 const ERROR_TEXT = "Có lỗi, vui lòng thử lại";
 
 const questionSchema = z.object({ question: z.string().min(1).max(500) });
@@ -229,7 +229,7 @@ export async function registerConversationRoutes(
       if (conversation.title === null) {
         await database
           .update(conversations)
-          .set({ title: question.slice(0, TITLE_LENGTH) })
+          .set({ title: question.slice(0, CONVERSATION_TITLE_LENGTH) })
           .where(eq(conversations.id, conversation.id));
       }
       return reply.code(200).send(message(row));

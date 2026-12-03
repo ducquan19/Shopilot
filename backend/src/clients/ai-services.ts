@@ -1,7 +1,13 @@
 import { request as httpRequest } from "node:http";
 import { Readable } from "node:stream";
-import type { paths } from "@shopilot/api-types";
+import type { components, paths } from "@shopilot/api-types";
 import { currentRequestId, withRequestId } from "../lib/request-context.ts";
+
+type SampleConversation = components["schemas"]["SampleConversation"];
+
+/** `cloned` carries the pre-answered sample conversations (contract `SampleConversation`). */
+export type CloneSampleResult =
+  { status: "cloned"; conversations: SampleConversation[] } | { status: "not_empty" };
 
 export interface AiServicesHealthClient {
   checkHealth(): Promise<boolean>;
@@ -11,7 +17,7 @@ export interface AiServicesWorkspaceClient extends AiServicesHealthClient {
   initializeWorkspace(workspaceId: string): Promise<void>;
   workspaceIsEmpty(workspaceId: string): Promise<boolean>;
   /** Copies the pre-built sample workspace (F02); "not_empty" when it already has data. */
-  cloneSample(workspaceId: string): Promise<"cloned" | "not_empty">;
+  cloneSample(workspaceId: string): Promise<CloneSampleResult>;
   /** Deletes all data, files, catalog, groups and rules of the workspace (F06). */
   deleteWorkspace(workspaceId: string): Promise<void>;
 }
@@ -87,9 +93,17 @@ export function createAiServicesClient(
       } catch {
         throw new Error("AI_SERVICES_CLONE_SAMPLE_FAILED");
       }
-      if (response.status === 409) return "not_empty";
+      if (response.status === 409) return { status: "not_empty" };
       if (response.status !== 201) throw new Error("AI_SERVICES_CLONE_SAMPLE_FAILED");
-      return "cloned";
+      let body: unknown;
+      try {
+        body = await response.json();
+      } catch {
+        throw new Error("AI_SERVICES_CLONE_SAMPLE_FAILED");
+      }
+      if (!Array.isArray(body)) throw new Error("AI_SERVICES_CLONE_SAMPLE_FAILED");
+      // ai-services validates the file against `SampleConversation` before sending it.
+      return { status: "cloned", conversations: body as SampleConversation[] };
     },
     async workspaceIsEmpty(workspaceId) {
       try {

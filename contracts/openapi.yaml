@@ -673,9 +673,19 @@ paths:
     post:
       tags: [internal]
       summary: Fill the workspace with a copy of the pre-built sample workspace (F02). Must take < 5 s.
+      description: |
+        Also copies the stored answers of the sample conversations, so "Xem dữ liệu gốc" and
+        follow-up questions work on them. Backend stores the returned conversations for the
+        demo user (F02). An empty list when the sample was built without conversations.
       security: [{ internalToken: [] }]
       responses:
-        '201': { description: 'Cloned, recommendations already computed.' }
+        '201':
+          description: 'Cloned, recommendations already computed.'
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/SampleConversation' }
         '409':
           description: '`WORKSPACE_NOT_EMPTY`'
           content:
@@ -1425,6 +1435,24 @@ components:
         question: { type: string }
         answer: { $ref: '#/components/schemas/Answer' }
         createdAt: { type: string, format: date-time }
+
+    SampleConversation:
+      type: object
+      description: A pre-answered conversation of the sample workspace (F02), oldest turn first.
+      required: [title, messages]
+      properties:
+        title: { type: string }
+        messages:
+          type: array
+          minItems: 1
+          items: { $ref: '#/components/schemas/SampleTurn' }
+
+    SampleTurn:
+      type: object
+      required: [question, answer]
+      properties:
+        question: { type: string }
+        answer: { $ref: '#/components/schemas/Answer' }
 
     AnswerRequest:
       type: object

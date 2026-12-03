@@ -4,6 +4,10 @@ Imports `data/sample` through the real import pipeline (internal API, in process
 columns and answering the data questions the way the sample's owner would (`manifest.json`:
 `roles`, `notSales`, `rules`), then writes `{data_root}/sample/warehouse.duckdb`.
 
+It then asks the sample conversations (`manifest.json` → `sampleConversations`) through the real
+Q&A pipeline, so every number comes from a query, and writes `{data_root}/sample/answers/` and
+`{data_root}/sample/conversations.json` (contract `SampleConversation`). This calls OpenAI.
+
 Usage: cd ai-services && uv run python scripts/build_sample_workspace.py [sample_dir] [data_root]
 (defaults: ../data/sample and DATA_ROOT from the settings).
 """
@@ -23,12 +27,17 @@ from uuid import uuid4
 import httpx
 
 from shopilot.main import create_app
-from shopilot.workspace.sample import sample_workspace_path
+from shopilot.workspace.sample import (
+    sample_answers_path,
+    sample_conversations_path,
+    sample_workspace_path,
+)
 
 TOKEN = "build-sample-workspace"
 HEADERS = {"X-Internal-Token": TOKEN}
 MAX_FILES = 10
 POLL_SECONDS = 1.0
+HISTORY_TURNS = 5  # contract `AnswerRequest.history`
 
 
 def _role(manifest: dict[str, Any], file_name: str, column: dict[str, Any]) -> str | None:
@@ -134,6 +143,34 @@ async def _confirm_groups(client: httpx.AsyncClient, base: str, manifest: dict[s
     print(f"Confirmed {accepted} product groups of {len(confirmed)} in manifest.json")
 
 
+async def _ask_conversations(
+    client: httpx.AsyncClient, base: str, manifest: dict[str, Any]
+) -> list[dict[str, Any]]:
+    """Ask each sample conversation turn by turn, with history, like the chat page does (F07)."""
+    sample: dict[str, Any] = manifest.get("sampleConversations", {})
+    conversations: list[dict[str, Any]] = []
+    for questions in sample.get("conversations", []):
+        turns: list[dict[str, Any]] = []
+        for question in questions:
+            history = [
+                {"question": turn["question"], "answerId": turn["answer"]["answerId"]}
+                for turn in turns[-HISTORY_TURNS:]
+            ]
+            response = await client.post(
+                f"{base}/answers",
+                headers=HEADERS,
+                json={"question": question, "history": history, "now": sample["now"]},
+            )
+            answer: dict[str, Any] = response.json()
+            if response.status_code != 200 or answer.get("kind") == "error":
+                raise SystemExit(f"Sample question failed: {question!r} -> {response.text}")
+            print(f"  [{answer['kind']}] {question} -> {answer['text']}")
+            turns.append({"question": question, "answer": answer})
+        conversations.append({"title": questions[0], "messages": turns})
+    print(f"Answered {len(conversations)} sample conversations")
+    return conversations
+
+
 async def build(sample_dir: Path, data_root: Path) -> Path:
     manifest: dict[str, Any] = json.loads((sample_dir / "manifest.json").read_text("utf-8"))
     sources: list[dict[str, str]] = manifest["sources"]
@@ -151,9 +188,18 @@ async def build(sample_dir: Path, data_root: Path) -> Path:
                     client, base, sample_dir, manifest, sources[start : start + MAX_FILES]
                 )
             await _confirm_groups(client, base, manifest)
+            conversations = await _ask_conversations(client, base, manifest)
+        workspace = root / "workspaces" / workspace_id
         target = sample_workspace_path(data_root)
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(root / "workspaces" / workspace_id / "warehouse.duckdb", target)
+        shutil.copyfile(workspace / "warehouse.duckdb", target)
+        answers = sample_answers_path(data_root)
+        shutil.rmtree(answers, ignore_errors=True)
+        if (workspace / "answers").is_dir():
+            shutil.copytree(workspace / "answers", answers)
+        sample_conversations_path(data_root).write_text(
+            json.dumps(conversations, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
     return target
 
 

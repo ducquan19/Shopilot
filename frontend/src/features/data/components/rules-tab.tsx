@@ -11,7 +11,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { SkeletonTable } from "@/components/ui/skeleton";
 import { GENERIC_ERROR_MESSAGE, userMessage } from "@/lib/api-errors";
-import { EMPTY_VALUE, formatDateTime } from "@/lib/format";
+import { formatDateTime } from "@/lib/format";
 
 import { useDeleteRule, useRules, useUpdateRule } from "../hooks/use-data";
 
@@ -36,9 +36,11 @@ function OptionSelect({
     <select
       aria-label={`Lựa chọn cho ${rule.subject}`}
       value={rule.option}
+      // The select is as wide as its column; long labels are cut, so show the whole one on hover.
+      title={rule.options.find((option) => option.value === rule.option)?.label}
       disabled={disabled}
       onChange={(event) => onChange(event.target.value)}
-      className="h-10 w-auto max-w-full min-w-56 cursor-pointer rounded-md border border-outline-strong bg-surface px-3 text-body-md text-on-surface focus-visible:border-primary focus-visible:outline-none disabled:cursor-wait disabled:opacity-60"
+      className="h-10 w-full min-w-56 cursor-pointer truncate rounded-md border border-outline-strong bg-surface px-3 text-body-md text-on-surface focus-visible:border-primary focus-visible:outline-none disabled:cursor-wait disabled:opacity-60"
     >
       {rule.options.map((option) => (
         <option key={option.value} value={option.value}>
@@ -57,11 +59,28 @@ export function RulesTab() {
   const [toDelete, setToDelete] = useState<Rule | null>(null);
 
   const columns: DataTableColumn<Rule>[] = [
+    // File and date sit under the subject, so the table fits without hiding "Thao tác".
     {
       key: "subject",
       header: "Áp dụng cho",
-      cell: (row) => <span className="text-title-md">{row.subject}</span>,
-      className: "min-w-[240px]",
+      cell: (row) => (
+        <div className="flex flex-col gap-xs">
+          <span className="text-title-md">{row.subject}</span>
+          <span className="text-label-md text-on-surface-muted">
+            {row.sourceFileName ? (
+              <>
+                {row.sourceFileName}
+                <span aria-hidden="true"> · </span>
+              </>
+            ) : null}
+            Tạo{" "}
+            <time dateTime={row.createdAt} className="tabular-nums">
+              {formatDateTime(row.createdAt)}
+            </time>
+          </span>
+        </div>
+      ),
+      className: "w-[40%] min-w-[240px]",
     },
     {
       key: "option",
@@ -78,18 +97,14 @@ export function RulesTab() {
           </span>
         </div>
       ),
-    },
-    { key: "file", header: "File nguồn", cell: (row) => row.sourceFileName ?? EMPTY_VALUE },
-    {
-      key: "created",
-      header: "Ngày tạo",
-      cell: (row) => formatDateTime(row.createdAt),
-      className: "whitespace-nowrap tabular-nums",
+      className: "min-w-[280px]",
     },
     {
       key: "actions",
       header: "Thao tác",
       align: "right",
+      // Pinned to the right edge, so "Xóa" stays visible while the table scrolls on mobile.
+      className: "sticky right-0 w-px bg-inherit max-sm:border-l max-sm:border-outline",
       cell: (row) => (
         <Button
           variant="ghost"

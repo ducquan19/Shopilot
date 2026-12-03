@@ -59,4 +59,22 @@ describe("ai-services workspace client", () => {
       "AI_SERVICES_WORKSPACE_INIT_FAILED",
     );
   });
+
+  it("returns the sample conversations of a cloned workspace", async () => {
+    const conversations = [{ title: "Doanh thu tháng 8/2026?", messages: [] }];
+    vi.spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(new Response(JSON.stringify(conversations), { status: 201 }))
+      .mockResolvedValueOnce(new Response('{"code":"WORKSPACE_NOT_EMPTY"}', { status: 409 }))
+      .mockResolvedValueOnce(new Response('{"not":"a list"}', { status: 201 }));
+    const client = createAiServicesClient(baseUrl, internalToken);
+
+    await expect(client.cloneSample(workspaceId)).resolves.toEqual({
+      status: "cloned",
+      conversations,
+    });
+    await expect(client.cloneSample(workspaceId)).resolves.toEqual({ status: "not_empty" });
+    await expect(client.cloneSample(workspaceId)).rejects.toThrow(
+      "AI_SERVICES_CLONE_SAMPLE_FAILED",
+    );
+  });
 });

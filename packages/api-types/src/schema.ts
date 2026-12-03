@@ -1495,7 +1495,12 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Fill the workspace with a copy of the pre-built sample workspace (F02). Must take < 5 s. */
+        /**
+         * Fill the workspace with a copy of the pre-built sample workspace (F02). Must take < 5 s.
+         * @description Also copies the stored answers of the sample conversations, so "Xem dữ liệu gốc" and
+         *     follow-up questions work on them. Backend stores the returned conversations for the
+         *     demo user (F02). An empty list when the sample was built without conversations.
+         */
         post: {
             parameters: {
                 query?: never;
@@ -1512,7 +1517,9 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["SampleConversation"][];
+                    };
                 };
                 /** @description `WORKSPACE_NOT_EMPTY` */
                 409: {
@@ -2011,6 +2018,15 @@ export interface components {
             answer: components["schemas"]["Answer"];
             /** Format: date-time */
             createdAt: string;
+        };
+        /** @description A pre-answered conversation of the sample workspace (F02), oldest turn first. */
+        SampleConversation: {
+            title: string;
+            messages: components["schemas"]["SampleTurn"][];
+        };
+        SampleTurn: {
+            question: string;
+            answer: components["schemas"]["Answer"];
         };
         AnswerRequest: {
             question: string;

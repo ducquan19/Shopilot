@@ -44,6 +44,7 @@ Detailed business rules are in `domains.md`; roles and permissions are in `user-
 - The banner "Bạn đang dùng dữ liệu mẫu" (you are using sample data) is always visible.
 - "Dùng thử ngay" is limited per IP (`domains.md` section 11); over the limit it shows "Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút."
 - The chatbot shows 4 suggested questions that can be answered from the sample data.
+- A "Dùng thử ngay" workspace starts with 5 pre-answered conversations in the chat history (F11), 3–5 turns each, asked in everyday language with fixed periods and follow-up questions. They are answered by the real Q&A pipeline when the sample is built, so every number comes from a query, and "Xem dữ liệu gốc" and follow-ups work on them. "Dùng dữ liệu mẫu" in an owner's workspace adds no conversations.
 
 ### F03 - Upload data
 - Drag and drop or pick files, following the formats and limits in `domains.md` section 4. A file with a wrong format or over the limits shows a per-file error; the other files are still imported.
