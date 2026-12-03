@@ -128,6 +128,7 @@ Plan: 29/11 foundation · 30/11 data in · 01/12 answers and recommendations · 
 | SHP-023 | Recommendation feedback | F12 | ai-services, frontend | B | P1 | 017, 018 | after P0 | done |
 | SHP-040 | Export recommendations as PDF | F14 | frontend | B | P1 | 037 | 03/12 | done |
 | SHP-042 | Mobile and tablet layout for the signed-in app | — | frontend | B | P1 | 024, 013, 030, 031 | 03/12 | done |
+| SHP-043 | Name single-sheet Excel tables after the file, not "Sheet1" | F03 | ai-services | A | P0 | 005 | 03/12 | done |
 
 ### Day by day
 
@@ -153,6 +154,6 @@ Plan: 29/11 foundation · 30/11 data in · 01/12 answers and recommendations · 
 4. SHP-018/017: hide the "Năm nay" tab.
 5. SHP-028: minimal landing (headline + "Dùng thử ngay").
 
-Task files exist for SHP-001 to SHP-005, SHP-008, SHP-013, SHP-018, SHP-022, SHP-024 to SHP-028, SHP-030 to SHP-032, SHP-035 to SHP-042. The others are created from the template when their work starts (`todo` → `in_progress`).
+Task files exist for SHP-001 to SHP-005, SHP-008, SHP-013, SHP-018, SHP-022, SHP-024 to SHP-028, SHP-030 to SHP-032, SHP-035 to SHP-043. The others are created from the template when their work starts (`todo` → `in_progress`).
 
 Frontend tasks may start before their backend endpoints exist by mocking the contract with MSW (`frontend/src/mocks/`), using the sample numbers in `DESIGN.md`.
