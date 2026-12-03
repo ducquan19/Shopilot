@@ -77,6 +77,35 @@ describe("Dữ liệu (F06)", () => {
     await waitFor(() => expect(screen.queryByText("backup.sql")).not.toBeInTheDocument());
   });
 
+  it("refreshes a batch that is still processing until it finishes, then the tables", async () => {
+    const batch = {
+      id: "b-live",
+      createdAt: "2026-12-03T08:00:00+07:00",
+      fileNames: ["don-hang-moi.csv"],
+    };
+    let status = "processing";
+    let tableLoads = 0;
+    server.use(
+      http.get("*/api/v1/imports", () => HttpResponse.json([{ ...batch, status }])),
+      http.get("*/api/v1/tables", () => {
+        tableLoads += 1;
+        return HttpResponse.json([]);
+      }),
+    );
+    renderData();
+    await waitFor(() => expect(tableLoads).toBe(1));
+    openTab("Lần nhập");
+    const batches = await screen.findByRole("table", { name: "Lần nhập" });
+    expect(within(batches).getByText("Đang xử lý…")).toBeInTheDocument();
+
+    status = "completed";
+    expect(
+      await within(batches).findByText("Hoàn tất", undefined, { timeout: 4000 }),
+    ).toBeInTheDocument();
+    // The finished batch changed the data: tables (and other data views) load again.
+    await waitFor(() => expect(tableLoads).toBe(2));
+  });
+
   it("undoes a merged product group", async () => {
     renderData();
     await screen.findByRole("table", { name: "Bảng dữ liệu" });
