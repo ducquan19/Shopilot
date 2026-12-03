@@ -169,7 +169,7 @@ Tất cả nằm trong file `.env` ở thư mục gốc (mẫu: [.env.example](.
 
 ### Dữ liệu mẫu cho "Dùng thử ngay"
 
-Các file dữ liệu mẫu không nằm trong git (để repo nhẹ). Lấy 10 file `.xlsx` xuất từ máy POS từ nhóm phát triển, đặt vào `data/sample/`, rồi chạy:
+Các file dữ liệu mẫu không nằm trong git (để repo nhẹ). Tải file nén chứa 10 file `.xlsx` xuất từ máy POS tại [Google Drive](https://drive.google.com/file/d/1yRHDQd79XuFSYQxgpnvzA0x-31b29sHn/view?usp=sharing), giải nén và đặt 10 file vào thẳng `data/sample/` (không để trong thư mục con), rồi chạy:
 
 ```bash
 cd ai-services
@@ -229,7 +229,7 @@ Cài đặt máy chủ: [infra/ec2-setup.md](infra/ec2-setup.md). Vận hành, s
 
 | Tài sản | Nguồn |
 |---|---|
-| Dữ liệu mẫu quán đồ uống (`data/sample/`) | 10 file xuất từ máy POS, dữ liệu tổng hợp, không có thông tin khách thật. Đơn GrabFood/ShopeeFood và đáp án chuẩn do nhóm sinh bằng script |
+| Dữ liệu mẫu quán đồ uống (`data/sample/`) | 10 file xuất từ máy POS ([tải tại đây](https://drive.google.com/file/d/1yRHDQd79XuFSYQxgpnvzA0x-31b29sHn/view?usp=sharing)), dữ liệu tổng hợp, không có thông tin khách thật. Đơn GrabFood/ShopeeFood và đáp án chuẩn do nhóm sinh bằng script |
 | Bộ 75 câu hỏi đánh giá | Nhóm tự soạn |
 | Logo, icon, hình minh họa | Nhóm tự thiết kế (SVG) |
 | Mockup màn hình (`docs/design/`) | Tạo bằng Google Stitch |

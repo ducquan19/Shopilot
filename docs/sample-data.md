@@ -2,7 +2,7 @@
 
 The sample workspace used by "Dùng thử ngay" (F02), the evaluation set (F13) and the demo. It is a synthetic drinks shop: a POS export of the counter sales, plus a generated file of online delivery orders.
 
-**The data files are not in git** (repo size). Only `data/sample/README.md` and `data/sample/manifest.json` are tracked. Ask the team's data owner for the 10 POS files, put them in `data/sample/`, then generate the rest (below).
+**The data files are not in git** (repo size). Only `data/sample/README.md` and `data/sample/manifest.json` are tracked. Download the archive with the 10 POS files from [Google Drive](https://drive.google.com/file/d/1yRHDQd79XuFSYQxgpnvzA0x-31b29sHn/view?usp=sharing), extract it and put the files directly in `data/sample/` (not in a subfolder), then generate the rest (below).
 
 ## Files
 

@@ -25,5 +25,5 @@ File máy POS xuất ra.
 ## Lấy dữ liệu
 - Các file dữ liệu **không được commit** vào git (để repo nhẹ); chỉ `README.md` và `manifest.json` nằm trong repo.
 - Dữ liệu là dữ liệu tổng hợp, không chứa thông tin khách hàng thật.
-- Lấy 10 file `.xlsx` ở: _<chưa có link — cần bổ sung>_ và đặt vào `data/sample/`.
+- Tải file nén chứa 10 file `.xlsx` ở: [Google Drive](https://drive.google.com/file/d/1yRHDQd79XuFSYQxgpnvzA0x-31b29sHn/view?usp=sharing), giải nén và đặt 10 file vào thẳng `data/sample/` (không để trong thư mục con).
 - `don-hang-online.csv` và `expected.json`: chạy `cd ai-services && uv run python scripts/build_sample.py && uv run python scripts/build_expected.py`.
