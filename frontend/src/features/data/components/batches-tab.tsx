@@ -92,7 +92,7 @@ export function BatchesTab() {
         open={toDelete !== null}
         onOpenChange={(open) => (open ? undefined : setToDelete(null))}
         title="Xóa lần nhập?"
-        description="Toàn bộ dòng dữ liệu của lần nhập này sẽ bị xóa và đề xuất sẽ được tính lại. Không thể hoàn tác."
+        description="Toàn bộ dòng dữ liệu của lần nhập này sẽ bị xóa; các dòng của lần nhập trước mà lần này đã ghi đè sẽ được khôi phục. Đề xuất sẽ được tính lại. Không thể hoàn tác."
         confirmLabel="Xóa"
         destructive
         pending={remove.isPending}

@@ -137,3 +137,113 @@ async def test_manage_data_requires_the_internal_token(
     async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
         response = await client.request(method, f"/internal/v1/workspaces/{uuid4()}{path}")
     assert response.status_code == 401
+
+
+# ── Deleting a batch restores the rows it overwrote (domains §4, ADR-0012) ──
+
+
+def numbered_orders(numbers: range, amount: int, note: str | None = None) -> str:
+    header = "order_id,event_time,amount" + (",note" if note is not None else "")
+    return (
+        header
+        + "\n"
+        + "\n".join(
+            f"O{i},2026-03-{i % 28 + 1:02d},{amount}" + (f",{note}" if note is not None else "")
+            for i in numbers
+        )
+    )
+
+
+async def revenue(client: httpx.AsyncClient, base: str) -> object:
+    response = await client.get(f"{base}/overview?period=all", headers=HEADERS)
+    return response.json()["kpis"][0]["value"]
+
+
+async def row_count(client: httpx.AsyncClient, base: str) -> int:
+    tables = (await client.get(f"{base}/tables", headers=HEADERS)).json()
+    return sum(int(table["rowCount"]) for table in tables)
+
+
+async def empty_workspace(tmp_path: Path) -> tuple[httpx.ASGITransport, str]:
+    transport = httpx.ASGITransport(app=create_app(TOKEN, data_root=tmp_path))
+    base = f"/internal/v1/workspaces/{uuid4()}"
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        await client.put(base, headers=HEADERS)
+    return transport, base
+
+
+@pytest.mark.anyio
+async def test_deleting_an_overlapping_batch_restores_the_rows_it_overwrote(
+    tmp_path: Path,
+) -> None:
+    transport, base = await empty_workspace(tmp_path)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        await upload(client, base, [("a.csv", numbered_orders(range(0, 30), 10_000))])
+        # O20–O29 are overwritten at a new amount; O30–O39 are new.
+        newer = await upload(client, base, [("b.csv", numbered_orders(range(20, 40), 20_000))])
+        assert await revenue(client, base) == 20 * 10_000 + 20 * 20_000
+
+        assert (await client.delete(f"{base}/imports/{newer}", headers=HEADERS)).status_code == 204
+        assert await revenue(client, base) == 30 * 10_000
+        assert await row_count(client, base) == 30
+
+
+@pytest.mark.anyio
+async def test_deleting_a_repeated_upload_keeps_the_first_one(tmp_path: Path) -> None:
+    transport, base = await empty_workspace(tmp_path)
+    body = numbered_orders(range(0, 10), 10_000)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        await upload(client, base, [("x.csv", body)])
+        again = await upload(client, base, [("x.csv", body)])
+        assert (await client.delete(f"{base}/imports/{again}", headers=HEADERS)).status_code == 204
+        assert await row_count(client, base) == 10
+        assert await revenue(client, base) == 10 * 10_000
+
+
+@pytest.mark.anyio
+async def test_overwrite_chains_restore_the_latest_remaining_version(tmp_path: Path) -> None:
+    transport, base = await empty_workspace(tmp_path)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        first = await upload(client, base, [("a.csv", numbered_orders(range(0, 5), 10_000))])
+        middle = await upload(client, base, [("b.csv", numbered_orders(range(0, 5), 20_000))])
+        last = await upload(client, base, [("c.csv", numbered_orders(range(0, 5), 30_000))])
+
+        # Deleting a version that is no longer current changes nothing visible.
+        assert (await client.delete(f"{base}/imports/{middle}", headers=HEADERS)).status_code == 204
+        assert await revenue(client, base) == 5 * 30_000
+        # Deleting the current version brings back the newest remaining one (the first).
+        assert (await client.delete(f"{base}/imports/{last}", headers=HEADERS)).status_code == 204
+        assert await revenue(client, base) == 5 * 10_000
+        assert await row_count(client, base) == 5
+
+        assert (await client.delete(f"{base}/imports/{first}", headers=HEADERS)).status_code == 204
+        assert (await client.get(f"{base}/tables", headers=HEADERS)).json() == []
+
+
+@pytest.mark.anyio
+async def test_deleting_an_overwritten_batch_never_brings_it_back(tmp_path: Path) -> None:
+    transport, base = await empty_workspace(tmp_path)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        first = await upload(client, base, [("a.csv", numbered_orders(range(0, 5), 10_000))])
+        newer = await upload(client, base, [("b.csv", numbered_orders(range(0, 5), 20_000))])
+        assert (await client.delete(f"{base}/imports/{first}", headers=HEADERS)).status_code == 204
+        assert await revenue(client, base) == 5 * 20_000
+        assert (await client.delete(f"{base}/imports/{newer}", headers=HEADERS)).status_code == 204
+        assert (await client.get(f"{base}/tables", headers=HEADERS)).json() == []
+
+
+@pytest.mark.anyio
+async def test_restores_rows_after_a_column_changed_type(tmp_path: Path) -> None:
+    """`note` starts as a number, becomes text; kept versions follow the column's new type."""
+    transport, base = await empty_workspace(tmp_path)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        await upload(client, base, [("a.csv", numbered_orders(range(0, 5), 10_000, "1"))])
+        await upload(client, base, [("b.csv", numbered_orders(range(0, 5), 20_000, "2"))])
+        third = await upload(client, base, [("c.csv", numbered_orders(range(0, 5), 30_000, "ghi"))])
+        fourth = await upload(
+            client, base, [("d.csv", numbered_orders(range(0, 5), 40_000, "chu"))]
+        )
+        assert (await client.delete(f"{base}/imports/{fourth}", headers=HEADERS)).status_code == 204
+        assert await revenue(client, base) == 5 * 30_000
+        assert (await client.delete(f"{base}/imports/{third}", headers=HEADERS)).status_code == 204
+        assert await revenue(client, base) == 5 * 20_000

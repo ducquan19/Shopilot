@@ -25,6 +25,7 @@ Detailed business rules are in `domains.md`; roles and permissions are in `user-
 | F11 | Conversation history | P1 |
 | F12 | Recommendation feedback | P1 |
 | F13 | Evaluation set (internal) | P0 |
+| F14 | Export recommendations as PDF | P1 |
 
 ---
 
@@ -68,7 +69,7 @@ Detailed business rules are in `domains.md`; roles and permissions are in `user-
 
 ### F06 - Manage data
 - Table list: name, source, row count, time range, assigned roles. Clicking a table shows its first 50 rows.
-- Import batch list: time, files. Deleting a batch removes all its rows and recomputes recommendations.
+- Import batch list: time, files. Deleting a batch removes all its rows, restores the rows of earlier batches it overwrote (`domains.md` section 4), and recomputes recommendations.
 - Data rules ("Quy tắc dữ liệu" tab): every workspace rule with what it applies to, the chosen option, and when and from which file it was created. The user can change the option or delete the rule; a note says whether the change applies at once or to later imports (`domains.md` section 4.1).
 - Delete workspace: the user must type the workspace name to confirm; deletes all data, source files, rules, and chat history.
 
@@ -107,6 +108,12 @@ Detailed business rules are in `domains.md`; roles and permissions are in `user-
 - The question set is stored in the repo, per `domains.md` section 10.
 - One command runs the whole set and prints: overall accuracy, accuracy per category, the list of wrong answers, and average time.
 - The last run's result is saved for use in the slides.
+
+### F14 - Export recommendations as PDF (P1)
+- "Đề xuất" has a "Xuất PDF" button, enabled once all three tabs have loaded. It opens the browser's print dialog, where the user saves the report as PDF.
+- The report "Báo cáo đề xuất chiến lược kinh doanh" opens with a cover: the workspace name ("Cửa hàng"), "Dữ liệu đến", "Ngày xuất", and a "Tóm tắt" table of every recommendation grouped by tab, with its area and estimated impact.
+- Each tab (Hôm nay, Tháng này, Năm nay) then starts on a new page, with every recommendation component from `domains.md` section 9, assumptions included; the method shows its plain-words summary only, not the technical details. A tab with no recommendations or not enough data prints its reason.
+- The report is A4, always on the light theme, without the top nav, demo banner or on-screen buttons, with "Trang x / y" in the footer. Numbers come from the same API as the page; no server-side rendering.
 
 ---
 

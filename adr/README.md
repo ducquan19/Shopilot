@@ -17,6 +17,7 @@ Decisions that shape the code. Agents follow every **accepted** ADR whose `scope
 | [ADR-0009](0009-time-series-recommendations.md) | Add backtested time-series models to strategy recommendations | accepted | `ai-services/src/shopilot/signals/**`, `ai-services/src/shopilot/recommendations/**` |
 | [ADR-0010](0010-deterministic-cell-parsing-and-unparsed-values.md) | Parse cells with deterministic multi-format rules and ask about the cells they cannot read | accepted | `ai-services/src/shopilot/{importing,rules}/**` |
 | [ADR-0011](0011-deterministic-guardrails-and-structured-logging.md) | Guard the public demo with deterministic limits, a token budget, layered Q&A checks and structured logs | accepted | `backend/src/{lib,app.ts,routes,clients}/**`, `ai-services/src/shopilot/{observability,llm,qa}/**`, `ai-services/prompts/**`, `infra/Caddyfile` |
+| [ADR-0012](0012-keep-overwritten-rows-for-batch-deletion.md) | Keep overwritten rows in a history schema so deleting a batch restores them | accepted | `ai-services/src/shopilot/importing/**`, `ai-services/src/shopilot/catalog/manage.py` |
 
 ## Rules
 

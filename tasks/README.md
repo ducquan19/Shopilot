@@ -101,6 +101,8 @@ Plan: 29/11 foundation · 30/11 data in · 01/12 answers and recommendations · 
 | SHP-008 | Upload page and import report | F03 | frontend | B | P0 | 024 (MSW until 007) | 30/11 | done |
 | SHP-026 | Column confirmation and product-merge UI | F04, F05 | frontend | B | P0 | 024 (MSW until 007, 015) | 30/11 | done |
 | SHP-009 | Data catalog and relationship detection | — | ai-services | B | P0 | 007 | 30/11 | done |
+| SHP-035 | Reader and normalizer fixes for POS exports | F03 | ai-services | A | P0 | 005 | 30/11 | done |
+| SHP-036 | MSW mocks and landing on the POS sample numbers | F02, F09, F07, F10 | frontend | B | P0 | 003, 034 | 30/11 | done |
 | SHP-012 | Q&A pipeline (ADR-0005) | F07 | ai-services | B | P0 | 010 (009 for live data) | 30/11–01/12 | done |
 | SHP-029 | Conversations and messages API | F07, F08, F11 | backend | B | P0 | 004, 027 (mock until 012) | 01/12 | done |
 | SHP-011 | Demo workspace (clone sample, demo login) | F02 | ai-services, backend | B | P0 | 003, 004, 007 | 01/12 | in_review |
@@ -110,19 +112,21 @@ Plan: 29/11 foundation · 30/11 data in · 01/12 answers and recommendations · 
 | SHP-013 | Chat page, charts, suggestions | F07 | frontend | B | P0 | 024 (MSW until 029) | 01/12 | done |
 | SHP-014 | Show calculation (trace + panel) | F08 | ai-services, frontend | B | P0 | 012, 013 | 01/12 | done |
 | SHP-030 | Overview page | F09 | frontend | B | P0 | 024 (MSW until 016) | 01/12 | done |
+| SHP-033 | Workspace rulebook (detectors, storage, API) | F04, F06, F08 | ai-services | A, B | P0 | 006, 009 | 01/12 | in_review |
+| SHP-034 | Data questions in F04 and "Quy tắc dữ liệu" tab | F04, F06, F08 | frontend | B | P0 | 026, 031 (MSW until 033) | 01/12 | done |
 | SHP-019 | Evaluation set and runner | F13 | ai-services | B | P0 | 003, 012 | 01/12–02/12 | done |
 | SHP-018 | Recommendations page | F10 | frontend | B | P0 | 024 (MSW until 017) | 02/12 | done |
 | SHP-028 | Landing page with "Dùng thử ngay" | F02 | frontend | B | P0 | 024, 011 | 02/12 | done |
 | SHP-020 | Manage data API (tables, batches, delete workspace) | F06 | ai-services, backend | B | P0 | 007, 015 | 02/12 | done |
 | SHP-031 | Manage data page | F06 | frontend | B | P0 | 024 (MSW until 020) | 02/12 | done |
 | SHP-021 | Demo-flow E2E test and hardening | — | all | A | P0 | 011, 013, 014, 018, 030 | 02/12 | todo |
-| SHP-035 | Reader and normalizer fixes for POS exports | F03 | ai-services | A | P0 | 005 | 30/11 | done |
-| SHP-033 | Workspace rulebook (detectors, storage, API) | F04, F06, F08 | ai-services | A, B | P0 | 006, 009 | 01/12 | in_review |
-| SHP-034 | Data questions in F04 and "Quy tắc dữ liệu" tab | F04, F06, F08 | frontend | B | P0 | 026, 031 (MSW until 033) | 01/12 | done |
-| SHP-036 | MSW mocks and landing on the POS sample numbers | F02, F09, F07, F10 | frontend | B | P0 | 003, 034 | 30/11 | done |
-| SHP-039 | Structured logs, abuse limits and chatbot guardrails | F01, F02, F03, F07 | all | A | P0 | 004, 012, 027 | 02/12 | in_review |
+| SHP-039 | Structured logs, abuse limits and chatbot guardrails | F01, F02, F03, F07 | all | A | P0 | 004, 012, 027 | 02/12 | done |
+| SHP-037 | Time-series models for strategy recommendations | F10 | ai-services, contracts, frontend | B | P0 | 023 | 02/12 | done |
+| SHP-038 | Read dates, money, numbers and status in any common shop format | F03, F04 | ai-services, contracts, specs | A | P0 | 033 | 02/12 | done |
+| SHP-041 | Restore overwritten rows when an import batch is deleted; auto-refresh "Lần nhập" | F06 | ai-services, frontend | A, B | P0 | 031, 037 | 03/12 | done |
 | SHP-022 | Conversation history UI | F11 | frontend | B | P1 | 013, 029 | after P0 | done |
 | SHP-023 | Recommendation feedback | F12 | ai-services, frontend | B | P1 | 017, 018 | after P0 | done |
+| SHP-040 | Export recommendations as PDF | F14 | frontend | B | P1 | 037 | 03/12 | done |
 
 ### Day by day
 
@@ -148,6 +152,6 @@ Plan: 29/11 foundation · 30/11 data in · 01/12 answers and recommendations · 
 4. SHP-018/017: hide the "Năm nay" tab.
 5. SHP-028: minimal landing (headline + "Dùng thử ngay").
 
-Task files exist for SHP-001 to SHP-005, SHP-008, SHP-013, SHP-018, SHP-022, SHP-024 to SHP-028, SHP-030 to SHP-032. The others are created from the template when their work starts (`todo` → `in_progress`).
+Task files exist for SHP-001 to SHP-005, SHP-008, SHP-013, SHP-018, SHP-022, SHP-024 to SHP-028, SHP-030 to SHP-032, SHP-035 to SHP-041. The others are created from the template when their work starts (`todo` → `in_progress`).
 
 Frontend tasks may start before their backend endpoints exist by mocking the contract with MSW (`frontend/src/mocks/`), using the sample numbers in `DESIGN.md`.

@@ -1,4 +1,6 @@
+import type { components } from "@shopilot/api-types";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef } from "react";
 
 import { api, unwrap } from "@/lib/api";
 
@@ -21,9 +23,39 @@ export function useTableRows(tableId: string | null) {
   });
 }
 
-/** Import batches, newest first (F06). */
+type ImportStatus = components["schemas"]["ImportStatus"];
+
+/** Same cadence as the upload page (contracts → POST /imports: poll every 2 s). */
+const POLL_MS = 2000;
+const BUSY: readonly ImportStatus[] = ["processing", "committing"];
+
+function busyCount(batches: readonly { status: ImportStatus }[] | undefined): number {
+  return batches?.filter((batch) => BUSY.includes(batch.status)).length ?? 0;
+}
+
+/**
+ * Import batches, newest first (F06). Polled every 2 s while a batch is processing or
+ * committing; when one finishes, every other data view (tables, overview, recommendations,
+ * chat) is refreshed, since the data changed.
+ */
 export function useImportBatches() {
-  return useQuery({ queryKey: ["imports"], queryFn: () => unwrap(api.GET("/api/v1/imports")) });
+  const queryClient = useQueryClient();
+  const query = useQuery({
+    queryKey: ["imports"],
+    queryFn: () => unwrap(api.GET("/api/v1/imports")),
+    refetchInterval: (current) => (busyCount(current.state.data) > 0 ? POLL_MS : false),
+  });
+
+  const busy = busyCount(query.data);
+  const previousBusy = useRef(busy);
+  useEffect(() => {
+    if (busy < previousBusy.current) {
+      void queryClient.invalidateQueries({ predicate: (item) => item.queryKey[0] !== "imports" });
+    }
+    previousBusy.current = busy;
+  }, [busy, queryClient]);
+
+  return query;
 }
 
 /** Delete a batch and all rows it imported; data views are refreshed (F06). */

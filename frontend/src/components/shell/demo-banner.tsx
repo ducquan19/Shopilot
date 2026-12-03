@@ -7,7 +7,7 @@ export function DemoBanner({ signupHref = "/signup" }: { signupHref?: string }) 
     <div
       role="region"
       aria-label="Thông báo dữ liệu mẫu"
-      className="w-full border-b border-outline bg-accent-container px-lg py-2.5 text-on-accent-container xl:px-xl"
+      className="w-full border-b border-outline bg-accent-container px-lg py-2.5 print:hidden text-on-accent-container xl:px-xl"
     >
       <div className="mx-auto flex w-full max-w-[1280px] flex-wrap items-center justify-between gap-sm">
         <p className="flex items-center gap-sm text-body-md">
