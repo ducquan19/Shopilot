@@ -42,6 +42,8 @@ const COLUMNS: DataTableColumn<Table>[] = [
   {
     key: "roles",
     header: "Vai trò đã gán",
+    // Wide enough that the role chips don't stack into tall rows on narrow screens.
+    className: "min-w-60",
     cell: (row) => (
       <span className="flex flex-wrap gap-xs">
         {row.columns.flatMap((column) =>

@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { ChatUserBubble } from "@/components/ui/chat-user-bubble";
 import { userMessage } from "@/lib/api-errors";
 import { EASE_BOARD, PANEL_DURATION } from "@/lib/motion";
+import { useIsBelowLaptop } from "@/lib/use-media-query";
 import { cn } from "@/lib/utils";
 
 import { calculationDetails, dataUntil } from "../answer-format";
@@ -46,6 +47,7 @@ export function ChatView({ conversationId = null, initialTurns = [] }: ChatViewP
   // Turns of a reopened conversation appear as they are; only new ones animate in.
   const [initialKeys] = useState(() => new Set(initialTurns.map((turn) => turn.key)));
   const reduced = useReducedMotion();
+  const sheet = useIsBelowLaptop();
   const layoutTransition = reduced
     ? { duration: 0 }
     : { duration: PANEL_DURATION, ease: EASE_BOARD };
@@ -187,7 +189,8 @@ export function ChatView({ conversationId = null, initialTurns = [] }: ChatViewP
           <div
             data-stuck={composerStuck ? "" : undefined}
             className={cn(
-              "sticky bottom-0 border-t bg-background pt-sm pb-lg transition-colors",
+              // Under 640px it pins just above the fixed bottom tab bar.
+              "sticky bottom-0 border-t bg-background pt-sm pb-lg transition-colors max-sm:bottom-[calc(4rem+env(safe-area-inset-bottom))] max-sm:pb-md",
               composerStuck ? "border-outline" : "border-transparent",
             )}
           >
@@ -199,19 +202,34 @@ export function ChatView({ conversationId = null, initialTurns = [] }: ChatViewP
           </div>
           <div ref={composerEndRef} aria-hidden="true" />
         </motion.div>
-        {/* "Cách tính" slides in from the right and out again. */}
+        {/* Under 1024px "Cách tính" is a sheet over the chat, on a scrim that closes it. */}
+        <AnimatePresence initial={false}>
+          {selected && trace ? (
+            <motion.div
+              key="calculation-scrim"
+              aria-hidden="true"
+              className="fixed inset-0 z-50 bg-scrim lg:hidden"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={layoutTransition}
+              onClick={() => setCalculationFor(null)}
+            />
+          ) : null}
+        </AnimatePresence>
+        {/* "Cách tính" slides in from the right (from the bottom under 1024px) and out again. */}
         <AnimatePresence initial={false} mode="popLayout">
           {selected && trace ? (
             <motion.div
               key="calculation"
-              className="sticky top-20 shrink-0"
-              initial={{ opacity: 0, x: 24 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 24 }}
+              className="sticky top-20 shrink-0 max-lg:fixed max-lg:inset-x-0 max-lg:top-auto max-lg:bottom-0 max-lg:z-50 max-lg:flex max-lg:justify-center"
+              initial={sheet ? { opacity: 0, y: 48 } : { opacity: 0, x: 24 }}
+              animate={{ opacity: 1, x: 0, y: 0 }}
+              exit={sheet ? { opacity: 0, y: 48 } : { opacity: 0, x: 24 }}
               transition={layoutTransition}
             >
               <CalculationPanel
-                className="max-h-[calc(100vh-6rem)] overflow-y-auto"
+                className="max-h-[calc(100vh-6rem)] overflow-y-auto max-lg:max-h-[85vh] max-lg:max-w-[760px] max-lg:rounded-b-none max-lg:pb-[calc(var(--spacing-lg)+env(safe-area-inset-bottom))]"
                 {...calculationDetails(trace, selected.answer.anchor)}
                 onShowRawData={() => setSourceRowsFor(selected.id)}
                 onClose={() => setCalculationFor(null)}

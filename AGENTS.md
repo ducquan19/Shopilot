@@ -93,7 +93,7 @@ Run from the repository root unless noted. The scaffolding task must create thes
 - Use only the tokens in `DESIGN.md` (colors, typography, radius, spacing), mapped once into the Tailwind theme. **No hard-coded hex colors, font sizes or shadows** in components.
 - Build from the components named in `DESIGN.md` (`kpi-card`, `answer-card`, `recommendation-card`…); reuse before creating new ones.
 - Navigation is the top nav only. **No sidebar.**
-- **MVP is desktop only:** build the laptop/desktop layout (≥ 1024px) from `DESIGN.md` → Layout. Mobile and tablet layouts (< 1024px, bottom tab bar) are P1: do not build them unless a task asks.
+- **Responsive:** every signed-in screen follows all four rows of `DESIGN.md` → Layout: bottom tab bar under 640px, compact top nav under 1024px, full top nav from 1024px. Check new UI at 390px as well as 1440px.
 - Layouts stay fluid: never set fixed page widths; use the grid, `max-w-[1280px]` and Tailwind breakpoints (`lg`, `xl`).
 - Number and date formats follow `DESIGN.md` (`182.450.000đ`, `+12,3%`, `15/11/2026`) through shared formatter functions.
 - Every data view has loading, empty and error states as described in `specs/features.md` and `DESIGN.md`.

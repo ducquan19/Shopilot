@@ -40,6 +40,8 @@ export function SegmentedControl<T extends string>({
       }}
       className={cn(
         "inline-flex items-center gap-xs rounded-md border border-outline bg-surface-muted p-xs",
+        // Under 640px the options share the full width; long labels wrap (DESIGN.md → Layout).
+        "max-sm:grid max-sm:w-full max-sm:auto-cols-fr max-sm:grid-flow-col max-sm:items-stretch",
         className,
       )}
     >
@@ -48,7 +50,7 @@ export function SegmentedControl<T extends string>({
           key={option.value}
           value={option.value}
           disabled={option.disabled}
-          className="relative cursor-pointer rounded-sm px-3 py-1.5 text-body-md whitespace-nowrap text-on-surface-muted transition-colors hover:text-on-surface disabled:cursor-not-allowed disabled:opacity-50 data-[state=on]:text-title-md data-[state=on]:text-on-surface"
+          className="relative cursor-pointer rounded-sm px-3 py-1.5 text-body-md whitespace-nowrap max-sm:min-h-11 max-sm:px-xs max-sm:whitespace-normal text-on-surface-muted transition-colors hover:text-on-surface disabled:cursor-not-allowed disabled:opacity-50 data-[state=on]:text-title-md data-[state=on]:text-on-surface"
         >
           {/* The selected pill slides to the new option (DESIGN.md → Shapes & Motion). */}
           {option.value === value ? (

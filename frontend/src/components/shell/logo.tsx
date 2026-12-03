@@ -54,16 +54,21 @@ export function Wordmark({ className }: { className?: string }) {
   );
 }
 
-/** Mark + wordmark, linking home. `compact` keeps only the mark under 640px. */
-export function Logo({ href = "/", compact = false }: { href?: string; compact?: boolean }) {
+/**
+ * Mark + wordmark, linking home. `compact` keeps only the mark under 640px
+ * (`"md"`: under 768px, where the app's top nav also holds the four tabs).
+ */
+export function Logo({ href = "/", compact = false }: { href?: string; compact?: boolean | "md" }) {
   return (
     <Link
       href={href}
-      className={cn(LOCKUP.root, "shrink-0 rounded-md text-logo")}
+      className={cn(LOCKUP.root, "shrink-0 rounded-md text-logo max-lg:min-h-11 max-lg:min-w-11")}
       aria-label="Shopilot"
     >
       <LogoMark className={LOCKUP.mark} />
-      <Wordmark className={cn(compact && "max-sm:hidden")} />
+      <Wordmark
+        className={cn(compact === true && "max-sm:hidden", compact === "md" && "max-md:hidden")}
+      />
     </Link>
   );
 }

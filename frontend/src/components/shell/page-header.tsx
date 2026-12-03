@@ -27,7 +27,9 @@ export function PageHeader({ title, caption, actions, className }: PageHeaderPro
           </p>
         ) : null}
       </div>
-      {actions ? <div className="flex flex-wrap items-center gap-sm">{actions}</div> : null}
+      {actions ? (
+        <div className="flex flex-wrap items-center gap-sm max-sm:w-full">{actions}</div>
+      ) : null}
     </div>
   );
 }

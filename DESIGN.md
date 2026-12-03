@@ -313,7 +313,7 @@ Source files in `frontend/public/brand/` (`shopilot-mark.svg` for light backgrou
   - For demo users, the `demo-banner` spans the full width directly under the top nav: "Bạn đang dùng dữ liệu mẫu" + link "Đăng ký để lưu dữ liệu của bạn".
   - Below that, the page content is centered with a max width of 1280px. Each page starts with a `page-header`: page title on the left and page-level controls on the right (e.g. the period picker on Tổng quan).
 - **Fluid grid:** 12-column content grid, 16px gaps between cards, 8px base spacing. Content fills the available width up to the 1280px max; on wider screens it stays centered with equal side margins (it never stretches further, so lines and charts stay readable).
-- **Breakpoints** (same as Tailwind defaults). **MVP scope: only the laptop and desktop rows (≥ 1024px) are built, checked at 1440px. Mobile and tablet rows are planned for after the MVP (P1).**
+- **Breakpoints** (same as Tailwind defaults). All four rows are built for the signed-in app; screens are checked at 1440px (desktop), 768px (tablet) and 390px (mobile).
 
 | Width | Name | Page padding | Navigation | Grid behavior |
 |---|---|---|---|---|
@@ -323,10 +323,10 @@ Source files in `frontend/public/brand/` (`shopilot-mark.svg` for light backgrou
 | ≥ 1280px | desktop | 32px | Full top nav | Same as laptop, content capped at 1280px and centered |
 
 - **Charts** always take 100% of their card's width and keep a fixed height (240–280px); they never overflow horizontally.
-- **Chat:** centered column, max 760px, fluid below that. On laptop and desktop the "Cách tính" panel opens on the right at 400px and pushes the chat left; under 1024px (P1) it opens as a full-height sheet over the chat (from the bottom on mobile).
+- **Chat:** centered column, max 760px, fluid below that. On laptop and desktop the "Cách tính" panel opens on the right at 400px and pushes the chat left; under 1024px it opens as a sheet from the bottom over the chat, on a scrim that closes it.
 - **Text:** long Vietnamese labels wrap instead of being truncated; numbers never wrap.
 - **Scrollbar:** the page always reserves the scrollbar's space (`scrollbar-gutter: stable`), so switching between a short and a long view never shifts the layout sideways.
-- **Touch (P1):** under 1024px, every interactive element has a hit area of at least 44×44px.
+- **Touch:** under 1024px, every interactive element has a hit area of at least 44×44px.
 
 ## Elevation & Depth
 
