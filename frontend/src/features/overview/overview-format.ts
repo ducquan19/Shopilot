@@ -65,7 +65,7 @@ export function monthRangeCaption(months: readonly { month: string }[]): string 
 
 /**
  * The months of the monthly-revenue chart that belong to the selected period, as chart labels
- * ("07/2026"), so the chart (always the full data range, F09) can highlight them. None for
+ * ("07/2026"), so the chart (always the full data range, F09) can shade them. None for
  * "Toàn bộ" or when the period has no month in the chart.
  */
 export function periodMonths(
@@ -80,18 +80,6 @@ export function periodMonths(
   const first = inside[0];
   const last = inside.at(-1);
   return first && last ? { from: formatMonth(first.month), to: formatMonth(last.month) } : null;
-}
-
-/** "02/2025 – 09/2026 · Vùng tô: 07/2026 – 09/2026" (or one month). */
-export function monthlyChartCaption(
-  months: readonly { month: string }[],
-  highlight: { from: string; to: string } | null,
-): string | undefined {
-  const range = monthRangeCaption(months);
-  if (!range || !highlight) return range;
-  const shaded =
-    highlight.from === highlight.to ? highlight.from : `${highlight.from} – ${highlight.to}`;
-  return `${range} · Vùng tô: ${shaded}`;
 }
 
 /** Second line of a highlighted recommendation: "+35 triệu doanh thu dự kiến" or the finding. */

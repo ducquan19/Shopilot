@@ -27,7 +27,7 @@ import {
   changeLabel,
   isOverviewEmpty,
   kpiFormat,
-  monthlyChartCaption,
+  monthRangeCaption,
   periodMonths,
   PERIOD_OPTIONS,
   periodCaption,
@@ -91,7 +91,7 @@ function Content({ overview, period }: { overview: Overview; period: OverviewPer
         <LineChartCard
           className="col-span-8"
           title="Doanh thu theo tháng"
-          caption={monthlyChartCaption(overview.monthlyRevenue, highlight)}
+          caption={monthRangeCaption(overview.monthlyRevenue)}
           highlight={highlight}
           labelPrefix="Tháng"
           data={overview.monthlyRevenue.map((item) => ({

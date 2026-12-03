@@ -5,7 +5,6 @@ import {
   monthRangeCaption,
   periodCaption,
   recommendationDetail,
-  monthlyChartCaption,
   periodMonths,
 } from "./overview-format";
 import type { Kpi, OverviewPeriod, Period, Recommendation } from "./overview.types";
@@ -122,7 +121,7 @@ describe("isOverviewEmpty", () => {
   });
 });
 
-describe("periodMonths and monthlyChartCaption (F09 chart highlight)", () => {
+describe("periodMonths (F09 chart shading)", () => {
   const months = ["2025-02", "2026-06", "2026-07", "2026-08", "2026-09"].map((month) => ({
     month,
     revenue: 1,
@@ -141,15 +140,5 @@ describe("periodMonths and monthlyChartCaption (F09 chart highlight)", () => {
     ["all", period("2025-02-01", "2026-09-14"), null],
   ] as const)("%s", (key, selected, expected) => {
     expect(periodMonths(key as OverviewPeriod, selected, months)).toEqual(expected);
-  });
-
-  it("names the shaded months in the caption", () => {
-    expect(monthlyChartCaption(months, { from: "07/2026", to: "09/2026" })).toBe(
-      "02/2025 – 09/2026 · Vùng tô: 07/2026 – 09/2026",
-    );
-    expect(monthlyChartCaption(months, { from: "08/2026", to: "08/2026" })).toBe(
-      "02/2025 – 09/2026 · Vùng tô: 08/2026",
-    );
-    expect(monthlyChartCaption(months, null)).toBe("02/2025 – 09/2026");
   });
 });
