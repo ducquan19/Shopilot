@@ -153,11 +153,10 @@ def _process_batch(
         existing_orders = load_order_tables(connection)
         staged_raw: list[tuple[StagedTable, RawTable]] = []
         for raw_table, source_name in accepted_tables:
-            proposed_name = (
-                f"{source_name} - {raw_table.sheet_name}"
-                if raw_table.sheet_name is not None
-                else source_name
-            )
+            # The Excel reader names a single-sheet workbook after its file, so
+            # raw_table.name differs from sheet_name only in that case.
+            table_label = raw_table.name if raw_table.sheet_name is not None else None
+            proposed_name = f"{source_name} - {table_label}" if table_label else source_name
             raw_table.name = proposed_name
             staged_table = stage_table(
                 raw_table,

@@ -728,3 +728,26 @@ async def test_same_key_rows_of_one_batch_are_kept_and_a_later_batch_overwrites(
     assert (reports[1]["rowsAdded"], reports[1]["rowsOverwritten"]) == (0, 1)
     units = next(k for k in overview["kpis"] if k["metric"] == "units_sold")
     assert units["value"] == 3  # both lines of batch 1 replaced by the line of batch 2
+
+
+@pytest.mark.anyio
+async def test_single_sheet_excel_table_is_named_after_the_file_not_sheet1(
+    tmp_path: Path,
+) -> None:
+    workspace_id = str(uuid4())
+    client = await _client(tmp_path, workspace_id)
+    fixture = Path(__file__).parent.parent / "fixtures" / "files" / "shopee-don-hang.xlsx"
+    async with client:
+        uploaded = await client.post(
+            f"/internal/v1/workspaces/{workspace_id}/imports",
+            headers=HEADERS,
+            files={"files": (fixture.name, fixture.read_bytes(), "application/octet-stream")},
+            data={"sourceNames": "Shopee"},
+        )
+        assert uploaded.status_code == 202
+        polled = await client.get(
+            f"/internal/v1/workspaces/{workspace_id}/imports/{uploaded.json()['id']}",
+            headers=HEADERS,
+        )
+    body = polled.json()
+    assert [table["name"] for table in body["tables"]] == ["Shopee - shopee-don-hang"]
