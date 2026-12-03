@@ -38,15 +38,15 @@ import type { Overview, OverviewPeriod } from "../overview.types";
 function Loading() {
   return (
     <div className="flex flex-col gap-md" role="status" aria-label="Đang tải">
-      <div className="grid grid-cols-4 gap-md">
+      <div className="grid grid-cols-2 gap-md lg:grid-cols-4">
         {Array.from({ length: 4 }, (_, index) => (
           <SkeletonKpiCard key={index} />
         ))}
       </div>
       <Skeleton className="h-4 w-64" />
-      <div className="grid grid-cols-12 gap-md">
-        <SkeletonChartCard className="col-span-8" />
-        <SkeletonChartCard className="col-span-4" />
+      <div className="grid grid-cols-1 gap-md lg:grid-cols-12">
+        <SkeletonChartCard className="lg:col-span-8" />
+        <SkeletonChartCard className="lg:col-span-4" />
       </div>
     </div>
   );
@@ -65,7 +65,7 @@ function Content({ overview, period }: { overview: Overview; period: OverviewPer
   return (
     <>
       <section aria-label="Chỉ số chính" className="flex flex-col gap-sm">
-        <div className="enter-stagger grid grid-cols-4 gap-md" style={stagger(0)}>
+        <div className="enter-stagger grid grid-cols-2 gap-md lg:grid-cols-4" style={stagger(0)}>
           {overview.kpis.map((kpi) => (
             <KpiCard
               key={kpi.metric}
@@ -85,11 +85,11 @@ function Content({ overview, period }: { overview: Overview; period: OverviewPer
 
       <section
         aria-label="Biểu đồ doanh thu"
-        className="enter-stagger grid grid-cols-12 gap-md"
+        className="enter-stagger grid grid-cols-1 gap-md lg:grid-cols-12"
         style={stagger(4)}
       >
         <LineChartCard
-          className="col-span-8"
+          className="lg:col-span-8"
           title="Doanh thu theo tháng"
           caption={monthRangeCaption(overview.monthlyRevenue)}
           highlight={highlight}
@@ -102,7 +102,7 @@ function Content({ overview, period }: { overview: Overview; period: OverviewPer
           emptyDescription="Cần cột thời điểm và số tiền để vẽ biểu đồ này."
         />
         <DonutChartCard
-          className="col-span-4"
+          className="lg:col-span-4"
           title="Doanh thu theo kênh"
           caption={caption}
           data={overview.channelShare.map((item) => ({
@@ -117,11 +117,11 @@ function Content({ overview, period }: { overview: Overview; period: OverviewPer
 
       <section
         aria-label="Sản phẩm và đề xuất"
-        className="enter-stagger grid grid-cols-12 gap-md"
+        className="enter-stagger grid grid-cols-1 gap-md lg:grid-cols-12"
         style={stagger(6)}
       >
         <BarListCard
-          className="col-span-8"
+          className="lg:col-span-8"
           title="Top 10 sản phẩm"
           caption={caption}
           data={overview.topProducts.map((item) => ({ label: item.name, value: item.revenue }))}
@@ -129,7 +129,7 @@ function Content({ overview, period }: { overview: Overview; period: OverviewPer
           emptyDescription="Chưa có cột sản phẩm trong dữ liệu."
         />
         <HighlightCard
-          className="col-span-4"
+          className="lg:col-span-4"
           items={overview.topRecommendations.map((item) => ({
             title: item.title,
             detail: recommendationDetail(item),

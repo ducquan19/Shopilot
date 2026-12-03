@@ -27,16 +27,23 @@ type TopNavProps = {
   uploadHref?: string;
 };
 
-/** DESIGN.md → top-nav: 64px, sticky, logo + four tabs left, "Tải dữ liệu" + workspace menu right. */
+/**
+ * DESIGN.md → top-nav: 64px, sticky, logo + four tabs left, "Tải dữ liệu" + workspace menu right.
+ * Under 1024px "Tải dữ liệu" becomes an icon button and the workspace menu shows an avatar;
+ * under 640px the tabs move to the bottom tab bar (BottomNav).
+ */
 export function TopNav({ workspaceName, onSignOut, uploadHref = "/data/upload" }: TopNavProps) {
   const pathname = usePathname();
   const reduced = useReducedMotion();
 
   return (
-    <header className="sticky top-0 z-40 flex h-16 print:hidden w-full items-center justify-between gap-lg border-b border-outline bg-surface px-lg xl:px-xl">
-      <div className="flex h-full items-center gap-xl">
-        <Logo href="/overview" />
-        <nav aria-label="Điều hướng chính" className="flex h-full items-center gap-xl">
+    <header className="sticky top-0 z-40 flex h-16 print:hidden w-full items-center justify-between gap-lg border-b border-outline bg-surface px-md sm:px-lg xl:px-xl">
+      <div className="flex h-full min-w-0 items-center gap-md lg:gap-xl">
+        <Logo href="/overview" compact="md" />
+        <nav
+          aria-label="Điều hướng chính"
+          className="flex h-full items-center gap-md max-sm:hidden lg:gap-xl"
+        >
           {NAV_ITEMS.map((item) => {
             const active = isNavItemActive(pathname, item.href);
             return (
@@ -67,21 +74,33 @@ export function TopNav({ workspaceName, onSignOut, uploadHref = "/data/upload" }
         </nav>
       </div>
 
-      <div className="flex shrink-0 items-center gap-md">
-        <Button asChild>
+      <div className="flex shrink-0 items-center gap-sm lg:gap-md">
+        <Button asChild className="max-lg:size-11 max-lg:px-0">
           <Link href={uploadHref}>
             <UploadIcon aria-hidden="true" />
-            Tải dữ liệu
+            <span className="max-lg:sr-only">Tải dữ liệu</span>
           </Link>
         </Button>
         {workspaceName === undefined ? (
-          <Skeleton className="h-10 w-32" />
+          <Skeleton className="size-11 lg:h-10 lg:w-32" />
         ) : (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="secondary" className="border-outline px-3">
-                {workspaceName}
-                <ChevronDownIcon className="text-on-surface-muted" aria-hidden="true" />
+              <Button
+                variant="secondary"
+                className="border-outline max-lg:size-11 max-lg:px-0 lg:px-3"
+              >
+                <span
+                  aria-hidden="true"
+                  className="inline-flex size-7 items-center justify-center rounded-full bg-primary-container text-label-md text-on-primary-container lg:hidden"
+                >
+                  {workspaceName.trim().charAt(0).toUpperCase()}
+                </span>
+                <span className="max-lg:sr-only">{workspaceName}</span>
+                <ChevronDownIcon
+                  className="text-on-surface-muted max-lg:hidden"
+                  aria-hidden="true"
+                />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent>
@@ -92,7 +111,7 @@ export function TopNav({ workspaceName, onSignOut, uploadHref = "/data/upload" }
             </DropdownMenuContent>
           </DropdownMenu>
         )}
-        <ThemeToggle />
+        <ThemeToggle className="max-lg:size-11" />
       </div>
     </header>
   );

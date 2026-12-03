@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect } from "react";
 
+import { BottomNav } from "@/components/shell/bottom-nav";
 import { BrandLoader } from "@/components/shell/brand-loader";
 import { DemoBanner } from "@/components/shell/demo-banner";
 import { TopNav } from "@/components/shell/top-nav";
@@ -13,7 +14,8 @@ import { useMe } from "@/lib/session";
 import { useSignOut } from "../hooks/use-sign-out";
 
 /**
- * Signed-in app shell: top nav, demo banner for demo users, then the page. No sidebar.
+ * Signed-in app shell: top nav, demo banner for demo users, then the page; on mobile a
+ * bottom tab bar. No sidebar.
  * Signed-out users (401 on GET /api/v1/me) are sent to /login and never see app pages.
  */
 export function AppShell({ children }: { children: ReactNode }) {
@@ -39,10 +41,12 @@ export function AppShell({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="flex min-h-screen flex-col">
+    // Under 640px the fixed bottom tab bar covers the last 64px, so the page ends above it.
+    <div className="flex min-h-screen flex-col max-sm:pb-[calc(4rem+env(safe-area-inset-bottom))]">
       <TopNav workspaceName={me.data.workspace.name} onSignOut={() => signOut.mutate()} />
       {me.data.user.role === "demo" ? <DemoBanner /> : null}
       {children}
+      <BottomNav />
     </div>
   );
 }

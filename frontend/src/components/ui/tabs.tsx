@@ -42,7 +42,12 @@ function Tabs({
 function TabsList({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.List>) {
   return (
     <TabsPrimitive.List
-      className={cn("flex items-center gap-lg border-b border-outline", className)}
+      className={cn(
+        "flex items-center gap-lg border-b border-outline",
+        // Under 640px the tabs scroll sideways instead of pushing the page wider.
+        "max-sm:gap-md max-sm:overflow-x-auto max-sm:[scrollbar-width:none]",
+        className,
+      )}
       {...props}
     />
   );
@@ -60,7 +65,7 @@ function TabsTrigger({
     <TabsPrimitive.Trigger
       value={value}
       className={cn(
-        "relative -mb-px inline-flex cursor-pointer items-center gap-xs px-xs pt-xs pb-sm text-title-md whitespace-nowrap text-on-surface-muted transition-colors hover:text-on-surface disabled:cursor-not-allowed disabled:opacity-50 data-[state=active]:text-primary",
+        "relative -mb-px inline-flex shrink-0 cursor-pointer items-center gap-xs px-xs pt-xs pb-sm max-sm:mb-0 max-sm:min-h-11 text-title-md whitespace-nowrap text-on-surface-muted transition-colors hover:text-on-surface disabled:cursor-not-allowed disabled:opacity-50 data-[state=active]:text-primary",
         className,
       )}
       {...props}

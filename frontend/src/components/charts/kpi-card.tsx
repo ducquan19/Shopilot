@@ -39,7 +39,8 @@ export function KpiCard({
   if (status === "loading") return <SkeletonKpiCard className={className} />;
 
   const cardClass = cn(
-    "flex h-full flex-col justify-between gap-sm rounded-lg border border-outline bg-surface p-5 shadow-card",
+    // A container, so the value can step down when the card is narrow (2 per row on mobile).
+    "@container flex h-full flex-col justify-between gap-sm rounded-lg border border-outline bg-surface p-md shadow-card sm:p-5",
     className,
   );
 
@@ -67,7 +68,7 @@ export function KpiCard({
         </>
       ) : (
         <>
-          <p className="text-display-number whitespace-nowrap tabular-nums">
+          <p className="text-title-md font-bold whitespace-nowrap tabular-nums @min-[11rem]:text-display-number">
             <AnimatedNumber value={value} format={format} />
           </p>
           {change !== null ? (
