@@ -69,7 +69,7 @@ Detailed business rules are in `domains.md`; roles and permissions are in `user-
 
 ### F06 - Manage data
 - Table list: name, source, row count, time range, assigned roles. Clicking a table shows its first 50 rows.
-- Import batch list: time, files. Deleting a batch removes all its rows and recomputes recommendations.
+- Import batch list: time, files. Deleting a batch removes all its rows, restores the rows of earlier batches it overwrote (`domains.md` section 4), and recomputes recommendations.
 - Data rules ("Quy tắc dữ liệu" tab): every workspace rule with what it applies to, the chosen option, and when and from which file it was created. The user can change the option or delete the rule; a note says whether the change applies at once or to later imports (`domains.md` section 4.1).
 - Delete workspace: the user must type the workspace name to confirm; deletes all data, source files, rules, and chat history.
 

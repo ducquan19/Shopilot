@@ -11,6 +11,7 @@ from typing import cast
 
 from shopilot.api.schemas import ImportBatch, ImportReport, ImportStatus
 from shopilot.db.connection import DuckDBConnection
+from shopilot.importing.history import record_key_sql, supersede_keys
 from shopilot.importing.models import RawTable
 from shopilot.importing.normalize import PARSED_TYPES, is_unparsed, normalize_value
 from shopilot.importing.roles import StagedTable, column_set_fingerprint
@@ -277,10 +278,6 @@ def _insert_rows(
         connection.executemany(statement, values[start : start + INSERT_CHUNK])
 
 
-def _key_sql(column: str) -> str:
-    return f"NULLIF(trim(CAST({_quote_identifier(column)} AS VARCHAR)), '')"
-
-
 def _existing_keys(
     connection: DuckDBConnection,
     physical_name: str,
@@ -290,7 +287,7 @@ def _existing_keys(
     batch_id: str,
 ) -> set[tuple[Scalar, ...]]:
     """(record_id[, product]) keys of rows imported by earlier batches."""
-    parts = [_key_sql(names[record_index])]
+    parts = [record_key_sql(names[record_index])]
     if product_index is not None:
         parts.append(f"trim(CAST({_quote_identifier(names[product_index])} AS VARCHAR))")
     rows = connection.execute(
@@ -299,37 +296,6 @@ def _existing_keys(
         [batch_id],
     ).fetchall()
     return {tuple(cast(Scalar, value) for value in row) for row in rows}
-
-
-def _delete_keys(
-    connection: DuckDBConnection,
-    physical_name: str,
-    names: Sequence[str],
-    record_index: int,
-    product_index: int | None,
-    batch_id: str,
-    keys: set[tuple[Scalar, ...]],
-) -> None:
-    """Delete the earlier batches' rows whose key a new row replaces (one statement)."""
-    connection.execute(
-        "CREATE OR REPLACE TEMP TABLE _replaced_keys (record_id VARCHAR, product VARCHAR)"
-    )
-    connection.executemany(
-        "INSERT INTO _replaced_keys VALUES (?, ?)",
-        [[str(key[0]), "" if len(key) < 2 or key[1] is None else str(key[1])] for key in keys],
-    )
-    record = _key_sql(names[record_index])
-    product = (
-        f"COALESCE(trim(CAST({_quote_identifier(names[product_index])} AS VARCHAR)), '')"
-        if product_index is not None
-        else "''"
-    )
-    connection.execute(
-        f'DELETE FROM main.{_quote_identifier(physical_name)} WHERE "_batch_id" <> ? AND '
-        f"({record}, {product}) IN (SELECT record_id, product FROM _replaced_keys)",
-        [batch_id],
-    )
-    connection.execute("DROP TABLE _replaced_keys")
 
 
 def _existing_signatures(
@@ -514,8 +480,17 @@ def _write_table(
         pending.append(padded)
 
     if replaced_keys and record_index is not None:
-        _delete_keys(
-            connection, physical_name, names, record_index, product_index, batch.id, replaced_keys
+        # Overwritten rows are kept in history so deleting this batch restores them (ADR-0012).
+        supersede_keys(
+            connection,
+            physical_name,
+            record_column=names[record_index],
+            product_column=None if product_index is None else names[product_index],
+            batch_id=batch.id,
+            keys=[
+                (str(key[0]), "" if len(key) < 2 or key[1] is None else str(key[1]))
+                for key in replaced_keys
+            ],
         )
     _insert_rows(
         connection,

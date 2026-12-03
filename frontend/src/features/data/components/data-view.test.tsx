@@ -69,6 +69,10 @@ describe("Dữ liệu (F06)", () => {
     expect(within(batches).getByText("Thất bại")).toBeInTheDocument();
     fireEvent.click(within(batches).getByRole("button", { name: "Xóa lần nhập backup.sql" }));
     const dialog = await screen.findByRole("dialog", { name: "Xóa lần nhập?" });
+    // Rows this batch overwrote come back (ADR-0012).
+    expect(dialog).toHaveTextContent(
+      "các dòng của lần nhập trước mà lần này đã ghi đè sẽ được khôi phục",
+    );
     fireEvent.click(within(dialog).getByRole("button", { name: "Xóa" }));
     await waitFor(() => expect(screen.queryByText("backup.sql")).not.toBeInTheDocument());
   });

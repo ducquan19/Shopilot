@@ -9,6 +9,7 @@ from typing import Any, cast
 
 from shopilot.catalog.semantic import CatalogTable, load_catalog
 from shopilot.db.connection import DuckDBConnection
+from shopilot.importing.history import batch_history_rows, delete_batch_rows, drop_history
 from shopilot.importing.store import ensure_import_schema
 from shopilot.semantic.views import ident
 
@@ -207,10 +208,10 @@ def list_batches(connection: DuckDBConnection) -> list[dict[str, Any]]:
 
 
 def delete_batch(connection: DuckDBConnection, batch_id: str) -> list[str] | None:
-    """Remove every row the batch imported; tables left empty are dropped from the catalog.
+    """Remove every row the batch imported and restore the rows it overwrote (ADR-0012).
 
-    Returns the ids of the tables that changed (event `ImportDeleted`), or None when unknown.
-    Rows the batch overwrote in earlier batches are not restored (domains §4: overwrite).
+    Tables left empty are dropped from the catalog. Returns the ids of the tables that changed
+    (event `ImportDeleted`), or None when the batch is unknown.
     """
     ensure_import_schema(connection)
     found = connection.execute(
@@ -223,17 +224,19 @@ def delete_batch(connection: DuckDBConnection, batch_id: str) -> list[str] | Non
     try:
         for table in load_catalog(connection):
             table_name = f"main.{ident(table.physical_name)}"
-            deleted = connection.execute(
+            live = connection.execute(
                 f"SELECT count(*) FROM {table_name} WHERE _batch_id = ?", [batch_id]
             ).fetchone()
-            if not deleted or not deleted[0]:
+            live_rows = 0 if live is None else int(live[0])
+            if live_rows == 0 and not batch_history_rows(connection, table.physical_name, batch_id):
                 continue
             changed.append(table.table_id)
-            connection.execute(f"DELETE FROM {table_name} WHERE _batch_id = ?", [batch_id])
+            delete_batch_rows(connection, table.physical_name, batch_id)
             left = connection.execute(f"SELECT count(*) FROM {table_name}").fetchone()
             remaining = 0 if left is None else int(left[0])
             if remaining == 0:
                 connection.execute(f"DROP TABLE {table_name}")
+                drop_history(connection, table.physical_name)
                 connection.execute(
                     "DELETE FROM meta.catalog_tables WHERE table_id = ?", [table.table_id]
                 )
