@@ -41,9 +41,9 @@ export function MergedProductsTab() {
         {list.map((group) => (
           <li
             key={group.id}
-            className="flex flex-wrap items-start justify-between gap-md rounded-lg border border-outline bg-surface p-md"
+            className="flex items-start justify-between gap-md rounded-lg border border-outline bg-surface p-md"
           >
-            <div className="flex flex-col gap-sm">
+            <div className="flex min-w-0 flex-1 flex-col gap-sm">
               <div className="flex flex-col gap-xs">
                 <h3 className="text-title-md">{group.displayName}</h3>
                 <p className="text-label-md text-on-surface-muted">
@@ -58,7 +58,12 @@ export function MergedProductsTab() {
                 ))}
               </ul>
             </div>
-            <Button variant="secondary" size="sm" onClick={() => setToUndo(group)}>
+            <Button
+              variant="secondary"
+              size="sm"
+              className="shrink-0"
+              onClick={() => setToUndo(group)}
+            >
               <Undo2Icon aria-hidden="true" />
               Bỏ ghép
             </Button>
