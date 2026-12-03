@@ -27,8 +27,9 @@ A table imported from a one-sheet Excel file is shown as `<sourceName> - <file n
 - [x] Multi-sheet Excel files keep `<sourceName> - <sheet name>`; CSV and SQL tables keep their previous names.
 - [x] A test fails without the fix (`test_single_sheet_excel_table_is_named_after_the_file_not_sheet1`).
 - [x] ai-services ruff, pyright and pytest pass.
-- [ ] After deploy, `sample-workspace` is rebuilt on the server (`docs/runbook.md`), because existing sample files keep the old names.
+- [x] After deploy, `sample-workspace` is rebuilt on the server (`docs/runbook.md`), because existing sample files keep the old names.
 
 ## Log
 - 2026-12-03: The deployed sample workspace showed `... - Sheet1` while the local one showed file names. `read_excel` named single-sheet tables after the file, but `handlers.py` overwrote the name with the sheet name. The handler now uses the reader's table name. Eval set not run: only a display name changed.
 - 2026-12-03: The first rebuild on the server still showed `Sheet1`: `deploy.sh` does not build the `sample-workspace` image, so `run` used old code. `docs/runbook.md` now builds that image before `run` and lists which changes need a sample rebuild.
+- 2026-12-03: Rebuilt the sample on the server with the new image; a new "Dùng thử ngay" session shows table names after the files (`Cửa hàng - DanhSachHoaDon`).
